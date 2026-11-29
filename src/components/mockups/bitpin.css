@@ -1,0 +1,12 @@
+@font-face {
+  font-family: "Bitpin Yekan Bakh";
+  src: local("Yekan Bakh VF"), url("https://fonts.bitpin.ir/YekanBakh4/webfonts/YekanBakh-VF.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+.bitpin-screen {
+  font-family: "Bitpin Yekan Bakh", Tahoma, sans-serif;
+  line-height: 1.55;
+  text-align: start;
+}

@@ -137,7 +137,7 @@ export function BitpinIterationsFigure() {
       caption="Explorations before the usability study — I reviewed these closely with the product designer, who owned the interface work."
     >
       {items.map(({ label, caption, screen }) => (
-        <Column key={label} width={148} label={label} caption={caption} phone={<PhoneFrame radius={20} width={148} label={label}>{screen}</PhoneFrame>} />
+        <Column key={label} width={148} label={label} caption={caption} phone={<PhoneFrame radius={16} width={148} label={label}>{screen}</PhoneFrame>} />
       ))}
     </Tray>
   );

@@ -28,7 +28,7 @@ export function StatusBar({ tone = "light", time = "9:41" }) {
  * A light phone bezel around a screen built at 375×812pt, scaled to `width`.
  * Children render inside the screen; layout them as a flex column.
  */
-export default function PhoneFrame({ width = 220, children, screenClassName = "bg-white", label, radius = 34 }) {
+export default function PhoneFrame({ width = 220, children, screenClassName = "bg-white", label, radius = 26 }) {
   const bezel = 6;
   const scale = (width - bezel * 2) / SCREEN_W;
   const screenH = SCREEN_H * scale;
