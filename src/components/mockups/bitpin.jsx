@@ -137,17 +137,6 @@ export function EasyBuyScreen({ flowStage }) {
             visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
           }}
         >۵۰۰٬۰۰۰ تومان بیت‌کوین خریدید.</motion.p>
-        <motion.div
-          className="mt-8 w-full rounded-xl px-5 py-4 text-start"
-          style={{ background: BP.surface }}
-          variants={{
-            hidden: { opacity: 0, scale: 0.9 },
-            visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
-          }}
-        >
-          <p className="text-[12px]" style={{ color: BP.muted }}>مقدار خریداری‌شده</p>
-          <p className="mt-1 text-[20px] font-semibold" style={{ color: BP.text }}><bdi dir="ltr">≈ ۰٫۰۰۰۷۱ BTC</bdi></p>
-        </motion.div>
       </motion.div>
     </ProductScreen>
   );
@@ -381,6 +370,66 @@ export function MethodSheetScreen({ variant = "initial", play = true }) {
         ))}
         <p className="mb-2.5 mt-4 text-[12px] font-medium" style={{ color: BP.muted }}>در کیف پول دیگری رمزارز دارید؟</p>
         <MethodRow title="واریز رمزارز" note="انتقال به کیف پول از طریق شبکه بلاکچین" icon={CurrencyBtc} />
+      </Sheet>
+    </ProductScreen>
+  );
+}
+
+/** A chooser sheet for installed banking apps, shown before the manual transfer. */
+export function BankAppChooserScreen({ play = true }) {
+  const banks = [
+    { name: "همراه‌بانک ملت", detail: "بانک ملت", color: "#D9534F", selected: true },
+    { name: "بام", detail: "بانک ملی ایران", color: "#3977B8" },
+    { name: "همراه‌بانک تجارت", detail: "بانک تجارت", color: "#2E9E5B" },
+    { name: "همراه‌بانک سامان", detail: "بانک سامان", color: "#7754A7" },
+  ];
+
+  return (
+    <ProductScreen>
+      <Header title="واریز با شبا" />
+      <div className="mx-5 flex flex-1 flex-col gap-3">
+        <div className="rounded-xl px-4 py-4" style={{ background: BP.surface }}>
+          <p className="text-[12px]" style={{ color: BP.muted }}>مبلغ واریز</p>
+          <p className="mt-1 text-[20px] font-semibold" style={{ color: BP.text }}>۵٬۰۰۰٬۰۰۰ تومان</p>
+        </div>
+        <div className="rounded-xl border px-4 py-4" style={{ borderColor: BP.line }}>
+          <p className="text-[12px]" style={{ color: BP.muted }}>حساب مقصد</p>
+          <p className="mt-1 font-semibold" style={{ color: BP.text }}>بیت‌پین · شرکت سنا ایمن مبادله</p>
+        </div>
+        <p className="text-[13px] leading-6" style={{ color: BP.muted }}>
+          برای ادامه، اپ بانکی موردنظرتان را انتخاب کنید.
+        </p>
+      </div>
+      <div className="absolute inset-0 z-[5] bg-black/45" />
+      <Sheet play={play} delay={0.05}>
+        <p className="text-start text-[18px] font-semibold" style={{ color: BP.text }}>انتخاب اپ بانکی</p>
+        <p className="mb-3 mt-1 text-start text-[12px]" style={{ color: BP.muted }}>یکی از اپ‌های نصب‌شده روی گوشی را انتخاب کنید.</p>
+        <div className="space-y-2">
+          {banks.map((bank) => (
+            <div
+              key={bank.name}
+              className="flex h-[58px] items-center gap-3 rounded-xl border px-3"
+              style={{ background: BP.surface, borderColor: bank.selected ? BP.greenText : BP.line }}
+            >
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg text-white" style={{ background: bank.color }}>
+                <Bank size={20} weight="fill" />
+              </span>
+              <span className="min-w-0 flex-1 text-start">
+                <span className="block truncate text-[13px] font-semibold" style={{ color: BP.text }}>{bank.name}</span>
+                <span className="block text-[10px]" style={{ color: BP.muted }}>{bank.detail} · نصب‌شده</span>
+              </span>
+              <span
+                className="grid size-[18px] shrink-0 place-items-center rounded-full border"
+                style={{ borderColor: bank.selected ? BP.greenText : BP.faint, background: bank.selected ? BP.greenText : "transparent" }}
+              >
+                {bank.selected ? <span className="size-2 rounded-full bg-white" /> : null}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 flex h-11 items-center justify-center rounded-xl text-[14px] font-semibold text-black" style={{ background: BP.green }}>
+          ادامه با بانک ملت
+        </div>
       </Sheet>
     </ProductScreen>
   );

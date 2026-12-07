@@ -4,6 +4,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import PhoneFrame from "../mockups/PhoneFrame.jsx";
 import {
   BankMatchScreen,
+  BankAppChooserScreen,
   BridgeSheetScreen,
   EasyBuyScreen,
   GatewayScreen,
@@ -157,10 +158,15 @@ export function BitpinExpectationFigure() {
 export function BitpinBridgeFigure() {
   const [ref, inView] = useInViewOnce(0.2);
   return (
-    <Tray frameRef={ref}>
-      <Column label="First version" phone={<PhoneFrame width={210} label="Bottom sheet, first version"><BridgeSheetScreen version="v1" play={inView} /></PhoneFrame>} />
-      <Arrow />
-      <Column label="Revision" tone="#00A86B" phone={<PhoneFrame width={210} label="Bottom sheet, revised"><BridgeSheetScreen version="v2" play={inView} /></PhoneFrame>} />
-    </Tray>
+    <figure ref={ref} className="case-study-block case-study__ui grid gap-7 lg:grid-cols-[minmax(0,1fr)_210px]">
+      <div className="case-study-phones">
+        <div className="case-study-phones__row case-study-phones__row--labeled">
+          <Column label="First version" phone={<PhoneFrame width={210} label="Bottom sheet, first version"><BridgeSheetScreen version="v1" play={inView} /></PhoneFrame>} />
+          <Arrow />
+          <Column label="Revision" tone="#00A86B" phone={<PhoneFrame width={210} label="Bottom sheet, revised"><BridgeSheetScreen version="v2" play={inView} /></PhoneFrame>} />
+        </div>
+      </div>
+      <Column label="Solution" tone="#00A86B" phone={<PhoneFrame width={210} label="Choose an installed banking app"><BankAppChooserScreen play={inView} /></PhoneFrame>} />
+    </figure>
   );
 }
