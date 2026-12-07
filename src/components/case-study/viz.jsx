@@ -12,7 +12,7 @@ export const BLUE = "#0099CC";
 export const BLUE_INK = "#0077A3";
 // Sheypoor's brand blue and the warm neutrals of its rebuilt screens, so the
 // Price Signal figures read as one family with the phone mockups.
-const SP = { blue: "#2481ED", tint: "#E8F1FD", track: "#EFEFEC", muted: "#D6D6D1", red: "#D0425E", redTint: "#FDECEF" };
+const SP = { blue: "#2481ED", ink: "var(--sp-blue-ink)", tint: "var(--sp-blue-tint)", track: "var(--sp-track)", muted: "var(--sp-muted)", red: "var(--sp-red-ink)", redTint: "var(--sp-red-tint)" };
 
 /** True once the element has been at least `threshold` visible. */
 export function useInViewOnce(threshold = 0.35) {
@@ -128,7 +128,7 @@ export function StatCards({ items, title, kicker }) {
               key={label}
               className="flex flex-col rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_18px_-8px_rgb(0_0_0/0.08)] dark:bg-zinc-100"
             >
-              <p className="text-[2.25rem] font-semibold leading-none tracking-[-0.03em]" style={{ color: SP.blue }}>
+              <p className="text-[2.25rem] font-semibold leading-none tracking-[-0.03em]" style={{ color: SP.ink }}>
                 <CountUp value={value} active={inView} />
               </p>
               <p className="mt-3 flex-1 text-[13px] leading-snug text-zinc-600">{label}</p>
@@ -169,6 +169,9 @@ const BADGES = {
 };
 const TRACK = { red: "#E5807A", yellow: "#EBC06A", blue: "#6FB6E8", green: "#8CC56A" };
 
+const ZONE_LABELS = { green: "Below market", blue: "Fair", yellow: "High", red: "Far above" };
+const ZONE_BUTTON = "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2481ED]";
+
 const FAIR_PRICE = 1_850_000_000;
 const MIN_DEV = -20;
 const MAX_DEV = 40;
@@ -205,6 +208,11 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [inView, reduce, count, fairIndex]);
+
+  const selectPosition = (next) => {
+    touched.current = true;
+    setPos(next);
+  };
 
   const posToDev = (p) => {
     const i = Math.min(count - 1, Math.floor(p));
@@ -251,23 +259,21 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
 
         {/* Price scale */}
         <div className="md:translate-y-5">
-          <div className="mb-2 grid h-4 text-center text-[11px] text-zinc-500" style={cell}>
-            {states.map((_, i) => {
-              const text =
-                i === 0 ? "Below market" : i === fairIndex ? "Fair" : i === count - 1 ? "Far above" : "High";
-              return (
-                <span
-                  key={i}
-                  className={`whitespace-nowrap transition-opacity duration-300 ${i === activeIndex ? "opacity-100 text-zinc-800" : "opacity-40"}`}
-                  style={{ gridRow: 1, gridColumn: i + 1 }}
-                >
-                  {text}
-                </span>
-              );
-            })}
+          <div className="mb-1 grid text-center text-[11px]" style={cell}>
+            {states.map((state, index) => (
+              <button
+                key={state.label}
+                type="button"
+                onClick={() => selectPosition(index + 0.5)}
+                aria-pressed={index === activeIndex}
+                className={`min-h-6 rounded-md leading-tight transition-colors ${ZONE_BUTTON} ${index === activeIndex ? "font-semibold text-zinc-900" : "text-zinc-500 hover:text-zinc-900"}`}
+              >
+                {index === fairIndex ? "Fair" : ZONE_LABELS[state.variant]}
+              </button>
+            ))}
           </div>
           <div className="relative flex h-6 items-center">
-            <div className="relative h-2 w-full overflow-hidden rounded-full">
+            <div aria-hidden="true" className="pointer-events-none relative mx-[11px] h-2 w-full overflow-hidden rounded-full">
               {states.map((s, i) => (
                 <span
                   key={s.label}
@@ -287,10 +293,8 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
               max={count * 100}
               step={1}
               value={Math.round(pos * 100)}
-              onChange={(e) => {
-                touched.current = true;
-                setPos(Number(e.target.value) / 100);
-              }}
+              onPointerDown={() => { touched.current = true; }}
+              onChange={(e) => selectPosition(Number(e.target.value) / 100)}
               aria-label="Listing price compared with the fair market price"
               aria-valuetext={`${active.label}`}
               className="cs-range absolute inset-x-0 top-0 w-full"
@@ -301,15 +305,16 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
               const on = i === activeIndex;
               return (
                 <li key={s.label} className="flex flex-col items-center">
-                  <motion.span
-                    animate={{ scale: on ? 1.08 : 1 }}
+                  <motion.button
+                    type="button"
+                    onClick={() => selectPosition(i + 0.5)}
+                    aria-pressed={on}
+                    animate={reduce ? undefined : { scale: on ? 1.05 : 1 }}
                     transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                    className={`inline-flex h-6 w-[6.75rem] items-center justify-center rounded-full px-2 text-[11px] font-semibold leading-none whitespace-nowrap transition-opacity duration-300 ${BADGES[s.variant]} ${
-                      on ? "opacity-100" : "opacity-45"
-                    }`}
+                    className={`inline-flex min-h-7 w-[90%] max-w-[6.75rem] items-center justify-center rounded-full px-1 text-[11px] font-semibold leading-tight transition-shadow ${ZONE_BUTTON} ${BADGES[s.variant]} ${on ? "ring-1 ring-current" : "hover:ring-1 hover:ring-current"}`}
                   >
                     {s.label}
-                  </motion.span>
+                  </motion.button>
                   <span className="mt-2 flex h-12 items-start justify-center overflow-hidden">
                     <AnimatePresence initial={false}>
                       {on ? (
@@ -433,7 +438,7 @@ export function FormReorder() {
             const isPrice = field.id === "price";
             const priceStyle = isPrice
               ? isAfter
-                ? { background: "#fff", boxShadow: `inset 0 0 0 1.5px ${SP.blue}` }
+                ? { background: SP.tint, boxShadow: `inset 0 0 0 1.5px ${SP.blue}` }
                 : { background: SP.redTint }
               : undefined;
             return (
@@ -459,9 +464,9 @@ export function FormReorder() {
                   className="flex min-h-[58px] items-center gap-3 rounded-[16px] bg-[#F5F5F3] px-4 py-2.5 transition-[background-color,box-shadow] duration-500 dark:bg-zinc-100"
                   style={priceStyle}
                 >
-                  <span className="w-4 shrink-0 text-[11px] font-semibold tabular-nums text-zinc-400">{index + 1}</span>
+                  <span className="w-4 shrink-0 text-[11px] font-semibold tabular-nums text-zinc-500">{index + 1}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] font-medium text-zinc-400">{field.label}</span>
+                    <span className="block text-[11px] font-medium text-zinc-500">{field.label}</span>
                     <span
                       className="mt-0.5 block truncate text-[14px] font-semibold tracking-[-0.01em]"
                       style={{ color: isPrice && !isAfter ? SP.red : "var(--color-zinc-900)" }}
@@ -470,7 +475,7 @@ export function FormReorder() {
                     </span>
                   </span>
                   {isPrice && isAfter ? (
-                    <span className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ background: SP.tint, color: SP.blue }}>
+                    <span className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ background: "var(--color-white)", color: SP.ink }}>
                       Fair price
                     </span>
                   ) : null}
@@ -478,7 +483,7 @@ export function FormReorder() {
               </motion.li>
             );
           })}
-          <li className="mt-1 flex h-[50px] items-center justify-center rounded-full text-[13.5px] font-semibold text-white" style={{ background: SP.blue }}>
+          <li className="mt-1 flex h-[50px] items-center justify-center rounded-full text-[13.5px] font-semibold text-[#fff]" style={{ background: "#216BC4" }}>
             Post ad
           </li>
         </ol>
@@ -494,7 +499,7 @@ export function FormReorder() {
               className="rounded-[18px] px-5 py-4"
               style={{ background: isAfter ? SP.tint : SP.redTint }}
             >
-              <p className="text-[14.5px] font-semibold" style={{ color: isAfter ? SP.blue : SP.red }}>
+              <p className="text-[14.5px] font-semibold" style={{ color: isAfter ? SP.ink : SP.red }}>
                 {copy.title}
               </p>
               <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-700">{copy.body}</p>
@@ -525,7 +530,7 @@ export function ShareShift({ kicker, title, rows, delta, footer = [], caption })
               </p>
               <p
                 className="text-[1.875rem] font-semibold leading-none tracking-[-0.03em]"
-                style={{ color: row.highlight ? SP.blue : "var(--color-zinc-400)" }}
+                style={{ color: row.highlight ? SP.ink : "var(--color-zinc-400)" }}
               >
                 <CountUp value={`${row.value}%`} active={inView} />
               </p>
@@ -540,7 +545,7 @@ export function ShareShift({ kicker, title, rows, delta, footer = [], caption })
           animate={inView ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 0.4, delay: 1.1, ease: EASE }}
           className="mt-5 inline-flex rounded-full px-3 py-1 text-[12px] font-semibold"
-          style={{ background: SP.tint, color: SP.blue }}
+          style={{ background: SP.tint, color: SP.ink }}
         >
           {delta}
         </motion.p>
@@ -549,7 +554,7 @@ export function ShareShift({ kicker, title, rows, delta, footer = [], caption })
         <dl className="mt-6 grid gap-3 min-[520px]:grid-cols-3">
           {footer.map(({ value, label }) => (
             <div key={label} className="rounded-[16px] bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_18px_-8px_rgb(0_0_0/0.08)] dark:bg-zinc-100">
-              <dt className="text-[1.375rem] font-semibold leading-none tracking-[-0.02em]" style={{ color: SP.blue }}>
+              <dt className="text-[1.375rem] font-semibold leading-none tracking-[-0.02em]" style={{ color: SP.ink }}>
                 <CountUp value={value} active={inView} />
               </dt>
               <dd className="mt-1.5 text-[12px] leading-snug text-zinc-500">{label}</dd>

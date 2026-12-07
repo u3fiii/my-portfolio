@@ -1,0 +1,45 @@
+:root {
+  --sp-blue-ink: #1d63b8;
+  --sp-blue-tint: #e8f1fd;
+  --sp-red-ink: #a32d48;
+  --sp-red-tint: #fdecef;
+  --sp-green-ink: #15803d;
+  --sp-green-tint: #e5f6ea;
+  --sp-amber-ink: #a13d0b;
+  --sp-amber-tint: #fdf1de;
+  --sp-track: #efefec;
+  --sp-muted: #d6d6d1;
+  --sp-surface: #fff;
+  --sp-page: #fafaf9;
+  --sp-raised: #f5f5f3;
+  --sp-ink: #111;
+  --sp-secondary: #66666b;
+  --sp-border: #e6e6e6;
+}
+
+html.dark {
+  --sp-blue-ink: #a1cbff;
+  --sp-blue-tint: #192b44;
+  --sp-red-ink: #ffadbd;
+  --sp-red-tint: #39212b;
+  --sp-green-ink: #a3e4b7;
+  --sp-green-tint: #193528;
+  --sp-amber-ink: #ffcd91;
+  --sp-amber-tint: #3a2a19;
+  --sp-track: #303037;
+  --sp-muted: #6f6f7a;
+  --sp-surface: #1d1e23;
+  --sp-page: #15161a;
+  --sp-raised: #282930;
+  --sp-ink: #f3f3f5;
+  --sp-secondary: #b6b6c0;
+  --sp-border: #393a43;
+}
+
+.dark .sheypoor-artwork {
+  color-scheme: dark;
+}
+
+.dark .sheypoor-artwork .cs-shine {
+  background: linear-gradient(90deg, transparent, rgb(161 203 255 / 22%), transparent);
+}

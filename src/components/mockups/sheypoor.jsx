@@ -31,17 +31,18 @@ import { StatusBar } from "./PhoneFrame.jsx";
 import CarModel3D from "../case-study/CarModel3D.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Screen, useDragScroll } from "./interaction.jsx";
+import "./sheypoor.css";
 
 // Sheypoor brand blue.
 const BLUE = "#2481ED";
 
 /** Price tags: label + colours, per variant. */
 export const TAGS = {
-  fairBlue: { text: "Fair price", bg: "#E6F1FB", fg: "#1D63B8" },
-  fair: { text: "Fair price", bg: "#E5F6EA", fg: "#15803D" },
-  high: { text: "High price", bg: "#FDF1DE", fg: "#C2410C" },
-  veryHigh: { text: "Too high", bg: "#FDE7EC", fg: "#DB2756" },
-  great: { text: "Good deal", bg: "#E5F6EA", fg: "#15803D" },
+  fairBlue: { text: "Fair price", bg: "var(--sp-blue-tint)", fg: "var(--sp-blue-ink)" },
+  fair: { text: "Fair price", bg: "var(--sp-green-tint)", fg: "var(--sp-green-ink)" },
+  high: { text: "High price", bg: "var(--sp-amber-tint)", fg: "var(--sp-amber-ink)" },
+  veryHigh: { text: "Too high", bg: "var(--sp-red-tint)", fg: "var(--sp-red-ink)" },
+  great: { text: "Good deal", bg: "var(--sp-green-tint)", fg: "var(--sp-green-ink)" },
 };
 
 const LISTINGS = [
@@ -117,13 +118,13 @@ function ListingCard({ listing, tag, showTag, delay, paint, mono, shine = 0, mod
   const [angle] = useState(() => fixedAngle ?? Math.random() * Math.PI * 2);
   const [ref, onScreen] = useOnScreen();
   return (
-    <div className="relative flex items-start justify-between gap-3 overflow-hidden rounded-[20px] bg-white p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_14px_-6px_rgb(0_0_0/0.06)]">
+    <div className="relative flex items-start justify-between gap-3 overflow-hidden rounded-[20px] bg-[var(--sp-surface)] p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_14px_-6px_rgb(0_0_0/0.06)]">
       {shine ? <span key={shine} aria-hidden className="cs-shine" /> : null}
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="truncate pt-0.5 text-[15px] font-semibold tracking-[-0.01em] text-[#111]">{listing.title}</p>
-        <p className="mt-1 text-[12px] text-[#9B9B9B]">85,000 km · Tehran</p>
-        <p className="mt-3 text-[16px] font-semibold tracking-[-0.01em] tabular-nums text-[#111]">
-          {listing.price} <span className="text-[11.5px] font-normal text-[#9B9B9B]">toman</span>
+        <p className="truncate pt-0.5 text-[15px] font-semibold tracking-[-0.01em] text-[var(--sp-ink)]">{listing.title}</p>
+        <p className="mt-1 text-[12px] text-[var(--sp-secondary)]">85,000 km · Tehran</p>
+        <p className="mt-3 text-[16px] font-semibold tracking-[-0.01em] tabular-nums text-[var(--sp-ink)]">
+          {listing.price} <span className="text-[11.5px] font-normal text-[var(--sp-secondary)]">toman</span>
         </p>
         {tag ? (
           <div className="mt-2.5">
@@ -131,7 +132,7 @@ function ListingCard({ listing, tag, showTag, delay, paint, mono, shine = 0, mod
           </div>
         ) : null}
       </div>
-      <div ref={ref} className={`h-[96px] w-[118px] shrink-0 overflow-hidden rounded-[14px] bg-[#F4F4F2] ${mono ? "grayscale" : ""}`}>
+      <div ref={ref} className={`h-[96px] w-[118px] shrink-0 overflow-hidden rounded-[14px] bg-[var(--sp-raised)] ${mono ? "grayscale" : ""}`}>
         {onScreen ? <CarModel3D modelUrl={model} paint={paint} startAngle={angle} className="h-full w-full" /> : null}
       </div>
     </div>
@@ -147,14 +148,14 @@ function BottomNav() {
     { icon: User, label: "Profile" },
   ];
   return (
-    <div className="flex shrink-0 items-center justify-around border-t border-[#F0F0F0] bg-white/95 px-3 pb-7 pt-3">
+    <div className="flex shrink-0 items-center justify-around border-t border-[var(--sp-border)] bg-[var(--sp-surface)] px-3 pb-7 pt-3">
       {items.map(({ icon: Icon, label, accent, active }) =>
         accent ? (
           <span key={label} aria-label={label} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2481ED] shadow-[0_6px_14px_-4px_rgb(36_129_237/0.55)]">
             <Icon size={20} weight="bold" color="#fff" />
           </span>
         ) : (
-          <span key={label} className={`flex w-12 flex-col items-center gap-1 text-[10.5px] font-medium ${active ? "text-[#2481ED]" : "text-[#A3A3A3]"}`}>
+          <span key={label} className={`flex w-12 flex-col items-center gap-1 text-[10.5px] font-medium ${active ? "text-[var(--sp-blue-ink)]" : "text-[var(--sp-secondary)]"}`}>
             <Icon size={23} weight={active ? "fill" : "regular"} />
             {label}
           </span>
@@ -295,17 +296,17 @@ export function SheypoorFeed({ tags = [], showTags = true, mono = false, autopla
   const chips = useDragScroll("x");
   const hideBar = "[&::-webkit-scrollbar]:hidden";
   return (
-    <Screen className="flex h-full flex-col bg-white" style={{ direction: "ltr" }}>
-      <StatusBar />
+    <Screen className="sheypoor-artwork flex h-full flex-col bg-[var(--sp-surface)]" style={{ direction: "ltr" }}>
+      <StatusBar color="var(--sp-ink)" />
       <div className="flex items-end justify-between px-5 pb-3 pt-3">
         <span>
-          <span className="flex items-center gap-1 text-[12px] font-medium text-[#9B9B9B]">
+          <span className="flex items-center gap-1 text-[12px] font-medium text-[var(--sp-secondary)]">
             <MapPin size={13} weight="fill" /> Tehran <Caret size={11} weight="bold" />
           </span>
-          <span className="mt-0.5 block text-[26px] font-semibold tracking-[-0.02em] text-[#111]">Cars</span>
+          <span className="mt-0.5 block text-[26px] font-semibold tracking-[-0.02em] text-[var(--sp-ink)]">Cars</span>
         </span>
-        <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F2]">
-          <MagnifyingGlass size={19} weight="bold" color="#111" />
+        <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sp-raised)]">
+          <MagnifyingGlass size={19} weight="bold" color="var(--sp-ink)" />
         </span>
       </div>
       <div
@@ -325,7 +326,7 @@ export function SheypoorFeed({ tags = [], showTags = true, mono = false, autopla
           <span
             key={text}
             className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 ${
-              active ? "bg-[#2481ED] text-white" : Icon ? "border border-[#E6E6E6] text-[#111]" : "bg-[#F4F4F2] text-[#555]"
+              active ? "bg-[#216BC4] text-[#fff]" : Icon ? "border border-[var(--sp-border)] text-[var(--sp-ink)]" : "bg-[var(--sp-raised)] text-[var(--sp-secondary)]"
             }`}
           >
             {Icon ? <Icon size={15} weight="bold" /> : null}
@@ -336,7 +337,7 @@ export function SheypoorFeed({ tags = [], showTags = true, mono = false, autopla
       <div
         ref={list.ref}
         {...listHandlers}
-        className={`relative flex min-h-0 flex-1 cursor-grab flex-col gap-2.5 overflow-y-auto bg-[#FAFAF9] px-3.5 pt-2 pb-6 ${hideBar}`}
+        className={`relative flex min-h-0 flex-1 cursor-grab flex-col gap-2.5 overflow-y-auto bg-[var(--sp-page)] px-3.5 pt-2 pb-6 ${hideBar}`}
         style={{ scrollbarWidth: "none", perspective: "900px" }}
       >
         {LISTINGS.map((listing, i) => (
@@ -378,7 +379,7 @@ export function SheypoorFeed({ tags = [], showTags = true, mono = false, autopla
                   exit={{ scale: pop.scale }}
                 >
                   <motion.div
-                    className="cs-pop case-study-artwork rounded-[22px]"
+                    className="cs-pop sheypoor-artwork case-study-artwork rounded-[22px]"
                     style={{ fontFamily: '"DM Sans", ui-sans-serif, system-ui, sans-serif', transformOrigin: "50% 50%" }}
                     initial={{ scale: 1, y: 0, rotateX: 0, boxShadow: "0 0px 0px -20px rgb(0 0 0 / 0)" }}
                     animate={{
@@ -432,17 +433,17 @@ function Field({ label, value, placeholder, end = "caret", shown = true, tone, a
   const filled = shown && value;
   return (
     <div
-      className="mb-2 flex h-[60px] items-center justify-between gap-3 rounded-[18px] bg-[#F5F5F3] px-4 transition-[box-shadow,background-color] duration-500"
-      style={tone ? { boxShadow: `inset 0 0 0 1.5px ${tone}`, background: "#fff" } : undefined}
+      className="mb-2 flex h-[60px] items-center justify-between gap-3 rounded-[18px] bg-[var(--sp-raised)] px-4 transition-[box-shadow,background-color] duration-500"
+      style={tone ? { boxShadow: `inset 0 0 0 1.5px ${tone}`, background: "var(--sp-surface)" } : undefined}
     >
       <span className="flex min-w-0 flex-1 flex-col justify-center">
-        <span className="text-[11.5px] font-medium leading-none text-[#9B9B9B]">{label}</span>
+        <span className="text-[11.5px] font-medium leading-none text-[var(--sp-secondary)]">{label}</span>
         <span className="relative mt-1.5 h-[20px]">
           <AnimatePresence initial={false}>
             <motion.span
               key={filled ? "value" : "placeholder"}
               className={`absolute inset-0 truncate text-[16px] leading-[20px] ${
-                filled ? "font-semibold tracking-[-0.01em] text-[#111]" : "text-[#BDBDB8]"
+                filled ? "font-semibold tracking-[-0.01em] text-[var(--sp-ink)]" : "text-[var(--sp-secondary)]"
               }`}
               initial={reduce ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -455,8 +456,8 @@ function Field({ label, value, placeholder, end = "caret", shown = true, tone, a
         </span>
       </span>
       {after}
-      {end === "clear" ? <XCircle size={19} weight="fill" color="#D2D2CD" /> : null}
-      {end === "caret" ? <Caret size={14} weight="bold" color="#A8A8A3" /> : null}
+      {end === "clear" ? <XCircle size={19} weight="fill" color="var(--sp-secondary)" /> : null}
+      {end === "caret" ? <Caret size={14} weight="bold" color="var(--sp-secondary)" /> : null}
     </div>
   );
 }
@@ -550,19 +551,19 @@ function PriceSlider({ play }) {
     return () => cancelAnimationFrame(frame);
   }, [play]);
   return (
-    <div className="mb-2 rounded-[18px] bg-[#F5F5F3] px-4 pb-3.5 pt-3">
-      <span className="text-[11.5px] font-medium leading-none text-[#9B9B9B]">Price (toman)</span>
-      <p className="mt-1.5 text-[16px] font-semibold leading-[20px] tracking-[-0.01em] tabular-nums text-[#111]">
+    <div className="mb-2 rounded-[18px] bg-[var(--sp-raised)] px-4 pb-3.5 pt-3">
+      <span className="text-[11.5px] font-medium leading-none text-[var(--sp-secondary)]">Price (toman)</span>
+      <p className="mt-1.5 text-[16px] font-semibold leading-[20px] tracking-[-0.01em] tabular-nums text-[var(--sp-ink)]">
         {price.toLocaleString("en-US")}
       </p>
       <div className="relative mt-4 h-[6px] rounded-full bg-[linear-gradient(to_right,#8FCB9B,#7DB3E8_35%,#EBC77A_65%,#EB8F9F)]">
         <span
           ref={thumbRef}
-          className="absolute left-[44%] top-1/2 h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] bg-white shadow-[0_2px_8px_rgb(0_0_0/0.18)]"
+          className="absolute left-[44%] top-1/2 h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] bg-[#fff] shadow-[0_2px_8px_rgb(0_0_0/0.18)]"
           style={{ borderColor: BLUE }}
         />
       </div>
-      <div className="mt-2.5 flex justify-between text-[10.5px] font-medium text-[#A8A8A3]">
+      <div className="mt-2.5 flex justify-between text-[10.5px] font-medium text-[var(--sp-secondary)]">
         <span>Fair</span>
         <span>High</span>
         <span>Too high</span>
@@ -604,27 +605,27 @@ export function SheypoorForm({ variant = "suggestion", showNote = true, play = f
   const priceTone = step >= 6 && showNote ? TAGS[NOTES[variant]?.tag]?.fg : undefined;
 
   return (
-    <Screen className="flex h-full flex-col bg-white" style={{ direction: "ltr" }}>
-      <StatusBar />
+    <Screen className="sheypoor-artwork flex h-full flex-col bg-[var(--sp-surface)]" style={{ direction: "ltr" }}>
+      <StatusBar color="var(--sp-ink)" />
       <div className="flex items-center justify-between px-5 pb-2 pt-1">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F5F3]">
-          <ArrowLeft size={18} weight="bold" color="#111" />
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sp-raised)]">
+          <ArrowLeft size={18} weight="bold" color="var(--sp-ink)" />
         </span>
-        <span className="text-[13px] font-medium" style={{ color: BLUE }}>
+        <span className="text-[13px] font-medium" style={{ color: "var(--sp-blue-ink)" }}>
           Clear
         </span>
       </div>
       <div className="px-5 pb-4">
-        <p className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[#111]">New listing</p>
-        <p className="mt-1 text-[13px] text-[#9B9B9B]">Tell buyers about your car.</p>
+        <p className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[var(--sp-ink)]">New listing</p>
+        <p className="mt-1 text-[13px] text-[var(--sp-secondary)]">Tell buyers about your car.</p>
       </div>
       <div className="flex gap-2 px-5 pb-4">
-        <div ref={carRef} className="h-[84px] w-[112px] shrink-0 overflow-hidden rounded-[18px] bg-[#F5F5F3]">
+        <div ref={carRef} className="h-[84px] w-[112px] shrink-0 overflow-hidden rounded-[18px] bg-[var(--sp-raised)]">
           {carOnScreen ? (
             <CarModel3D modelUrl={CAR_MODELS[0]} paint={PAINTS[6]} startAngle={-0.5} className="h-full w-full" />
           ) : null}
         </div>
-        <span className="flex h-[84px] w-[84px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] border-[1.5px] border-dashed border-[#DADAD5] text-[11px] font-medium text-[#9B9B9B]">
+        <span className="flex h-[84px] w-[84px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] border-[1.5px] border-dashed border-[var(--sp-border)] text-[11px] font-medium text-[var(--sp-secondary)]">
           <Camera size={22} color={BLUE} weight="fill" />
           Add
         </span>
@@ -669,10 +670,10 @@ export function SheypoorForm({ variant = "suggestion", showNote = true, play = f
           </>
         )}
       </div>
-      <div className="shrink-0 bg-white px-5 pb-7 pt-3">
+      <div className="shrink-0 bg-[var(--sp-surface)] px-5 pb-7 pt-3">
         <div
-          className="flex h-[52px] items-center justify-center rounded-full text-[15px] font-semibold text-white shadow-[0_8px_18px_-8px_rgb(36_129_237/0.7)]"
-          style={{ background: BLUE }}
+          className="flex h-[52px] items-center justify-center rounded-full text-[15px] font-semibold text-[#fff] shadow-[0_8px_18px_-8px_rgb(36_129_237/0.7)]"
+          style={{ background: "#216BC4" }}
         >
           Post ad
         </div>

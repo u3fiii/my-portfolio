@@ -7,8 +7,7 @@ export const SCREEN_H = 812;
 export const FONT_FA = '"DM Sans", ui-sans-serif, system-ui, sans-serif';
 
 /** iOS-style status bar. `tone` "dark" draws white glyphs for dark screens. */
-export function StatusBar({ tone = "light", time = "9:41" }) {
-  const color = tone === "dark" ? "#ffffff" : "#111111";
+export function StatusBar({ tone = "light", time = "9:41", color = tone === "dark" ? "#ffffff" : "#111111" }) {
   return (
     <div
       className="flex h-11 shrink-0 items-center justify-between px-7 text-[15px] font-semibold"
@@ -49,7 +48,7 @@ export default function PhoneFrame({ width = 220, children, screenClassName = "b
         {/* Dynamic-island notch, sized as a share of the screen so it scales with the frame. */}
         <span
           aria-hidden
-          className="absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-black"
+          className="absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#070709]"
           style={{
             top: (width - bezel * 2) * 0.03,
             width: (width - bezel * 2) * 0.32,
