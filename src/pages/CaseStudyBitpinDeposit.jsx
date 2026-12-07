@@ -112,6 +112,12 @@ export default function CaseStudyBitpinDeposit() {
           might want to buy, they went through the journey as naturally as they
           could.
         </P>
+        <P>
+          The sessions surfaced another issue beyond deposits: older
+          participants struggled with the dense order-book layout and its small
+          text. It showed that some of the friction for a new buyer began before
+          they ever reached the deposit screen.
+        </P>
       </Chapter>
 
       <Chapter title="The problem started outside the app" nav="The insight">
