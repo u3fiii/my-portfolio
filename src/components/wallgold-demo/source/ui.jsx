@@ -7,7 +7,7 @@ export function Phone({ id, title, sub, on, skin = '', bg = '#fff', surf, childr
       <div className="uh"><b>{title}</b>{sub && <span className="sub">{sub}</span>}</div>
       <div className="phone">
         <div className={'screen ' + skin} style={{ background: bg }} data-id={id} {...(surf ? focusProps(surf) : {})}>
-          <div className="sbar"><span>۹:۴۱</span><div className="isl" /><span>۵G ▮▮▮</span></div>
+          <div className="sbar"><span>9:41</span><div className="isl" /><span>5G ▮▮▮</span></div>
           {children}
           <div className="homebar"><i /></div>
         </div>

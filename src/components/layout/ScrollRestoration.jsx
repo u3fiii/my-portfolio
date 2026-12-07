@@ -11,7 +11,7 @@ export default function ScrollRestoration() {
   useEffect(() => {
     if (!lenis) return;
     const isArticle = pathname.startsWith("/case-studies/") || pathname.startsWith("/work/");
-    lenis.options.duration = isArticle ? 0.75 : LENIS_OPTIONS.duration;
+    lenis.options.duration = isArticle ? 0.55 : LENIS_OPTIONS.duration;
     lenis.options.easing = LENIS_OPTIONS.easing;
   }, [pathname, lenis]);
 

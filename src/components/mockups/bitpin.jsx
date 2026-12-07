@@ -21,13 +21,15 @@ import {
   Wallet,
   ArrowsLeftRight,
 } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { StatusBar } from "./PhoneFrame.jsx";
 import { Screen } from "./interaction.jsx";
 import "./bitpin.css";
 
 const BP = {
   bg: "var(--bp-bg)",
+  sheet: "var(--bp-sheet)",
   surface: "var(--bp-surface)",
   raised: "var(--bp-raised)",
   line: "var(--bp-line)",
@@ -39,11 +41,25 @@ const BP = {
   amber: "var(--bp-warning-ink)",
 };
 
+const bankLogos = import.meta.glob("../../assets/banks/*.svg", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+function BankLogo({ bank, size = 32 }) {
+  return (
+    <span className="bitpin-bank-logo" style={{ width: size, height: size }}>
+      <img alt="" src={bankLogos[`../../assets/banks/${bank}.svg`]} />
+    </span>
+  );
+}
+
 function ProductScreen({ children, gateway = false }) {
   return (
     <div dir="rtl" lang="fa" className={`bitpin-screen h-full ${gateway ? "bitpin-gateway" : ""}`}>
       <Screen className="flex h-full flex-col" style={{ background: BP.bg, color: BP.text }}>
-        <StatusBar color={BP.text} time="۹:۴۱" />
+        <StatusBar color={gateway ? "var(--bp-gateway-head-ink)" : BP.text} background={gateway ? "var(--bp-gateway-head)" : BP.bg} />
         {children}
       </Screen>
     </div>
@@ -71,19 +87,19 @@ function Header({ title, back = true, actions = true }) {
 
 /* ——— Easy buy ——— */
 
-function TabBar() {
+function TabBar({ activeTab = "خرید آسان" }) {
   const items = [
     { icon: House, label: "خانه" },
     { icon: ChartBar, label: "بازارها" },
     { icon: ArrowsLeftRight, label: "معامله" },
-    { icon: Lightning, label: "خرید آسان", active: true },
+    { icon: Lightning, label: "خرید آسان" },
     { icon: Wallet, label: "کیف پول" },
   ];
   return (
     <div className="mt-auto flex justify-around mx-4 mb-4 rounded-full border bg-[var(--bp-surface)] px-2 py-2" style={{ borderColor: BP.line }}>
-      {items.map(({ icon: Icon, label, active }) => (
-        <span key={label} className="flex flex-col items-center gap-1 text-[10.5px] font-medium" style={{ color: active ? BP.greenText : BP.faint }}>
-          <Icon size={22} weight={active ? "fill" : "regular"} />
+      {items.map(({ icon: Icon, label }) => (
+        <span key={label} className="flex flex-col items-center gap-1 text-[10.5px] font-medium" style={{ color: label === activeTab ? BP.greenText : BP.faint }}>
+          <Icon size={22} weight={label === activeTab ? "fill" : "regular"} />
           {label}
         </span>
       ))}
@@ -92,54 +108,13 @@ function TabBar() {
 }
 
 export function EasyBuyScreen({ flowStage }) {
-  const reduceMotion = useReducedMotion();
   const animated = Number.isInteger(flowStage);
-  const entered = animated ? Math.min(Math.max(flowStage, 0), 6) : 6;
+  const entered = animated ? Math.min(6, Math.max(0, flowStage - 2)) : 6;
   const rawAmount = "500000".slice(0, entered);
   const amount = rawAmount ? faNumber.format(Number(rawAmount)) : "۰";
-  const activeKey = animated && flowStage >= 1 && flowStage <= 6 ? "500000"[flowStage - 1] : null;
-  const waiting = animated && flowStage >= 8 && flowStage < 15;
-  const successful = animated && flowStage >= 15;
-
-  if (successful) return (
-    <ProductScreen>
-      <Header title="خرید آسان" back={false} />
-      <motion.div
-        className="flex flex-1 flex-col items-center justify-center px-7 text-center"
-        initial={reduceMotion ? false : "hidden"}
-        animate="visible"
-        variants={{
-          hidden: {},
-          visible: { transition: { staggerChildren: 0.1 } },
-        }}
-      >
-        <motion.div
-          variants={{
-            hidden: { opacity: 0, scale: 0.9 },
-            visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
-          }}
-        >
-          <CheckCircle size={82} weight="fill" color={BP.green} />
-        </motion.div>
-        <motion.p
-          className="mt-5 text-[25px] font-semibold"
-          style={{ color: BP.text }}
-          variants={{
-            hidden: { opacity: 0, scale: 0.9 },
-            visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
-          }}
-        >خرید موفق</motion.p>
-        <motion.p
-          className="mt-3 text-[14px] leading-relaxed"
-          style={{ color: BP.muted }}
-          variants={{
-            hidden: { opacity: 0, scale: 0.9 },
-            visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
-          }}
-        >۵۰۰٬۰۰۰ تومان بیت‌کوین خریدید.</motion.p>
-      </motion.div>
-    </ProductScreen>
-  );
+  const activeKey = animated && flowStage >= 3 && flowStage <= 8 ? "500000"[flowStage - 3] : null;
+  const waiting = animated && flowStage >= 9;
+  const coinChosen = !animated || flowStage >= 2;
 
   return (
     <ProductScreen>
@@ -149,14 +124,33 @@ export function EasyBuyScreen({ flowStage }) {
           <span className="rounded-full py-2 text-center" style={{ background: BP.green, color: "#062c20" }}>خرید</span>
           <span className="py-2 text-center" style={{ color: BP.muted }}>فروش</span>
         </div>
-        <div className="mt-3 flex items-center justify-between rounded-2xl px-4 py-3.5" style={{ background: BP.surface }}>
+        <div className="relative mt-3 flex items-center justify-between rounded-2xl px-4 py-3.5" style={{ background: BP.surface }}>
           <span className="flex items-center gap-2.5 text-[15px] font-semibold" style={{ color: BP.text }}>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F7931A] text-white">
+            {coinChosen ? <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F7931A] text-white">
               <CurrencyBtc size={17} weight="bold" />
-            </span>
-            بیت‌کوین
+            </span> : null}
+            {coinChosen ? "بیت‌کوین" : "انتخاب رمزارز"}
           </span>
           <CaretDown size={14} weight="bold" color={BP.muted} />
+          <AnimatePresence>
+            {animated && (flowStage === 1 || flowStage === 2) ? (
+              <motion.div
+                className="absolute inset-x-0 top-[calc(100%+6px)] z-20 overflow-hidden rounded-xl border shadow-xl"
+                style={{ background: BP.sheet, borderColor: BP.line }}
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+              >
+                {["اتریوم", "تتر", "بیت‌کوین"].map((coin, index) => (
+                  <div key={coin} className="flex h-10 items-center justify-between border-b px-3 last:border-0" style={{ borderColor: BP.line, color: index === 2 && coinChosen ? BP.greenText : BP.muted }}>
+                    <span className="flex items-center gap-2"><span className="grid size-6 place-items-center rounded-full" style={{ background: index === 2 ? "#F7931A" : BP.raised, color: "white" }}>{index === 2 ? <CurrencyBtc size={14} weight="bold" /> : <span className="text-[10px]">{index === 0 ? "Ξ" : "₮"}</span>}</span>{coin}</span>
+                    {index === 2 && coinChosen ? <CheckCircle size={15} weight="fill" color={BP.greenText} /> : null}
+                  </div>
+                ))}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </div>
         <div className="mt-3 rounded-xl px-4 pb-4 pt-5" style={{ background: BP.surface }}>
           <p className="text-[11.5px] font-medium" style={{ color: BP.muted }}>مبلغ پرداختی</p>
@@ -168,12 +162,12 @@ export function EasyBuyScreen({ flowStage }) {
         <motion.div
           className="mt-5 flex h-[54px] items-center justify-center gap-2 rounded-xl text-[16px] font-semibold text-black"
           initial={false}
-          animate={{ scale: flowStage === 7 ? 0.96 : 1, opacity: waiting ? 0.55 : 1 }}
+          animate={{ scale: flowStage === 9 ? 0.96 : 1, opacity: waiting || (animated && entered < 6) ? 0.65 : 1 }}
           transition={{ duration: 0.2 }}
           style={{ background: BP.green }}
         >
           {waiting ? <CircleNotch size={18} /> : null}
-          {waiting ? "در انتظار پرداخت" : flowStage === 7 ? "در حال انتقال به درگاه…" : "واریز"}
+          {waiting ? "در حال انتقال به درگاه…" : animated ? "پرداخت" : "واریز"}
         </motion.div>
       </div>
       <div dir="ltr" className="my-3 grid flex-1 grid-cols-3 grid-rows-4 place-items-center px-6 text-center text-[22px] font-medium" style={{ color: BP.text }}>
@@ -213,8 +207,8 @@ export function GatewayScreen({ flowStage }) {
     </div>
   );
   const filled = (stage) => !animated || flowStage >= stage;
-  const paying = animated && flowStage === 13;
-  const successful = animated && flowStage >= 14;
+  const paying = animated && flowStage === 15;
+  const disabled = animated && (flowStage < 10 || flowStage >= 16);
 
   return (
     <ProductScreen gateway>
@@ -226,20 +220,13 @@ export function GatewayScreen({ flowStage }) {
         </div>
         <span className="rounded-md bg-[var(--bp-gateway-chip-bg)] px-2 py-1 text-[12px]">نمایش نمونه</span>
       </div>
-      {successful ? (
-        <motion.div
-          className="flex flex-1 flex-col items-center justify-center px-8 pb-20 text-center"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <CheckCircle size={82} weight="fill" color={BP.greenText} />
-          <p className="mt-5 text-[25px] font-semibold text-[var(--bp-ink)]">پرداخت موفق</p>
-          <p className="mt-3 text-[14px] text-[var(--bp-muted)]">۵۰۰٬۰۰۰ تومان به بیت‌پین پرداخت شد.</p>
-          <p className="mt-8 text-[12px] text-[var(--bp-muted)]">در حال بازگشت به بیت‌پین…</p>
-        </motion.div>
-      ) : (
-        <>
+      <motion.div
+        className={`flex min-h-0 flex-1 flex-col transition-[opacity,filter] duration-500 ${disabled ? "pointer-events-none" : ""}`}
+        initial={false}
+        animate={{ opacity: disabled ? 0.38 : 1, filter: disabled ? "grayscale(100%)" : "grayscale(0%)" }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        aria-disabled={disabled}
+      >
           <div className="mx-4 mt-4 rounded-lg border border-[var(--bp-line)] bg-[var(--bp-surface)] px-4 py-3">
             <div className="flex items-center justify-between border-b border-[var(--bp-line)] pb-2">
               <p className="text-[15px] font-bold text-[var(--bp-ink)]">اطلاعات خرید</p>
@@ -258,13 +245,13 @@ export function GatewayScreen({ flowStage }) {
           </div>
           <div className="mx-4 mt-3 space-y-3 rounded-lg border border-[var(--bp-line)] bg-[var(--bp-surface)] px-4 py-3">
             <p className="border-b border-[var(--bp-line)] pb-2 text-[15px] font-bold text-[var(--bp-ink)]">اطلاعات کارت</p>
-            {field("شماره کارت", ["••••", "••••", "••••", "۶۴۰۷"], filled(9))}
+            {field("شماره کارت", ["••••", "••••", "••••", "۶۴۰۷"], filled(11))}
             <div className="grid grid-cols-2 gap-3">
-              {field("کد امنیتی (CVV2)", ["•••"], filled(10))}
-              {field("تاریخ انقضا", ["••", "••"], filled(11))}
+              {field("کد امنیتی (CVV2)", ["•••"], filled(12))}
+              {field("تاریخ انقضا", ["••", "••"], filled(13))}
             </div>
             <div className="grid grid-cols-2 items-end gap-3">
-              {field("رمز پویا", ["••••••"], filled(12))}
+              {field("رمز پویا", ["••••••"], filled(14))}
               <span className="grid h-10 place-items-center rounded-md border border-[var(--bp-line)] bg-[var(--bp-info-tint)] text-[13px] font-semibold text-[var(--bp-info-ink)]">درخواست رمز پویا</span>
             </div>
           </div>
@@ -272,7 +259,7 @@ export function GatewayScreen({ flowStage }) {
               <motion.div
               className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg text-[15px] font-semibold text-white"
               initial={false}
-              animate={{ scale: paying ? 0.97 : 1, backgroundColor: paying ? "var(--bp-gateway-action-active)" : "var(--bp-gateway-action)" }}
+              animate={{ scale: paying ? 0.97 : 1, opacity: disabled ? 0.75 : 1, backgroundColor: paying ? "var(--bp-gateway-action-active)" : "var(--bp-gateway-action)" }}
               transition={{ duration: 0.2 }}
             >
               {paying ? <motion.span animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }}><CircleNotch size={16} /></motion.span> : <Lock size={16} weight="fill" />}
@@ -280,8 +267,43 @@ export function GatewayScreen({ flowStage }) {
             </motion.div>
             <span className="grid h-12 w-24 place-items-center rounded-lg border border-[var(--bp-line)] bg-[var(--bp-surface)] text-[14px] font-medium text-[var(--bp-muted)]">انصراف</span>
           </div>
-        </>
-      )}
+      </motion.div>
+    </ProductScreen>
+  );
+}
+
+/** Bitpin wallet page after Shaparak returns with a successful payment. */
+export function WalletSuccessScreen({ flowStage = 16 }) {
+  const success = flowStage >= 16;
+  return (
+    <ProductScreen>
+      <Header title="کیف پول" back={false} />
+      <div className="px-5 pt-3" style={{ color: BP.text }}>
+        <p className="text-[12px]" style={{ color: BP.muted }}>ارزش کل دارایی</p>
+        <div className="mt-1 flex items-center justify-between">
+          <p className="text-[22px] font-semibold">۵۰۰٬۰۰۰ <small className="text-[12px] font-medium" style={{ color: BP.muted }}>تومان</small></p>
+          <span className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-black" style={{ background: BP.green }}>واریز</span>
+        </div>
+        <p className="mb-3 mt-6 text-[14px] font-semibold">دارایی‌های من</p>
+        {[{ name: "بیت‌کوین", amount: "۰٫۰۰۰۷۱ BTC", icon: <CurrencyBtc size={17} weight="bold" />, color: "#F7931A" }, { name: "تومان", amount: "۵۰۰٬۰۰۰ تومان", icon: <span className="text-[13px]">ت</span>, color: "#337B63" }].map((asset) => (
+          <div key={asset.name} className="mb-2 flex items-center justify-between rounded-xl px-3 py-3" style={{ background: BP.surface }}>
+            <span className="flex items-center gap-2.5"><span className="grid size-8 place-items-center rounded-full text-white" style={{ background: asset.color }}>{asset.icon}</span><span className="text-[13px] font-semibold">{asset.name}</span></span>
+            <bdi dir="ltr" className="text-[12px]" style={{ color: BP.muted }}>{asset.amount}</bdi>
+          </div>
+        ))}
+      </div>
+      <TabBar activeTab="کیف پول" />
+      <AnimatePresence>
+        {success ? <motion.div
+          role="status"
+          className="absolute left-5 right-5 top-[90px] z-20 flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center text-[13px] font-semibold shadow-lg"
+          style={{ background: "var(--bp-sheet)", borderColor: BP.line, color: BP.text }}
+          initial={{ opacity: 0, y: -8, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.98 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
+        ><CheckCircle size={18} weight="fill" color={BP.greenText} /> پرداخت با موفقیت انجام شد</motion.div> : null}
+      </AnimatePresence>
     </ProductScreen>
   );
 }
@@ -359,9 +381,8 @@ function Sheet({ children, play = true, delay = 0.2 }) {
 
 export function MethodSheetScreen({ variant = "initial", play = true }) {
   return (
-    <ProductScreen>
-      <Backdrop />
-      <div className="absolute inset-0 bg-black/40" />
+    <ShebaScreen dim>
+      <div className="bitpin-sheet-overlay" aria-hidden="true" />
       <Sheet play={play}>
         <p className="mb-4 text-start text-[18px] font-semibold" style={{ color: BP.text }}>انتخاب روش واریز</p>
         <p className="mb-2.5 text-[12px] font-medium" style={{ color: BP.muted }}>واریز تومانی</p>
@@ -371,67 +392,80 @@ export function MethodSheetScreen({ variant = "initial", play = true }) {
         <p className="mb-2.5 mt-4 text-[12px] font-medium" style={{ color: BP.muted }}>در کیف پول دیگری رمزارز دارید؟</p>
         <MethodRow title="واریز رمزارز" note="انتقال به کیف پول از طریق شبکه بلاکچین" icon={CurrencyBtc} />
       </Sheet>
-    </ProductScreen>
+    </ShebaScreen>
   );
 }
 
-/** A chooser sheet for installed banking apps, shown before the manual transfer. */
-export function BankAppChooserScreen({ play = true }) {
+/** A chooser sheet for installed banking apps, shown from the SHEBA transfer screen. */
+export function BankAppChooserScreen({ initialOpen = false, play = true }) {
+  const [chooserOpen, setChooserOpen] = useState(initialOpen);
+  const [selectedBank, setSelectedBank] = useState("همراه‌بانک ملت");
   const banks = [
-    { name: "همراه‌بانک ملت", detail: "بانک ملت", color: "#D9534F", selected: true },
-    { name: "بام", detail: "بانک ملی ایران", color: "#3977B8" },
-    { name: "همراه‌بانک تجارت", detail: "بانک تجارت", color: "#2E9E5B" },
-    { name: "همراه‌بانک سامان", detail: "بانک سامان", color: "#7754A7" },
+    { name: "همراه‌بانک ملت", detail: "بانک ملت", logo: "mellat" },
+    { name: "بام", detail: "بانک ملی ایران", logo: "melli" },
+    { name: "همراه‌بانک تجارت", detail: "بانک تجارت", logo: "tejarat" },
+    { name: "همراه‌بانک سامان", detail: "بانک سامان", logo: "saman" },
   ];
 
   return (
-    <ProductScreen>
-      <Header title="واریز با شبا" />
-      <div className="mx-5 flex flex-1 flex-col gap-3">
-        <div className="rounded-xl px-4 py-4" style={{ background: BP.surface }}>
-          <p className="text-[12px]" style={{ color: BP.muted }}>مبلغ واریز</p>
-          <p className="mt-1 text-[20px] font-semibold" style={{ color: BP.text }}>۵٬۰۰۰٬۰۰۰ تومان</p>
-        </div>
-        <div className="rounded-xl border px-4 py-4" style={{ borderColor: BP.line }}>
-          <p className="text-[12px]" style={{ color: BP.muted }}>حساب مقصد</p>
-          <p className="mt-1 font-semibold" style={{ color: BP.text }}>بیت‌پین · شرکت سنا ایمن مبادله</p>
-        </div>
-        <p className="text-[13px] leading-6" style={{ color: BP.muted }}>
-          برای ادامه، اپ بانکی موردنظرتان را انتخاب کنید.
-        </p>
-      </div>
-      <div className="absolute inset-0 z-[5] bg-black/45" />
-      <Sheet play={play} delay={0.05}>
-        <p className="text-start text-[18px] font-semibold" style={{ color: BP.text }}>انتخاب اپ بانکی</p>
-        <p className="mb-3 mt-1 text-start text-[12px]" style={{ color: BP.muted }}>یکی از اپ‌های نصب‌شده روی گوشی را انتخاب کنید.</p>
-        <div className="space-y-2">
-          {banks.map((bank) => (
-            <div
-              key={bank.name}
-              className="flex h-[58px] items-center gap-3 rounded-xl border px-3"
-              style={{ background: BP.surface, borderColor: bank.selected ? BP.greenText : BP.line }}
-            >
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg text-white" style={{ background: bank.color }}>
-                <Bank size={20} weight="fill" />
-              </span>
-              <span className="min-w-0 flex-1 text-start">
-                <span className="block truncate text-[13px] font-semibold" style={{ color: BP.text }}>{bank.name}</span>
-                <span className="block text-[10px]" style={{ color: BP.muted }}>{bank.detail} · نصب‌شده</span>
-              </span>
-              <span
-                className="grid size-[18px] shrink-0 place-items-center rounded-full border"
-                style={{ borderColor: bank.selected ? BP.greenText : BP.faint, background: bank.selected ? BP.greenText : "transparent" }}
+    <ShebaScreen
+      actionLabel="انتقال از طریق اپ بانکی"
+      onAction={() => setChooserOpen(true)}
+    >
+      <AnimatePresence>
+        {chooserOpen ? (
+          <>
+            <motion.button
+              type="button"
+              aria-label="بستن انتخاب اپ بانکی"
+              className="bitpin-sheet-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setChooserOpen(false)}
+            />
+            <Sheet play={initialOpen ? play : true} delay={0.05}>
+              <p className="text-start text-[18px] font-semibold" style={{ color: BP.text }}>انتخاب اپ بانکی</p>
+              <p className="mb-3 mt-1 text-start text-[12px]" style={{ color: BP.muted }}>یکی از اپ‌های نصب‌شده روی گوشی را انتخاب کنید.</p>
+              <div className="space-y-2">
+                {banks.map((bank) => {
+                  const selected = selectedBank === bank.name;
+                  return (
+                    <button
+                      key={bank.name}
+                      type="button"
+                      onClick={() => setSelectedBank(bank.name)}
+                      className="flex h-[58px] w-full items-center gap-3 rounded-xl border px-3 text-right transition-colors duration-200"
+                      style={{ background: BP.surface, borderColor: selected ? BP.greenText : BP.line }}
+                    >
+                      <BankLogo bank={bank.logo} size={36} />
+                      <span className="min-w-0 flex-1 text-start">
+                        <span className="block truncate text-[13px] font-semibold" style={{ color: BP.text }}>{bank.name}</span>
+                        <span className="block text-[10px]" style={{ color: BP.muted }}>{bank.detail} · نصب‌شده</span>
+                      </span>
+                      <span
+                        className="grid size-[18px] shrink-0 place-items-center rounded-full border"
+                        style={{ borderColor: selected ? BP.greenText : BP.faint, background: selected ? BP.greenText : "transparent" }}
+                      >
+                        {selected ? <span className="size-2 rounded-full bg-white" /> : null}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => setChooserOpen(false)}
+                className="mt-3 flex h-11 w-full items-center justify-center rounded-xl text-[14px] font-semibold text-black"
+                style={{ background: BP.green }}
               >
-                {bank.selected ? <span className="size-2 rounded-full bg-white" /> : null}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 flex h-11 items-center justify-center rounded-xl text-[14px] font-semibold text-black" style={{ background: BP.green }}>
-          ادامه با بانک ملت
-        </div>
-      </Sheet>
-    </ProductScreen>
+                ادامه با {selectedBank.replace("همراه‌بانک ", "بانک ")}
+              </button>
+            </Sheet>
+          </>
+        ) : null}
+      </AnimatePresence>
+    </ShebaScreen>
   );
 }
 
@@ -449,13 +483,13 @@ function InfoRow({ label, value, copy }) {
   );
 }
 
-function Select({ label, value, swatch }) {
+function Select({ label, value, bank: bankId }) {
   return (
     <div className="mb-3">
       <p className="mb-1.5 text-[11.5px] font-medium" style={{ color: BP.muted }}>{label}</p>
       <div className="flex h-[48px] items-center justify-between rounded-xl px-4" style={{ background: BP.raised }}>
         <span className="flex items-center gap-2.5 text-[14px] font-semibold" style={{ color: BP.text }}>
-          <span className="grid size-8 place-items-center rounded-lg" style={{ background: swatch, color: "#fff" }}><Bank size={19} /></span>
+          <BankLogo bank={bankId} />
           <bdi>{value}</bdi>
         </span>
         <CaretDown size={14} weight="bold" color={BP.muted} />
@@ -464,22 +498,63 @@ function Select({ label, value, swatch }) {
   );
 }
 
-export function ShebaScreen({ dim = false, children }) {
+export function ShebaScreen({ dim = false, children, actionLabel = "کپی شماره شبا", onAction, copyFeedback = false, play = true }) {
+  const [copied, setCopied] = useState(false);
+  const [tapped, setTapped] = useState(false);
+  const copyTimer = useRef(null);
+  const loopTimer = useRef(null);
+  const rippleTimer = useRef(null);
+  const reduce = useReducedMotion();
+  useEffect(() => () => {
+    window.clearTimeout(copyTimer.current);
+    window.clearTimeout(loopTimer.current);
+    window.clearTimeout(rippleTimer.current);
+  }, []);
+  useEffect(() => {
+    window.clearTimeout(loopTimer.current);
+    if (!copyFeedback || !play || reduce) return undefined;
+    const simulateTap = () => {
+      setTapped(true);
+      rippleTimer.current = window.setTimeout(() => {
+        setTapped(false);
+        setCopied(true);
+        copyTimer.current = window.setTimeout(() => setCopied(false), 2100);
+      }, 420);
+      loopTimer.current = window.setTimeout(simulateTap, 6500);
+    };
+    loopTimer.current = window.setTimeout(simulateTap, 2200);
+    return () => {
+      window.clearTimeout(loopTimer.current);
+      window.clearTimeout(copyTimer.current);
+      window.clearTimeout(rippleTimer.current);
+      setTapped(false);
+      setCopied(false);
+    };
+  }, [copyFeedback, play, reduce]);
+  const handleAction = () => {
+    if (onAction) {
+      onAction();
+      return;
+    }
+    if (!copyFeedback) return;
+    window.clearTimeout(copyTimer.current);
+    window.clearTimeout(rippleTimer.current);
+    setCopied(false);
+    setTapped(true);
+    rippleTimer.current = window.setTimeout(() => {
+      setTapped(false);
+      setCopied(true);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2100);
+    }, 420);
+  };
+
   return (
     <ProductScreen>
-      <div className={`flex flex-1 flex-col transition-opacity duration-500 ${dim ? "opacity-40 blur-[1.5px]" : ""}`}>
+      <div className="flex flex-1 flex-col" inert={dim || undefined}>
         <Header title="واریز با شبا" />
-        <div className="mx-5 flex items-center gap-3 rounded-xl px-4 py-3" style={{ background: BP.surface }}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--bp-green-tint)", color: BP.greenText }}>
-            <Bank size={19} weight="fill" />
-          </span>
-          <p className="text-[12.5px] leading-[1.5]" style={{ color: BP.muted }}>
-            مناسب واریزهای <span style={{ color: BP.greenText }}>بیش از ۱۰ میلیون تومان</span>؛ تسویه در چرخهٔ بعدی بانک.
-          </p>
-        </div>
-        <div className="mx-5 mt-4 rounded-xl border p-4" style={{ borderColor: BP.line }}>
-          <Select label="از حساب شما" value="IR۶۷ ۲۱۸۲ •••• ۲۳۰۴" swatch="#D9534F" />
-          <Select label="بانک مقصد بیت‌پین" value="بانک توسعه تعاون" swatch="#2E9E5B" />
+        <div className="mx-5 mt-4">
+          <Select label="از حساب شما" value="IR۶۷ ۲۱۸۲ •••• ۲۳۰۴" bank="mellat" />
+          <Select label="بانک مقصد بیت‌پین" value="بانک توسعه تعاون" bank="tosee-taavon" />
           <div className="mt-1 rounded-xl px-3.5 py-1.5" style={{ background: BP.surface }}>
             <InfoRow label="شماره شبا" value="IR۶۷ ۲۱۸۲ ۹۳۱۹ ••••" copy />
             <InfoRow label="نام صاحب حساب" value="شرکت سنا ایمن مبادله" />
@@ -489,10 +564,29 @@ export function ShebaScreen({ dim = false, children }) {
         <div className="mx-5 mt-3 rounded-xl px-4 py-3 text-[14px] leading-[1.65]" style={{ background: "var(--bp-warning-tint)", color: "var(--bp-warning-ink)" }}>
           از حساب انتخاب‌شده، از طریق همراه‌بانک یا شعبهٔ بانک واریز کنید.
         </div>
-        <div className="mx-5 mt-auto mb-8 flex h-[52px] items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-black" style={{ background: BP.green }}>
-          <Copy size={17} weight="bold" /> کپی شماره شبا
-        </div>
+        <motion.button type="button" onClick={handleAction} animate={tapped && !reduce ? { scale: 0.97 } : { scale: 1 }} transition={{ duration: 0.2 }} className="relative mx-5 mt-auto mb-8 flex h-[52px] overflow-hidden items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-black" style={{ background: BP.green }}>
+          {tapped && !reduce ? <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl bg-white/40" initial={{ scale: 0.12, opacity: 0.7 }} animate={{ scale: 2.4, opacity: 0 }} transition={{ duration: 0.55, ease: "easeOut" }} /> : null}
+          <span className="relative z-[1] flex items-center gap-2">
+            {onAction ? <Bank size={17} weight="bold" /> : <Copy size={17} weight="bold" />}
+            {actionLabel}
+          </span>
+        </motion.button>
       </div>
+      <AnimatePresence>
+        {copied ? (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            className="absolute bottom-[100px] left-5 right-5 z-20 flex w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-center text-[13px] font-semibold shadow-lg"
+            style={{ background: "var(--bp-sheet)", borderColor: BP.line, color: BP.text }}
+            initial={{ opacity: 0, y: reduce ? 0 : 6 }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: "easeOut" } }}
+            exit={{ opacity: 0, y: reduce ? 0 : 3, transition: { duration: 0.18, ease: "easeIn" } }}
+          >
+            <CheckCircle size={17} weight="fill" color={BP.greenText} /> شماره شبا کپی شد
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
       {children}
     </ProductScreen>
   );
@@ -501,11 +595,11 @@ export function ShebaScreen({ dim = false, children }) {
 /* ——— Explorations before the study ——— */
 
 export function SourceCardScreen({ play = true }) {
-  const card = (bank, swatch, ending, fast) => (
+  const card = (bank, bankId, ending, fast) => (
     <div key={bank} className="mb-2.5 rounded-xl border p-3.5" style={{ borderColor: BP.line, background: BP.surface }}>
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-2 text-[14px] font-semibold" style={{ color: BP.text }}>
-          <span className="grid size-8 place-items-center rounded-lg" style={{ background: swatch, color: "#fff" }}><Bank size={19} /></span>
+          <BankLogo bank={bankId} />
           {bank}
         </span>
         {fast ? (
@@ -518,33 +612,32 @@ export function SourceCardScreen({ play = true }) {
     </div>
   );
   return (
-    <ProductScreen>
-      <Backdrop />
-      <div className="absolute inset-0 bg-black/40" />
+    <ShebaScreen dim>
+      <div className="bitpin-sheet-overlay" aria-hidden="true" />
       <Sheet play={play}>
         <p className="mb-2 text-start text-[18px] font-semibold" style={{ color: BP.text }}>انتخاب کارت مبدأ</p>
         <p className="mb-4 text-start text-[14px] leading-[1.5]" style={{ color: BP.muted }}>
           مبلغ واریزی از کارت بانک‌های همکار زودتر به کیف پول شما می‌رسد.
         </p>
         <p className="mb-2 text-[12px] font-medium" style={{ color: BP.muted }}>آخرین کارت استفاده‌شده</p>
-        {card("بلوبانک", "#2B6BE6", "۶۴۰۷", true)}
+        {card("بلوبانک", "blubank", "۶۴۰۷", true)}
         <p className="mb-2 mt-3 text-[12px] font-medium" style={{ color: BP.muted }}>سایر کارت‌ها</p>
-        {card("اقتصاد نوین", "#7A4FE0", "۳۲۱۸", true)}
-        {card("سپه", "#D9534F", "۵۲۰۹", false)}
+        {card("اقتصاد نوین", "eghtesad-novin", "۳۲۱۸", true)}
+        {card("سپه", "sepah", "۵۲۰۹", false)}
       </Sheet>
-    </ProductScreen>
+    </ShebaScreen>
   );
 }
 
 export function BankMatchScreen({ play = true }) {
-  const bank = (name, swatch, tag, active) => (
+  const bank = (name, bankId, tag, active) => (
     <div
       key={name}
       className="mb-2 flex items-center justify-between rounded-xl border px-4 py-3"
       style={{ borderColor: active ? BP.green : BP.line, background: BP.surface }}
     >
       <span className="flex items-center gap-2.5 text-[14px] font-semibold" style={{ color: BP.text }}>
-        <span className="grid size-8 place-items-center rounded-lg" style={{ background: swatch, color: "#fff" }}><Bank size={19} /></span>
+        <BankLogo bank={bankId} />
         {name}
       </span>
       {tag}
@@ -552,21 +645,21 @@ export function BankMatchScreen({ play = true }) {
   );
   return (
     <ShebaScreen dim>
-      <div className="absolute inset-0 z-[5] bg-black/40" />
+      <div className="bitpin-sheet-overlay" aria-hidden="true" />
       <Sheet play={play}>
         <p className="mb-4 text-start text-[18px] font-semibold" style={{ color: BP.text }}>انتخاب بانک مقصد</p>
         {bank(
           "بلوبانک",
-          "#2B6BE6",
+          "blubank",
           <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold" style={{ background: "var(--bp-green-tint)", color: BP.greenText }}>
             <Lightning size={10} weight="fill" /> هم‌بانک با کارت شما
           </span>,
           true,
         )}
-        {bank("ایران و ونزوئلا", "#E0A43B")}
+        {bank("ایران و ونزوئلا", "iran-venezuela")}
         {bank(
           "گردشگری",
-          "#C0392B",
+          "gardeshgari",
           <span className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold" style={{ background: "var(--bp-warning-tint)", color: BP.amber }}>
             واریز دیرتر
           </span>,
@@ -595,7 +688,7 @@ export function BridgeSheetScreen({ version = "v2", play = true }) {
   const copy = BRIDGE[version];
   return (
     <ShebaScreen dim>
-      <div className="absolute inset-0 z-[5] bg-black/45" />
+      <div className="bitpin-sheet-overlay" aria-hidden="true" />
       <Sheet play={play} delay={version === "v1" ? 0.25 : 0.49}>
         <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full" style={{ background: "var(--bp-info-tint)" }}>
           <Info size={30} weight="fill" color="var(--bp-info-ink)" />

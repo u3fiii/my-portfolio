@@ -7,11 +7,11 @@ export const SCREEN_H = 812;
 export const FONT_FA = '"DM Sans", ui-sans-serif, system-ui, sans-serif';
 
 /** iOS-style status bar. `tone` "dark" draws white glyphs for dark screens. */
-export function StatusBar({ tone = "light", time = "9:41", color = tone === "dark" ? "#ffffff" : "#111111" }) {
+export function StatusBar({ tone = "light", time = "9:41", color = tone === "dark" ? "#ffffff" : "#111111", background = "transparent" }) {
   return (
     <div
       className="flex h-11 shrink-0 items-center justify-between px-7 text-[15px] font-semibold"
-      style={{ color, direction: "ltr", fontFamily: '"DM Sans", system-ui, sans-serif' }}
+      style={{ color, background, direction: "ltr", fontFamily: '"DM Sans", system-ui, sans-serif' }}
     >
       <span className="w-16">{time}</span>
       <span className="flex w-16 items-center justify-end gap-1">
@@ -41,7 +41,7 @@ export default function PhoneFrame({ width = 220, children, screenClassName = "b
         padding: bezel,
         borderRadius: radius,
       }}
-      role="img"
+      role={label ? "img" : undefined}
       aria-label={label}
     >
       <div className="relative overflow-hidden" style={{ width: width - bezel * 2, height: screenH, borderRadius: Math.max(0, radius - bezel) }}>

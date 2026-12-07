@@ -38,7 +38,7 @@ function PindoScreen({ children }) {
   return (
     <div className="pindo-screen h-full" dir="rtl" lang="fa">
       <Screen className="flex h-full flex-col" style={{ background: PINDO.bg }}>
-        <div className="shrink-0 bg-[var(--pindo-surface)]"><StatusBar time="۹:۴۱" color={PINDO.ink} /></div>
+        <div className="shrink-0 bg-[var(--pindo-surface)]"><StatusBar color={PINDO.ink} background="var(--pindo-surface)" /></div>
         {children}
       </Screen>
     </div>

@@ -736,12 +736,13 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
   const reach = steps.length > 1 ? (stopIndex / (steps.length - 1)) * 100 : 0;
 
   return (
-    <VizFrame frameRef={ref} kicker={kicker} title={title} caption={caption}>
-      <div className="relative mt-8 px-2 pb-2 pt-1 md:mt-12 md:px-0">
+    <VizFrame frameRef={ref} kicker={kicker} title={title} caption={caption} className="case-study-journey">
+      <div className="relative mt-8 pt-1 md:mt-16">
         {/* Runs from the centre of the first step to the centre of the last one (centres sit at 1/2n of each column). */}
         <div
-          className="absolute left-[10%] right-[10%] top-[16.5px] h-[3px] rounded-full bg-zinc-200 md:left-4 md:right-4"
+          className="case-study-journey__track absolute top-[16.5px] h-[3px] rounded-full bg-zinc-200"
           aria-hidden
+          style={{ "--journey-edge": `${50 / steps.length}%` }}
         >
           <motion.div
             className="h-full rounded-full bg-[#111] dark:bg-[#737780]"
@@ -759,7 +760,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
             return (
               <li
                 key={step}
-                className={`flex flex-col items-center text-center md:absolute md:top-0 md:w-max ${
+                className={`case-study-journey__step flex min-w-0 flex-col items-center text-center md:absolute md:top-0 md:w-max ${
                   index === 0
                     ? "md:items-start md:text-left"
                     : index === steps.length - 1
@@ -769,7 +770,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                 style={
                   steps.length > 1
                     ? {
-                        left:
+                        "--step-left":
                           index === 0
                             ? "0%"
                             : index === steps.length - 1
@@ -778,12 +779,13 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                                   const fraction = index / (steps.length - 1);
                                   return `calc(${fraction * 100}% + ${16 - fraction * 32}px)`;
                                 })(),
-                        transform: index === 0 ? "translateX(0)" : index === steps.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
+                        "--step-transform": index === 0 ? "translateX(0)" : index === steps.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
                       }
                     : undefined
                 }
               >
                 <motion.span
+                  whileHover={reduce ? undefined : { scale: 1.1, boxShadow: isStop ? "0 0 0 4px rgb(229 128 122 / 14%)" : "0 0 0 4px rgb(161 161 170 / 14%)", transition: { duration: 0.18, delay: 0, ease: "easeOut" } }}
                   initial={{ scale: reduce || isStop ? 1 : 0.6, opacity: reduce || isStop ? 1 : 0.4 }}
                   animate={inView ? { scale: 1, opacity: 1 } : undefined}
                   transition={{ duration: 0.35, delay: index <= stopIndex ? delay : 1.5 }}
@@ -806,7 +808,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                   ) : null}
                   {passed ? "✓" : index + 1}
                 </motion.span>
-                <span className={`mt-2.5 text-[12px] font-semibold ${index > stopIndex ? "text-zinc-500" : "text-zinc-900"}`}>
+                <span className={`mt-2.5 px-0.5 text-[11px] leading-tight font-semibold md:px-0 md:text-[12px] ${index > stopIndex ? "text-zinc-500" : "text-zinc-900"}`}>
                   {step}
                 </span>
                 {isStop ? (
@@ -814,7 +816,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                     initial={reduce ? false : { opacity: 0, y: 4 }}
                     animate={inView ? { opacity: 1, y: 0 } : undefined}
                     transition={{ duration: 0.4, delay: 1.5 }}
-                    className="mt-1 rounded-full bg-[#FCEBEB] px-2 py-0.5 text-[10px] font-semibold text-[#A32D2D] dark:bg-[#3A1D1D] dark:text-[#FFB4B4]"
+                    className="mt-1 rounded-full bg-[#FCEBEB] px-1 py-0.5 text-[9px] md:px-2 md:text-[10px] font-semibold text-[#A32D2D] dark:bg-[#3A1D1D] dark:text-[#FFB4B4]"
                   >
                     {stopLabel}
                   </motion.span>

@@ -6,11 +6,11 @@ import Bnpl from './surfaces/Bnpl.jsx'
 import { surfView, focusProps } from './surf.js'
 import WallGold from './surfaces/WallGold.jsx'
 
-const faTime = () => new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', hour12: false })
+const deviceTime = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
 
 function StatusBar({ dark }) {
-  const [t, setT] = useState(faTime)
-  useEffect(() => { const i = setInterval(() => setT(faTime()), 20000); return () => clearInterval(i) }, [])
+  const [t, setT] = useState(deviceTime)
+  useEffect(() => { const i = setInterval(() => setT(deviceTime()), 20000); return () => clearInterval(i) }, [])
   return (
     <div className={'dsb ' + (dark ? 'light' : '')}>
       <span>{t}</span>
@@ -38,7 +38,7 @@ function Launcher({ open, onSettings }) {
   ]
   return (
     <div className="launcher-body">
-      <div className="lw-clock"><b>{faTime()}</b><span>سه‌شنبه ۲۸ مهر</span></div>
+      <div className="lw-clock"><b>{deviceTime()}</b><span>سه‌شنبه ۲۸ مهر</span></div>
       <div className="lw-grid">
         {apps.map((a) => (
           <button key={a.id} className="lw-app" onClick={() => (a.id === 'settings' ? onSettings() : open(a.id))}>

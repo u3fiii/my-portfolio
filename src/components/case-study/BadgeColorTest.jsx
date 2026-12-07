@@ -80,9 +80,9 @@ function SkeletonPhoneScreen({ fairBadgeVariant, highlightVariant }) {
     <div className="badge-color-test__screen overflow-hidden rounded-[26px] bg-[#F5F5F5]" style={{ direction: "rtl" }}>
       <div
         className="badge-color-test__status flex justify-between px-3.5 pb-0.5 pt-[7px] text-[7px] font-bold text-[#111]"
-        style={{ background: "#F5F5F5", fontFamily: FONT_UI, direction: "ltr" }}
+        style={{ background: "#FFFFFF", fontFamily: FONT_UI, direction: "ltr" }}
       >
-        <span>21:04</span>
+        <span>9:41</span>
         <span>20%</span>
       </div>
 

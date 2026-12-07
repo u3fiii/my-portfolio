@@ -78,3 +78,29 @@ html.dark .bitpin-screen.bitpin-gateway {
   --bp-gateway-action: #56565e;
   --bp-gateway-action-active: #404047;
 }
+
+.bitpin-sheet-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgb(0 0 0 / 27%);
+  backdrop-filter: blur(3px);
+}
+
+html.dark .bitpin-sheet-overlay {
+  background: rgb(0 0 0 / 38%);
+}
+
+.bitpin-bank-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: #f7f7f8;
+}
+
+.bitpin-bank-logo img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}

@@ -48,7 +48,7 @@ export function LiveBnplScreen({ scene, hero = false }) {
       <div className="bnpl-screen-item__slot">
         <div className="bnpl-screen-item__scaled">
           <div className="bnpl-demo-root bnpl-screen-device" dir="rtl" role="img" aria-label={`Code-rendered ${LABELS[scene]} screen`} onClickCapture={blockAction} onKeyDownCapture={blockAction}>
-            <div className="bnpl-screen-status"><span>۹:۴۱</span><span>● ▮▮▮</span></div>
+            <div className="bnpl-screen-status"><span>9:41</span><span>● ▮▮▮</span></div>
             <div className={`screen ${skin}`} data-id={scene}>
               <SceneContent scene={scene} state={state} />
             </div>

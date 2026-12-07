@@ -9,6 +9,10 @@ html.dark .badge-color-test__status {
   color: #f4f4f5 !important;
 }
 
+html.dark .badge-color-test__status {
+  background: #27272a !important;
+}
+
 html.dark .badge-color-test__nav,
 html.dark .badge-color-test__search,
 html.dark .badge-color-test__filters {

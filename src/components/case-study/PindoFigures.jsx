@@ -1,4 +1,7 @@
 /** Pindo Secure Purchase figures: screens rebuilt in code, paired to tell the flow. */
+import { useRef } from "react";
+import { useInView } from "framer-motion";
+import PhoneSequence, { useMobilePhoneLayout } from "./PhoneSequence.jsx";
 import PhoneFrame from "../mockups/PhoneFrame.jsx";
 import {
   CheckoutScreen,
@@ -67,12 +70,15 @@ export function PindoCheckoutFigure() {
 
 /** After payment: the seller picks a method and window, the buyer tracks it, then resolves the order. */
 export function PindoShippingFigure() {
-  const [ref, inView] = useInViewOnce(0.2);
+  const ref = useRef(null);
+  const inView = useInView(ref, { amount: 0.2 });
+  const mobile = useMobilePhoneLayout();
   const items = [
     { label: "Seller ships", screen: <SellerShipScreen /> },
     { label: "Buyer waits", screen: <InTransitScreen /> },
     { label: "Buyer resolves", screen: <ReceivedPromptScreen play={inView} /> },
   ];
+  if (mobile) return <Tray frameRef={ref}><PhoneSequence steps={items} inView={inView} /></Tray>;
   return (
     <Tray frameRef={ref} series>
       {items.map(({ label, screen }) => (
@@ -84,6 +90,19 @@ export function PindoShippingFigure() {
 
 /** The new end of the funnel: confirm the item's condition, or open a return request. */
 export function PindoReturnFigure() {
+  const ref = useRef(null);
+  const inView = useInView(ref, { amount: 0.2 });
+  const mobile = useMobilePhoneLayout();
+  if (mobile) {
+    return (
+      <Tray frameRef={ref}>
+        <PhoneSequence inView={inView} steps={[
+          { label: "Confirm condition", screen: <ConditionScreen /> },
+          { label: "Return request", screen: <ReturnRequestScreen /> },
+        ]} />
+      </Tray>
+    );
+  }
   return (
     <Tray>
       <Column label="Confirm condition" phone={<PindoPhone width={210} label="Is the item as described? Confirm or report an issue"><ConditionScreen /></PindoPhone>} />

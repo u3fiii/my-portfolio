@@ -36,14 +36,14 @@ function StatusBar() {
     <div
       className="flex shrink-0 items-center justify-between px-4 pt-2 pb-0.5"
       style={{
-        background: "#F5F5F5",
+        background: "#FFFFFF",
         fontFamily: FONT_FA,
         fontSize: "8px",
         fontWeight: 700,
         direction: "ltr",
       }}
     >
-      <span>21:04</span>
+      <span>9:41</span>
       <span>📶 🔋 20%</span>
     </div>
   );

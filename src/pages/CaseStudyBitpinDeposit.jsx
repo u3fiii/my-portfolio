@@ -114,8 +114,8 @@ export default function CaseStudyBitpinDeposit() {
         <P>
           The sessions surfaced another issue beyond deposits: older
           participants struggled with the dense order-book layout and its small
-          text. It showed that some of the friction for a new buyer began before
-          they ever reached the deposit screen.
+          text. That was a separate usability issue from the hesitation we saw
+          at deposit.
         </P>
       </Chapter>
 
@@ -161,13 +161,10 @@ export default function CaseStudyBitpinDeposit() {
         </P>
         <BitpinBridgeFigure />
         <P>
-          Watching people use the first version showed that it was too long and
-          easy to close without reading. Its tone also made the outage sound like
-          a Bitpin-only problem. The new version said clearly that gateways were
-          down on all Iranian exchanges, used fewer words, and replaced
-          &ldquo;Got it&rdquo; with &ldquo;View deposit methods&rdquo;. With it,
-          users saw manual transfers as a normal answer to the shutdown, not as a
-          suspicious request.
+          The notice gave first-time users context before asking them to
+          transfer money. We also proposed a shorter last step for SHEBA
+          transfers. After reviewing the transfer details, users could choose
+          a banking app already installed on their phone and continue there.
         </P>
       </Chapter>
 
