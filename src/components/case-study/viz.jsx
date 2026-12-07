@@ -507,7 +507,7 @@ export function FormReorder() {
                 }}
               >
                 <div
-                  className="flex min-h-[58px] items-center gap-3 rounded-[16px] bg-[#F5F5F3] px-4 py-2.5 transition-[background-color,box-shadow] duration-500 dark:bg-zinc-100"
+                  className="flex min-h-[58px] items-center gap-3 rounded-[16px] bg-[#F5F5F3] px-4 py-2.5 transition-[background-color,box-shadow] duration-500 dark:bg-[var(--case-study-metric-card)]"
                   style={priceStyle}
                 >
                   <span className="w-4 shrink-0 text-[11px] font-semibold tabular-nums text-zinc-500">{index + 1}</span>
@@ -599,7 +599,7 @@ export function ShareShift({ kicker, title, rows, delta, footer = [], caption })
       {footer.length ? (
         <dl className="mt-6 grid gap-3 min-[520px]:grid-cols-3">
           {footer.map(({ value, label }) => (
-            <div key={label} className="rounded-[16px] bg-white p-4 dark:bg-zinc-100">
+            <div key={label} className="rounded-[16px] bg-white p-4 dark:bg-[var(--case-study-metric-card)]">
               <dt className="text-[1.375rem] font-semibold leading-none tracking-[-0.02em]" style={{ color: SP.ink }}>
                 <CountUp value={value} active={inView} />
               </dt>
@@ -681,7 +681,7 @@ export function FunnelBars({ stages, mode = "before", notes = {}, kicker, title,
                     initial={{ opacity: 0 }}
                     animate={inView ? { opacity: 1 } : undefined}
                     transition={{ duration: 0.4, delay: delay + 0.3 }}
-                    className={`text-[11px] ${note ? "font-semibold text-[#A32D2D]" : "text-zinc-400"}`}
+                    className="text-[11px] text-zinc-500"
                   >
                     −{drop} pts{note ? ` · ${note}` : ""}
                   </motion.p>
@@ -765,7 +765,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                   transition={{ duration: 0.35, delay: index <= stopIndex ? delay : 1.5 }}
                   className={`relative flex h-8 w-8 -translate-y-[2px] items-center justify-center rounded-full border-[3px] text-[11px] font-bold ${
                     isStop
-                      ? "border-[#00C77F] bg-[#00C77F] text-[#062c20] dark:border-[#328c70] dark:bg-[#1c4438] dark:text-[#a5e8ce]"
+                      ? "border-[#E5807A] bg-[#FCEBEB] text-[#A32D2D] dark:border-[#7A3A3A] dark:bg-[#3A1D1D] dark:text-[#FFB4B4]"
                       : passed
                         ? "border-[#111] bg-white text-[#111] dark:border-[#737780] dark:text-zinc-900"
                         : "border-zinc-300 bg-white text-zinc-500"
@@ -774,7 +774,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                   {isStop && !reduce ? (
                     <motion.span
                       aria-hidden
-                      className="absolute inset-[-6px] rounded-full border-2 border-[#00C77F] dark:border-[#328c70]"
+                      className="absolute inset-[-6px] rounded-full border-2 border-[#E5807A] dark:border-[#7A3A3A]"
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={inView ? { opacity: [0, 0.6, 0], scale: [0.8, 1.25, 1.4] } : undefined}
                       transition={{ duration: 1.8, delay: 1.4, repeat: Infinity, repeatDelay: 0.6 }}
@@ -782,7 +782,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                   ) : null}
                   {passed ? "✓" : index + 1}
                 </motion.span>
-                <span className={`mt-2.5 text-[12px] font-semibold ${index > stopIndex ? "text-zinc-500" : isStop ? "text-[#007a51] dark:text-[#91d8bc]" : "text-zinc-900"}`}>
+                <span className={`mt-2.5 text-[12px] font-semibold ${index > stopIndex ? "text-zinc-500" : "text-zinc-900"}`}>
                   {step}
                 </span>
                 {isStop ? (
@@ -790,7 +790,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                     initial={reduce ? false : { opacity: 0, y: 4 }}
                     animate={inView ? { opacity: 1, y: 0 } : undefined}
                     transition={{ duration: 0.4, delay: 1.5 }}
-                    className="mt-1 rounded-full bg-[#E6FAF2] px-2 py-0.5 text-[10px] font-semibold text-[#007a51] dark:bg-zinc-100 dark:text-[#91d8bc]"
+                    className="mt-1 rounded-full bg-[#FCEBEB] px-2 py-0.5 text-[10px] font-semibold text-[#A32D2D] dark:bg-[#3A1D1D] dark:text-[#FFB4B4]"
                   >
                     {stopLabel}
                   </motion.span>

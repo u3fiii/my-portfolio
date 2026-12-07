@@ -229,6 +229,13 @@ export default function ArticleBitpinMotion() {
             </figure>
           ))}
         </div>
+        <P>
+          Together, these screens cover three small but important moments:
+          opening Bitpin, waiting for it to load, and getting disconnected. I
+          kept the transitions focused on the logo and the next useful action,
+          so even a brief pause or an error feels clear and intentional while
+          carrying the same visual identity.
+        </P>
       </Chapter>
     </CaseStudyLayout>
   );

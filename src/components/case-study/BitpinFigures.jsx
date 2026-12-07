@@ -134,7 +134,7 @@ export function BitpinIterationsFigure() {
       series
     >
       {items.map(({ label, screen }) => (
-        <Column key={label} width={148} label={label} phone={<PhoneFrame radius={16} width={148} label={label}>{screen}</PhoneFrame>} />
+      <Column key={label} width={188} label={label} phone={<PhoneFrame radius={16} width={188} label={label}>{screen}</PhoneFrame>} />
       ))}
     </Tray>
   );

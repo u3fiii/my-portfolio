@@ -2,11 +2,12 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { EASE, VizFrame, useInViewOnce } from "./viz.jsx";
 
-function Reveal({ active, delay, children, className = "" }) {
+function Reveal({ active, delay, children, className = "", ...props }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
       className={className}
+      {...props}
       initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={active ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 0.45, delay, ease: EASE }}
@@ -22,6 +23,18 @@ function Arrow({ active, delay, dashed = false }) {
       <span aria-hidden className="text-lg">
         {dashed ? "⇢" : "→"}
       </span>
+    </Reveal>
+  );
+}
+
+function BranchConnector({ active, delay }) {
+  return (
+    <Reveal active={active} delay={delay} className="case-flow-branch text-zinc-300" aria-hidden="true">
+      <svg className="case-flow-branch__desktop" viewBox="0 0 48 100" preserveAspectRatio="none" fill="none">
+        <path d="M0 50H18V18H46M18 50V71H46" stroke="currentColor" strokeWidth="0.85" />
+        <path d="m42 15 4 3-4 3M42 68l4 3-4 3" stroke="currentColor" strokeWidth="0.85" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="case-flow-branch__mobile">↓</span>
     </Reveal>
   );
 }
@@ -110,7 +123,7 @@ export function ShippingDecisionDiagram() {
       kicker="After payment"
       title="Sellers got 24 hours to ship before support stepped in."
     >
-      <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1.1fr_auto_1.3fr] md:items-center md:gap-x-3">
+      <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto_1.1fr_4rem_1.3fr] md:items-center md:gap-x-3">
         <Step title="Buyer pays" detail="Funds held by Pindo" active={inView} delay={0} />
         <Arrow active={inView} delay={0.1} />
         <Step title="Seller is prompted" detail="Push asks them to ship" active={inView} delay={0.2} />
@@ -121,7 +134,7 @@ export function ShippingDecisionDiagram() {
             <span className="mt-0.5 block text-[13px] font-semibold text-zinc-900">Shipped within 24 h?</span>
           </div>
         </Reveal>
-        <Arrow active={inView} delay={0.5} />
+        <BranchConnector active={inView} delay={0.5} />
         <div className="flex flex-col gap-2.5">
           <Reveal active={inView} delay={0.6}>
             <div className="flex items-start gap-2.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-3">

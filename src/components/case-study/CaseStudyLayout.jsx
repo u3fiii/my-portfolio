@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { Buildings, CalendarBlank, DeviceMobile, Flag, Info, Stack, Target, UserCircle, UsersThree } from "@phosphor-icons/react";
+import { Info } from "@phosphor-icons/react";
 import { useLenis } from "../../hooks/useLenis.jsx";
 import RelatedWorkSection from "../work/RelatedWorkSection.jsx";
+import FactCard from "./FactCard.jsx";
 
 const WORDS_PER_MINUTE = 230;
 
@@ -107,15 +108,16 @@ function ChapterNav({ articleRef, coverRef }) {
  */
 /** An icon per fact in the header strip, matched by its label. */
 const FACT_ICONS = {
-  role: UserCircle,
-  team: UsersThree,
-  timeline: CalendarBlank,
-  timeframe: CalendarBlank,
-  focus: Target,
-  platform: DeviceMobile,
-  surfaces: Stack,
-  status: Flag,
-  company: Buildings,
+  role: Info,
+  team: Info,
+  timeline: Info,
+  timeframe: Info,
+  focus: Info,
+  platform: Info,
+  stack: Info,
+  surfaces: Info,
+  status: Info,
+  company: Info,
 };
 
 export default function CaseStudyLayout({
@@ -236,16 +238,12 @@ export default function CaseStudyLayout({
           {meta.length ? (
             <dl className="cs-facts case-study__ui detail-mobile-stagger mt-8">
               {meta.map(([label, value]) => (
-                <div key={label}>
-                  <span className="cs-facts__icon" aria-hidden>
-                    {(() => {
-                      const Icon = FACT_ICONS[label.toLowerCase()] ?? Info;
-                      return <Icon size={18} weight="duotone" />;
-                    })()}
-                  </span>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
+                <FactCard
+                  key={label}
+                  label={label}
+                  value={value}
+                  Icon={FACT_ICONS[label.toLowerCase()] ?? Info}
+                />
               ))}
             </dl>
           ) : null}

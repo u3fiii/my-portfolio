@@ -36,6 +36,26 @@ html {
   scroll-padding-top: 5rem;
   /* Page colour behind content (matches PageBackground). */
   --page-bg: #ffffff;
+  --site-scroll-thumb: color-mix(in srgb, var(--color-zinc-900) 14%, transparent);
+}
+
+/* Theme changes briefly interpolate only color-bearing properties. */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: color, background-color, border-color, outline-color, fill, stroke, box-shadow, text-decoration-color !important;
+  transition-duration: 280ms !important;
+  transition-timing-function: ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning,
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
+    transition-duration: 0ms !important;
+  }
 }
 
 /* Text selection: black with white text (inverts with the palette in dark mode) */
@@ -58,6 +78,7 @@ html.dark {
   --mockup-phone-bezel: #38383d;
   --case-study-chart-baseline: color-mix(in srgb, white 20%, var(--page-bg));
   --case-study-soft-card: color-mix(in srgb, var(--page-bg) 65%, var(--color-zinc-100));
+  --case-study-metric-card: color-mix(in srgb, var(--page-bg) 50%, var(--color-zinc-100));
   color-scheme: dark;
   --page-bg: #0e0e10;
   --color-white: #161618;
@@ -73,6 +94,59 @@ html.dark {
   --color-zinc-800: #dcdce0;
   --color-zinc-900: #f2f2f3;
   --color-zinc-950: #fafafa;
+}
+
+@media (min-width: 768px) {
+  @supports selector(html::-webkit-scrollbar) {
+    html {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    html::-webkit-scrollbar {
+      width: 24px;
+      background: transparent;
+    }
+
+    html::-webkit-scrollbar-track {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    html::-webkit-scrollbar-track-piece {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    html::-webkit-scrollbar-button {
+      display: none;
+      background: transparent;
+    }
+
+    html::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    html::-webkit-scrollbar-thumb {
+      min-height: 2.5rem;
+      border: 8px solid transparent;
+      border-radius: 999px;
+      background-color: var(--site-scroll-thumb);
+      background-clip: content-box;
+    }
+
+    html::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in srgb, var(--color-zinc-900) 22%, transparent);
+    }
+  }
+
+  @supports not selector(html::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--site-scroll-thumb) transparent;
+      scrollbar-width: thin;
+    }
+  }
 }
 
 html.dark .detail-back-link:hover {
@@ -961,14 +1035,26 @@ html.dark .cta-pulse::after {
   }
 }
 
-.cs-facts > div {
+.cs-fact-card {
+  border: 1px solid #eeeff0;
   padding: 1rem 1.125rem 1.125rem;
   border-radius: 18px;
-  background: #f5f5f3;
+  background: #fafaf9;
+  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1), background-color 220ms ease;
 }
 
-html.dark .cs-facts > div {
+.cs-fact-card:hover {
+  transform: scale(1.005);
+  background: #f6f6f5;
+}
+
+html.dark .cs-fact-card {
+  border-color: transparent;
   background: var(--case-study-soft-card);
+}
+
+html.dark .cs-fact-card:hover {
+  background: color-mix(in srgb, var(--page-bg) 55%, var(--color-zinc-100));
 }
 
 .cs-facts__icon {
@@ -980,11 +1066,82 @@ html.dark .cs-facts > div {
   justify-content: center;
   border-radius: 999px;
   background: #fff;
-  color: var(--color-zinc-900);
+  color: var(--color-zinc-400);
+  transition: transform 300ms cubic-bezier(0.2, 0.75, 0.25, 1), background-color 220ms ease, color 220ms ease;
 }
 
 html.dark .cs-facts__icon {
   background: var(--color-zinc-200);
+}
+
+.cs-facts__icon--bare {
+  background: transparent;
+  border-radius: 0;
+}
+
+.cs-facts__icon > svg:not(.cs-company-icon) {
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cs-fact-icon__accent {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  transition: transform 360ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.cs-fact-card:hover .cs-fact-icon__accent {
+  transform: translate(0.5px, -0.5px);
+}
+
+html.dark .cs-facts__icon--bare {
+  background: transparent;
+}
+
+.cs-fact-card:hover .cs-facts__icon {
+  transform: scale(1.06);
+  color: var(--color-zinc-900);
+}
+
+.cs-facts__lottie {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.cs-company-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  overflow: visible;
+}
+
+.cs-company-icon__main,
+.cs-company-icon__tower {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 360ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.cs-company-icon--active .cs-company-icon__main {
+  transform: translateY(-0.5px);
+}
+
+.cs-company-icon--active .cs-company-icon__tower {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-fact-card,
+  .cs-facts__icon {
+    transition: none;
+  }
+
+  .cs-fact-card:hover {
+    transform: none;
+  }
 }
 
 .cs-facts dt {
@@ -1281,12 +1438,30 @@ input:-webkit-autofill:focus {
 }
 
 .case-study-phones__row--series {
-  column-gap: 1rem;
+  column-gap: 1.5rem;
 }
 
 .case-flow-arrow {
-  align-self: start;
-  margin-top: 1.15rem;
+  align-self: center;
+  margin-top: 0;
+}
+
+.case-flow-branch {
+  position: relative;
+  align-self: stretch;
+  min-width: 3rem;
+}
+
+.case-flow-branch__desktop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 7rem;
+  overflow: visible;
+}
+
+.case-flow-branch__mobile {
+  display: none;
 }
 
 .case-flow-step {
@@ -1311,6 +1486,24 @@ input:-webkit-autofill:focus {
 
 .case-study-phones__row--labeled .case-study-phones__connector {
   margin-block-start: 2rem;
+}
+
+@media (max-width: 767px) {
+  .case-flow-branch {
+    display: grid;
+    min-width: 0;
+    min-height: 1.5rem;
+    place-items: center;
+  }
+
+  .case-flow-branch__desktop {
+    display: none;
+  }
+
+  .case-flow-branch__mobile {
+    display: block;
+    line-height: 1;
+  }
 }
 
 @container (width < 31rem) {

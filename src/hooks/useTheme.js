@@ -6,9 +6,22 @@ import { useSyncExternalStore } from "react";
  * an explicit visitor choice is saved and restored on later visits.
  */
 const STORAGE_KEY = "theme";
+let transitionTimeout;
 
 function apply(theme) {
-  document.documentElement.classList.toggle("dark", theme === "dark");
+  const root = document.documentElement;
+  const nextIsDark = theme === "dark";
+  if (root.classList.contains("dark") === nextIsDark) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) {
+    root.classList.add("theme-transitioning");
+    window.clearTimeout(transitionTimeout);
+    transitionTimeout = window.setTimeout(() => {
+      root.classList.remove("theme-transitioning");
+    }, 320);
+  }
+  root.classList.toggle("dark", nextIsDark);
 }
 
 function getSnapshot() {
