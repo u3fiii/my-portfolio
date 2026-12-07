@@ -740,8 +740,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
       <div className="relative px-2 pb-2 pt-1">
         {/* Runs from the centre of the first step to the centre of the last one (centres sit at 1/2n of each column). */}
         <div
-          className="absolute top-[16.5px] h-[3px] rounded-full bg-zinc-200"
-          style={{ left: `${100 / (2 * steps.length)}%`, right: `${100 / (2 * steps.length)}%` }}
+          className="absolute left-[10%] right-[10%] top-[16.5px] h-[3px] rounded-full bg-zinc-200 md:left-6 md:right-6"
           aria-hidden
         >
           <motion.div
@@ -752,15 +751,24 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
             transition={{ duration: 1.4, ease: EASE }}
           />
         </div>
-        <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+        <ol className="relative grid md:flex md:justify-between" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
           {steps.map((step, index) => {
             const isStop = index === stopIndex;
             const passed = index < stopIndex;
             const delay = (index / Math.max(1, stopIndex)) * 1.2;
             return (
-              <li key={step} className="flex flex-col items-center text-center">
+              <li
+                key={step}
+                className={`flex flex-col items-center text-center md:flex-1 ${
+                  index === 0
+                    ? "md:items-start md:text-left"
+                    : index === steps.length - 1
+                      ? "md:items-end md:text-right"
+                      : ""
+                }`}
+              >
                 <motion.span
-                  initial={{ scale: reduce ? 1 : 0.6, opacity: reduce ? 1 : 0.4 }}
+                  initial={{ scale: reduce || isStop ? 1 : 0.6, opacity: reduce || isStop ? 1 : 0.4 }}
                   animate={inView ? { scale: 1, opacity: 1 } : undefined}
                   transition={{ duration: 0.35, delay: index <= stopIndex ? delay : 1.5 }}
                   className={`relative flex h-8 w-8 -translate-y-[2px] items-center justify-center rounded-full border-[3px] text-[11px] font-bold ${
@@ -775,9 +783,9 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                     <motion.span
                       aria-hidden
                       className="absolute inset-[-6px] rounded-full border-2 border-[#E5807A] dark:border-[#7A3A3A]"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={inView ? { opacity: [0, 0.6, 0], scale: [0.8, 1.25, 1.4] } : undefined}
-                      transition={{ duration: 1.8, delay: 1.4, repeat: Infinity, repeatDelay: 0.6 }}
+                      initial={{ opacity: 0.55, scale: 1 }}
+                      animate={inView ? { opacity: [0.55, 0.2, 0.55], scale: [1, 1.18, 1] } : undefined}
+                      transition={{ duration: 1.8, delay: 0, repeat: Infinity, repeatDelay: 0.3 }}
                     />
                   ) : null}
                   {passed ? "✓" : index + 1}

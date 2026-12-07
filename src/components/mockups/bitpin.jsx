@@ -198,13 +198,13 @@ export function GatewayScreen({ flowStage }) {
 
   return (
     <ProductScreen gateway>
-      <div className="flex items-center gap-3 bg-[#183A65] px-5 py-4 text-[#fff]">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#fff]/15"><CreditCard size={22} /></span>
+      <div className="flex items-center gap-3 bg-[var(--bp-gateway-head)] px-5 py-4 text-[var(--bp-gateway-head-ink)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[var(--bp-gateway-chip-bg)]"><CreditCard size={22} /></span>
         <div className="flex-1">
           <p className="text-[17px] font-bold">درگاه پرداخت اینترنتی</p>
-          <p className="text-[12px] text-[#CCDDF2]">شبکه پرداخت شاپرک</p>
+          <p className="text-[12px] text-[var(--bp-gateway-head-muted)]">شبکه پرداخت شاپرک</p>
         </div>
-        <span className="rounded-md bg-[#fff]/15 px-2 py-1 text-[12px]">نمایش نمونه</span>
+        <span className="rounded-md bg-[var(--bp-gateway-chip-bg)] px-2 py-1 text-[12px]">نمایش نمونه</span>
       </div>
       {successful ? (
         <motion.div
@@ -249,10 +249,10 @@ export function GatewayScreen({ flowStage }) {
             </div>
           </div>
           <div className="mx-4 mb-6 mt-auto flex gap-2 pt-4">
-            <motion.div
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg text-[15px] font-semibold text-[#fff]"
+              <motion.div
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg text-[15px] font-semibold text-white"
               initial={false}
-              animate={{ scale: paying ? 0.97 : 1, backgroundColor: paying ? "#143662" : "#245AA1" }}
+              animate={{ scale: paying ? 0.97 : 1, backgroundColor: paying ? "var(--bp-gateway-action-active)" : "var(--bp-gateway-action)" }}
               transition={{ duration: 0.2 }}
             >
               {paying ? <motion.span animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }}><CircleNotch size={16} /></motion.span> : <Lock size={16} weight="fill" />}

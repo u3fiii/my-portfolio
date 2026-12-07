@@ -52,6 +52,14 @@ html.dark .bitpin-screen {
   --bp-line: #d9d9d9;
   --bp-ink: #222222;
   --bp-muted: #626262;
+  --bp-info-tint: #eeeeef;
+  --bp-info-ink: #505057;
+  --bp-gateway-head: #dedee0;
+  --bp-gateway-head-ink: #222222;
+  --bp-gateway-head-muted: #606067;
+  --bp-gateway-chip-bg: #c9c9cd;
+  --bp-gateway-action: #55555b;
+  --bp-gateway-action-active: #3b3b40;
 }
 
 html.dark .bitpin-screen.bitpin-gateway {
@@ -61,4 +69,12 @@ html.dark .bitpin-screen.bitpin-gateway {
   --bp-line: #343438;
   --bp-ink: #e9e9ec;
   --bp-muted: #b4b4ba;
+  --bp-info-tint: #29292e;
+  --bp-info-ink: #d1d1d6;
+  --bp-gateway-head: #2b2b30;
+  --bp-gateway-head-ink: #f5f5f7;
+  --bp-gateway-head-muted: #c6c6cc;
+  --bp-gateway-chip-bg: #3b3b41;
+  --bp-gateway-action: #56565e;
+  --bp-gateway-action-active: #404047;
 }
