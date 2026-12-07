@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Light/dark theme stored as a `.dark` class on <html>.
- * The site is light by default; a visitor's choice is saved and restored
- * before first paint by index.html. This hook reads and toggles it.
+ * On first visit, index.html follows the system preference before first paint;
+ * an explicit visitor choice is saved and restored on later visits.
  */
 const STORAGE_KEY = "theme";
 

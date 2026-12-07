@@ -236,7 +236,7 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
     const windup = Math.min(4 / zoneWidth, distance * 0.15);
     const rebound = Math.min(6 / zoneWidth, distance * 0.2);
     animate(thumbPosition, [from, from - direction * windup, next + direction * rebound, next], {
-      duration: 0.38,
+      duration: 0.70,
       times: [0, 0.18, 0.76, 1],
       ease: [[0.35, 0, 0.65, 1], [0.35, 0, 0.2, 1], EASE],
     });
