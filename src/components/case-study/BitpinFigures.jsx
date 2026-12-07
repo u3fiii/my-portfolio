@@ -48,8 +48,13 @@ function Tray({ frameRef, children, series = false, threeStep = false, title }) 
 }
 
 /** The familiar pre-shutdown route, played as one sequence across three screens. */
-const GATEWAY_FLOW_TIMES = [0, 700, 1500, 2200, 2500, 2800, 3100, 3400, 3700, 4350, 4950, 5600, 6100, 6600, 7100, 7900, 8800];
-const GATEWAY_FLOW_LENGTH = 12500;
+const GATEWAY_FLOW_TIMES = [
+  0, 480, 1050,                             // Open the menu and choose Bitcoin.
+  1550, 1750, 1950, 2150, 2350, 2550, 3000, // Enter the amount and tap Pay.
+  3420, 3960, 4380, 4800, 5280, 5980,       // Fill the gateway form and submit.
+  6750,                                     // Show payment confirmation.
+];
+const GATEWAY_FLOW_LENGTH = 11500;
 
 export function BitpinGatewayFigure() {
   const ref = useRef(null);
@@ -104,7 +109,7 @@ export function BitpinGatewayFigure() {
   return (
     <Tray frameRef={ref} threeStep title={title}>
       <Column label="Easy buy" phone={
-        <motion.div initial={false} animate={{ opacity: reduce || stage < 10 ? 1 : 0.32, filter: reduce || stage < 10 ? "grayscale(0%)" : "grayscale(100%)" }} transition={{ duration: 0.55, ease: "easeOut" }}>
+        <motion.div initial={false} animate={{ opacity: reduce || stage < 10 ? 1 : 0.32, filter: reduce || stage < 10 ? "grayscale(0%)" : "grayscale(100%)" }} transition={{ duration: 0.36, ease: "easeOut" }}>
           <PhoneFrame width={210} label="Animated Bitpin easy buy flow"><EasyBuyScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
         </motion.div>
       } />
@@ -113,24 +118,24 @@ export function BitpinGatewayFigure() {
           className="text-2xl leading-none"
           initial={false}
           animate={{ color: gatewayActive ? "#00A86B" : "#D4D4D8", opacity: gatewayActive ? 1 : 0.38, scale: gatewayActive ? 1.1 : 1 }}
-          transition={{ duration: 0.45 }}
+          transition={{ duration: 0.32 }}
         >→</motion.span>
       </div>
       <Column label="Shaparak gateway" phone={
         <motion.div
           initial={false}
           animate={{ opacity: reduce || gatewayActive ? 1 : 0.32, filter: reduce || gatewayActive ? "grayscale(0%)" : "grayscale(100%)" }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
+          transition={{ duration: 0.38, ease: "easeOut" }}
         >
           <PhoneFrame width={210} label="Animated Shaparak payment page"><GatewayScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
         </motion.div>
       } />
       <div className="case-study-phones__connector case-study-phones__arrow" aria-hidden>
-        <motion.span className="text-2xl leading-none" initial={false} animate={{ color: walletActive ? "#00A86B" : "#D4D4D8", opacity: walletActive ? 1 : 0.38, scale: walletActive ? 1.1 : 1 }} transition={{ duration: 0.45 }}>→</motion.span>
+        <motion.span className="text-2xl leading-none" initial={false} animate={{ color: walletActive ? "#00A86B" : "#D4D4D8", opacity: walletActive ? 1 : 0.38, scale: walletActive ? 1.1 : 1 }} transition={{ duration: 0.32 }}>→</motion.span>
       </div>
       <Column label="Wallet confirmation" phone={
-        <motion.div initial={false} animate={{ opacity: walletActive ? 1 : 0.32, filter: walletActive ? "grayscale(0%)" : "grayscale(100%)" }} transition={{ duration: 0.6, ease: "easeOut" }}>
-          <PhoneFrame width={210} label="Bitpin wallet with successful payment message"><WalletSuccessScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
+        <motion.div initial={false} animate={{ opacity: walletActive ? 1 : 0.32, filter: walletActive ? "grayscale(0%)" : "grayscale(100%)" }} transition={{ duration: 0.38, ease: "easeOut" }}>
+          <PhoneFrame width={210} label="Bitpin wallet with successful payment message" interactive><WalletSuccessScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
         </motion.div>
       } />
     </Tray>

@@ -27,7 +27,7 @@ export function StatusBar({ tone = "light", time = "9:41", color = tone === "dar
  * A light phone bezel around a screen built at 375×812pt, scaled to `width`.
  * Children render inside the screen; layout them as a flex column.
  */
-export default function PhoneFrame({ width = 220, children, screenClassName = "bg-white", label, radius = 26 }) {
+export default function PhoneFrame({ width = 220, children, screenClassName = "bg-white", label, interactive = false, radius = 26 }) {
   const bezel = 6;
   const scale = (width - bezel * 2) / SCREEN_W;
   const screenH = SCREEN_H * scale;
@@ -41,7 +41,7 @@ export default function PhoneFrame({ width = 220, children, screenClassName = "b
         padding: bezel,
         borderRadius: radius,
       }}
-      role={label ? "img" : undefined}
+      role={label ? (interactive ? "group" : "img") : undefined}
       aria-label={label}
     >
       <div className="relative overflow-hidden" style={{ width: width - bezel * 2, height: screenH, borderRadius: Math.max(0, radius - bezel) }}>

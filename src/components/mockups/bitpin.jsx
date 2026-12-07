@@ -22,7 +22,9 @@ import {
   ArrowsLeftRight,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Lottie from "lottie-react";
+import paymentSuccessAnimation from "../../assets/lottie/iconly/payment-success.json";
 import { StatusBar } from "./PhoneFrame.jsx";
 import { Screen } from "./interaction.jsx";
 import "./bitpin.css";
@@ -41,7 +43,7 @@ const BP = {
   amber: "var(--bp-warning-ink)",
 };
 
-const bankLogos = import.meta.glob("../../assets/banks/*.svg", {
+const bankLogos = import.meta.glob("../../assets/banks/{*,dark/*}.svg", {
   eager: true,
   import: "default",
   query: "?url",
@@ -50,7 +52,8 @@ const bankLogos = import.meta.glob("../../assets/banks/*.svg", {
 function BankLogo({ bank, size = 32 }) {
   return (
     <span className="bitpin-bank-logo" style={{ width: size, height: size }}>
-      <img alt="" src={bankLogos[`../../assets/banks/${bank}.svg`]} />
+      <img className="bitpin-bank-logo__light" alt="" src={bankLogos[`../../assets/banks/${bank}.svg`]} />
+      <img className="bitpin-bank-logo__dark" alt="" src={bankLogos[`../../assets/banks/dark/${bank}.svg`]} />
     </span>
   );
 }
@@ -272,37 +275,91 @@ export function GatewayScreen({ flowStage }) {
   );
 }
 
-/** Bitpin wallet page after Shaparak returns with a successful payment. */
+function PaymentConfirmation({ onHome }) {
+  const reduce = useReducedMotion();
+  const enter = (delay) => ({
+    initial: reduce ? false : { opacity: 0, y: 8, scale: 0.96 },
+    animate: {
+      opacity: 1,
+      y: 0,
+      scale: reduce ? 1 : [0.96, 1.025, 1],
+      transition: { duration: reduce ? 0 : 0.3, delay: reduce ? 0 : delay, ease: [0.22, 1, 0.36, 1] },
+    },
+  });
+  return (
+    <motion.section
+      aria-label="تأیید پرداخت"
+      className="absolute inset-0 z-20 flex flex-col"
+      style={{ background: BP.bg, color: BP.text }}
+      initial={reduce ? false : { opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduce ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <StatusBar color={BP.text} background={BP.bg} />
+      <div className="flex flex-1 flex-col items-center justify-center px-7 text-center">
+        <motion.span
+          aria-hidden="true"
+          className="bitpin-payment-success__icon grid size-24 place-items-center rounded-full"
+          initial={reduce ? false : { opacity: 0, scale: 0.86 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: reduce ? 0 : 0.35, delay: reduce ? 0 : 0.1 }}
+        >
+          {reduce ? <CheckCircle size={51} weight="bold" /> : (
+            <Lottie animationData={paymentSuccessAnimation} loop={false} style={{ width: 80, height: 80 }} />
+          )}
+        </motion.span>
+        <motion.h2 className="mt-6 text-[26px] font-bold" {...enter(0.42)}>پرداخت موفق</motion.h2>
+        <motion.p className="mt-2 text-[15px] leading-relaxed" style={{ color: BP.muted }} {...enter(0.52)}>
+          خرید ۵۰۰٬۰۰۰ تومانی بیت‌کوین انجام شد.
+        </motion.p>
+      </div>
+      <motion.div className="mx-5 mb-8" {...enter(0.62)}>
+        <motion.button
+          type="button"
+          className="flex h-[52px] w-full items-center justify-center rounded-xl text-[15px] font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ background: BP.green }}
+          whileTap={reduce ? undefined : { scale: 0.98 }}
+          onClick={onHome}
+        >
+          بازگشت به خانه
+        </motion.button>
+      </motion.div>
+    </motion.section>
+  );
+}
+
+/** Wallet preview and the full-screen confirmation shown after payment. */
 export function WalletSuccessScreen({ flowStage = 16 }) {
   const success = flowStage >= 16;
+  const [returnedHome, setReturnedHome] = useState(false);
+  const showingConfirmation = success && !returnedHome;
+  useEffect(() => {
+    if (!success) setReturnedHome(false);
+  }, [success]);
+
   return (
     <ProductScreen>
-      <Header title="کیف پول" back={false} />
-      <div className="px-5 pt-3" style={{ color: BP.text }}>
-        <p className="text-[12px]" style={{ color: BP.muted }}>ارزش کل دارایی</p>
-        <div className="mt-1 flex items-center justify-between">
-          <p className="text-[22px] font-semibold">۵۰۰٬۰۰۰ <small className="text-[12px] font-medium" style={{ color: BP.muted }}>تومان</small></p>
-          <span className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-black" style={{ background: BP.green }}>واریز</span>
-        </div>
-        <p className="mb-3 mt-6 text-[14px] font-semibold">دارایی‌های من</p>
-        {[{ name: "بیت‌کوین", amount: "۰٫۰۰۰۷۱ BTC", icon: <CurrencyBtc size={17} weight="bold" />, color: "#F7931A" }, { name: "تومان", amount: "۵۰۰٬۰۰۰ تومان", icon: <span className="text-[13px]">ت</span>, color: "#337B63" }].map((asset) => (
-          <div key={asset.name} className="mb-2 flex items-center justify-between rounded-xl px-3 py-3" style={{ background: BP.surface }}>
-            <span className="flex items-center gap-2.5"><span className="grid size-8 place-items-center rounded-full text-white" style={{ background: asset.color }}>{asset.icon}</span><span className="text-[13px] font-semibold">{asset.name}</span></span>
-            <bdi dir="ltr" className="text-[12px]" style={{ color: BP.muted }}>{asset.amount}</bdi>
+      <div className="flex min-h-0 flex-1 flex-col" inert={showingConfirmation || undefined}>
+        <Header title={returnedHome ? "خانه" : "کیف پول"} back={false} />
+        <div className="px-5 pt-3" style={{ color: BP.text }}>
+          <p className="text-[12px]" style={{ color: BP.muted }}>ارزش کل دارایی</p>
+          <div className="mt-1 flex items-center justify-between">
+            <p className="text-[22px] font-semibold">۵۰۰٬۰۰۰ <small className="text-[12px] font-medium" style={{ color: BP.muted }}>تومان</small></p>
+            <span className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-black" style={{ background: BP.green }}>واریز</span>
           </div>
-        ))}
+          <p className="mb-3 mt-6 text-[14px] font-semibold">دارایی‌های من</p>
+          {[{ name: "بیت‌کوین", amount: "۰٫۰۰۰۷۱ BTC", icon: <CurrencyBtc size={17} weight="bold" />, color: "#F7931A" }, { name: "تومان", amount: "۵۰۰٬۰۰۰ تومان", icon: <span className="text-[13px]">ت</span>, color: "#337B63" }].map((asset) => (
+            <div key={asset.name} className="mb-2 flex items-center justify-between rounded-xl px-3 py-3" style={{ background: BP.surface }}>
+              <span className="flex items-center gap-2.5"><span className="grid size-8 place-items-center rounded-full text-white" style={{ background: asset.color }}>{asset.icon}</span><span className="text-[13px] font-semibold">{asset.name}</span></span>
+              <bdi dir="ltr" className="text-[12px]" style={{ color: BP.muted }}>{asset.amount}</bdi>
+            </div>
+          ))}
+        </div>
+        <TabBar activeTab={returnedHome ? "خانه" : "کیف پول"} />
       </div>
-      <TabBar activeTab="کیف پول" />
       <AnimatePresence>
-        {success ? <motion.div
-          role="status"
-          className="absolute left-5 right-5 top-[90px] z-20 flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-center text-[13px] font-semibold shadow-lg"
-          style={{ background: "var(--bp-sheet)", borderColor: BP.line, color: BP.text }}
-          initial={{ opacity: 0, y: -8, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -6, scale: 0.98 }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
-        ><CheckCircle size={18} weight="fill" color={BP.greenText} /> پرداخت با موفقیت انجام شد</motion.div> : null}
+        {showingConfirmation ? <PaymentConfirmation onHome={() => setReturnedHome(true)} /> : null}
       </AnimatePresence>
     </ProductScreen>
   );
@@ -499,53 +556,41 @@ function Select({ label, value, bank: bankId }) {
 }
 
 export function ShebaScreen({ dim = false, children, actionLabel = "کپی شماره شبا", onAction, copyFeedback = false, play = true }) {
-  const [copied, setCopied] = useState(false);
-  const [tapped, setTapped] = useState(false);
-  const copyTimer = useRef(null);
-  const loopTimer = useRef(null);
-  const rippleTimer = useRef(null);
+  const [copyState, setCopyState] = useState("idle");
+  const [ripple, setRipple] = useState(0);
+  const timers = useRef({ show: 0, hide: 0, repeat: 0 });
   const reduce = useReducedMotion();
-  useEffect(() => () => {
-    window.clearTimeout(copyTimer.current);
-    window.clearTimeout(loopTimer.current);
-    window.clearTimeout(rippleTimer.current);
+  const tapped = copyState === "tapped";
+  const copied = copyState === "preview" || copyState === "confirmed";
+
+  const clearTimers = useCallback(() => {
+    Object.values(timers.current).forEach(window.clearTimeout);
   }, []);
-  useEffect(() => {
-    window.clearTimeout(loopTimer.current);
-    if (!copyFeedback || !play || reduce) return undefined;
-    const simulateTap = () => {
-      setTapped(true);
-      rippleTimer.current = window.setTimeout(() => {
-        setTapped(false);
-        setCopied(true);
-        copyTimer.current = window.setTimeout(() => setCopied(false), 2100);
-      }, 420);
-      loopTimer.current = window.setTimeout(simulateTap, 6500);
-    };
-    loopTimer.current = window.setTimeout(simulateTap, 2200);
-    return () => {
-      window.clearTimeout(loopTimer.current);
-      window.clearTimeout(copyTimer.current);
-      window.clearTimeout(rippleTimer.current);
-      setTapped(false);
-      setCopied(false);
-    };
-  }, [copyFeedback, play, reduce]);
-  const handleAction = () => {
-    if (onAction) {
-      onAction();
-      return;
+
+  const runCopy = useCallback(function runCopy(manual = false) {
+    clearTimers();
+    setRipple((count) => count + 1);
+    setCopyState("tapped");
+    timers.current.show = window.setTimeout(() => {
+      setCopyState(manual ? "confirmed" : "preview");
+      timers.current.hide = window.setTimeout(() => setCopyState("idle"), 2100);
+    }, reduce ? 0 : 420);
+    if (play && !reduce) {
+      timers.current.repeat = window.setTimeout(runCopy, 6500);
     }
-    if (!copyFeedback) return;
-    window.clearTimeout(copyTimer.current);
-    window.clearTimeout(rippleTimer.current);
-    setCopied(false);
-    setTapped(true);
-    rippleTimer.current = window.setTimeout(() => {
-      setTapped(false);
-      setCopied(true);
-      copyTimer.current = window.setTimeout(() => setCopied(false), 2100);
-    }, 420);
+  }, [clearTimers, play, reduce]);
+
+  useEffect(() => {
+    setCopyState("idle");
+    if (copyFeedback && play && !reduce) {
+      timers.current.repeat = window.setTimeout(runCopy, 2200);
+    }
+    return clearTimers;
+  }, [clearTimers, copyFeedback, play, reduce, runCopy]);
+
+  const handleAction = () => {
+    if (onAction) onAction();
+    else if (copyFeedback) runCopy(true);
   };
 
   return (
@@ -565,7 +610,7 @@ export function ShebaScreen({ dim = false, children, actionLabel = "کپی شم�
           از حساب انتخاب‌شده، از طریق همراه‌بانک یا شعبهٔ بانک واریز کنید.
         </div>
         <motion.button type="button" onClick={handleAction} animate={tapped && !reduce ? { scale: 0.97 } : { scale: 1 }} transition={{ duration: 0.2 }} className="relative mx-5 mt-auto mb-8 flex h-[52px] overflow-hidden items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-black" style={{ background: BP.green }}>
-          {tapped && !reduce ? <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-xl bg-white/40" initial={{ scale: 0.12, opacity: 0.7 }} animate={{ scale: 2.4, opacity: 0 }} transition={{ duration: 0.55, ease: "easeOut" }} /> : null}
+          {tapped && !reduce ? <motion.span key={ripple} aria-hidden className="pointer-events-none absolute inset-0 rounded-xl bg-white/40" initial={{ scale: 0.12, opacity: 0.7 }} animate={{ scale: 2.4, opacity: 0 }} transition={{ duration: 0.55, ease: "easeOut" }} /> : null}
           <span className="relative z-[1] flex items-center gap-2">
             {onAction ? <Bank size={17} weight="bold" /> : <Copy size={17} weight="bold" />}
             {actionLabel}
@@ -575,8 +620,7 @@ export function ShebaScreen({ dim = false, children, actionLabel = "کپی شم�
       <AnimatePresence>
         {copied ? (
           <motion.div
-            role="status"
-            aria-live="polite"
+            role={copyState === "confirmed" ? "status" : undefined}
             className="absolute bottom-[100px] left-5 right-5 z-20 flex w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-center text-[13px] font-semibold shadow-lg"
             style={{ background: "var(--bp-sheet)", borderColor: BP.line, color: BP.text }}
             initial={{ opacity: 0, y: reduce ? 0 : 6 }}

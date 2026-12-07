@@ -95,12 +95,32 @@ html.dark .bitpin-sheet-overlay {
   display: grid;
   flex: none;
   place-items: center;
-  border-radius: 8px;
-  background: #f7f7f8;
 }
 
 .bitpin-bank-logo img {
-  width: 78%;
-  height: 78%;
+  width: 88%;
+  height: 88%;
   object-fit: contain;
+}
+
+.bitpin-bank-logo__dark,
+html.dark .bitpin-bank-logo__light {
+  display: none;
+}
+
+html.dark .bitpin-bank-logo__dark {
+  display: block;
+}
+
+.bitpin-payment-success__icon {
+  color: var(--bp-green-ink);
+  background: var(--bp-green-tint);
+}
+
+.bitpin-payment-success__icon svg path[fill]:not([fill="none"]):not(defs path) {
+  fill: currentColor;
+}
+
+.bitpin-payment-success__icon svg path[stroke]:not([stroke="none"]):not(defs path) {
+  stroke: currentColor;
 }
