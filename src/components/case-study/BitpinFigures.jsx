@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import PhoneFrame from "../mockups/PhoneFrame.jsx";
+import { bitpinPurchase, bitpinPurchaseLoop, bitpinPurchaseTimeline } from "../mockups/bitpinPurchase.js";
 import {
   BankMatchScreen,
   BankAppChooserScreen,
@@ -17,11 +18,16 @@ import PhoneSequence, { useMobilePhoneLayout } from "./PhoneSequence.jsx";
 import { useInViewOnce } from "./viz.jsx";
 
 
-function Column({ label, phone, tone, width, className = "" }) {
+function Column({ label, phone, tone, width, className = "", active, pulse }) {
   return (
     <div className={`flex flex-col items-start ${className}`} style={width ? { width } : undefined}>
       {label ? (
-        <p className="mb-4 self-stretch text-center text-[11px] font-medium uppercase leading-4 tracking-[0.08em]" style={{ color: tone ?? "var(--color-zinc-400)" }}>
+        <p
+          className="bitpin-figure-label mb-4 self-stretch text-center text-[11px] font-medium uppercase leading-4 tracking-[0.08em]"
+          style={tone ? { "--bitpin-figure-label-tone": tone } : undefined}
+          data-active={active || undefined}
+          data-pulse={pulse || undefined}
+        >
           {label}
         </p>
       ) : null}
@@ -47,15 +53,27 @@ function Tray({ frameRef, children, series = false, threeStep = false, title }) 
   );
 }
 
-/** The familiar pre-shutdown route, played as one sequence across three screens. */
-const GATEWAY_FLOW_TIMES = [
-  0, 480, 1050,                             // Open the menu and choose Bitcoin.
-  1550, 1750, 1950, 2150, 2350, 2550, 3000, // Enter the amount and tap Pay.
-  3420, 3960, 4380, 4800, 5280, 5980,       // Fill the gateway form and submit.
-  6750,                                     // Show payment confirmation.
-];
-const GATEWAY_FLOW_LENGTH = 11500;
+const FOCUS_TRANSITION = { duration: 0.36, ease: [0.22, 1, 0.36, 1] };
 
+function FlowArrow({ active, reduce }) {
+  return (
+    <span className="case-study-phones__connector case-study-phones__arrow" aria-hidden>
+      <motion.span
+        className="text-2xl leading-none"
+        initial={false}
+        animate={{
+          color: active ? "#00A86B" : "var(--color-zinc-400)",
+          opacity: active ? 1 : 0.55,
+          x: active && !reduce ? 3 : 0,
+        }}
+        transition={reduce ? { duration: 0 } : FOCUS_TRANSITION}
+      >→</motion.span>
+    </span>
+  );
+}
+
+
+/** The familiar pre-shutdown route, played as one sequence across three screens. */
 export function BitpinGatewayFigure() {
   const ref = useRef(null);
   const inView = useInView(ref, { amount: 0.2 });
@@ -65,7 +83,7 @@ export function BitpinGatewayFigure() {
 
   useEffect(() => {
     if (reduce) {
-      setStage(16);
+      setStage(bitpinPurchase.stages.confirmation);
       return;
     }
     if (!inView) {
@@ -83,24 +101,25 @@ export function BitpinGatewayFigure() {
     };
     const play = () => {
       setStage(0);
-      GATEWAY_FLOW_TIMES.forEach((time, nextStage) => {
+      bitpinPurchaseTimeline.forEach((time, nextStage) => {
         if (nextStage > 0) later(() => setStage(nextStage), time);
       });
-      later(play, GATEWAY_FLOW_LENGTH);
+      later(play, bitpinPurchaseLoop);
     };
     play();
     return () => timers.forEach(window.clearTimeout);
   }, [inView, reduce]);
 
-  const gatewayActive = stage >= 10 && stage < 16;
-  const walletActive = stage >= 16;
+  const buyActive = stage < bitpinPurchase.stages.gateway;
+  const gatewayActive = stage >= bitpinPurchase.stages.gateway && stage < bitpinPurchase.stages.confirmation;
+  const walletActive = stage >= bitpinPurchase.stages.confirmation;
   const title = "From purchase to payment confirmation";
   if (mobile) {
     return (
       <Tray frameRef={ref} title={title}>
-        <PhoneSequence activeStep={reduce ? undefined : walletActive ? 2 : gatewayActive ? 1 : 0} steps={[
-          { label: "Easy buy", screen: <EasyBuyScreen flowStage={reduce ? undefined : stage} /> },
-          { label: "Shaparak gateway", screen: <GatewayScreen flowStage={reduce ? undefined : stage} /> },
+        <PhoneSequence highlightActiveLabel activeStep={reduce ? undefined : walletActive ? 2 : gatewayActive ? 1 : 0} steps={[
+          { label: "Easy buy", screen: <EasyBuyScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
+          { label: "Shaparak gateway", screen: <GatewayScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
           { label: "Wallet confirmation", screen: <WalletSuccessScreen flowStage={reduce ? undefined : stage} /> },
         ]} />
       </Tray>
@@ -108,34 +127,25 @@ export function BitpinGatewayFigure() {
   }
   return (
     <Tray frameRef={ref} threeStep title={title}>
-      <Column label="Easy buy" phone={
-        <motion.div initial={false} animate={{ opacity: reduce || stage < 10 ? 1 : 0.32, filter: reduce || stage < 10 ? "grayscale(0%)" : "grayscale(100%)" }} transition={{ duration: 0.36, ease: "easeOut" }}>
-          <PhoneFrame width={210} label="Animated Bitpin easy buy flow"><EasyBuyScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
+      <Column label="Easy buy" active={reduce || buyActive} pulse={inView && !reduce && buyActive} phone={
+        <motion.div initial={false} animate={{ opacity: reduce || buyActive ? 1 : 0.32, filter: reduce || buyActive ? "grayscale(0%)" : "grayscale(100%)" }} transition={reduce ? { duration: 0 } : FOCUS_TRANSITION}>
+          <PhoneFrame width={210} label="Animated Bitpin easy buy flow"><EasyBuyScreen purchaseExample flowStage={reduce ? undefined : stage} /></PhoneFrame>
         </motion.div>
       } />
-      <div className="case-study-phones__connector case-study-phones__arrow" aria-hidden>
-        <motion.span
-          className="text-2xl leading-none"
-          initial={false}
-          animate={{ color: gatewayActive ? "#00A86B" : "#D4D4D8", opacity: gatewayActive ? 1 : 0.38, scale: gatewayActive ? 1.1 : 1 }}
-          transition={{ duration: 0.32 }}
-        >→</motion.span>
-      </div>
-      <Column label="Shaparak gateway" phone={
+      <FlowArrow active={gatewayActive} reduce={reduce} />
+      <Column label="Shaparak gateway" active={reduce || gatewayActive} pulse={inView && !reduce && gatewayActive} phone={
         <motion.div
           initial={false}
           animate={{ opacity: reduce || gatewayActive ? 1 : 0.32, filter: reduce || gatewayActive ? "grayscale(0%)" : "grayscale(100%)" }}
-          transition={{ duration: 0.38, ease: "easeOut" }}
+          transition={reduce ? { duration: 0 } : FOCUS_TRANSITION}
         >
-          <PhoneFrame width={210} label="Animated Shaparak payment page"><GatewayScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
+          <PhoneFrame width={210} label="Animated Shaparak payment page"><GatewayScreen purchaseExample flowStage={reduce ? undefined : stage} /></PhoneFrame>
         </motion.div>
       } />
-      <div className="case-study-phones__connector case-study-phones__arrow" aria-hidden>
-        <motion.span className="text-2xl leading-none" initial={false} animate={{ color: walletActive ? "#00A86B" : "#D4D4D8", opacity: walletActive ? 1 : 0.38, scale: walletActive ? 1.1 : 1 }} transition={{ duration: 0.32 }}>→</motion.span>
-      </div>
-      <Column label="Wallet confirmation" phone={
-        <motion.div initial={false} animate={{ opacity: walletActive ? 1 : 0.32, filter: walletActive ? "grayscale(0%)" : "grayscale(100%)" }} transition={{ duration: 0.38, ease: "easeOut" }}>
-          <PhoneFrame width={210} label="Bitpin wallet with successful payment message" interactive><WalletSuccessScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
+      <FlowArrow active={walletActive} reduce={reduce} />
+      <Column label="Wallet confirmation" active={walletActive} pulse={inView && !reduce && walletActive} phone={
+        <motion.div initial={false} animate={{ opacity: walletActive ? 1 : 0.32, filter: walletActive ? "grayscale(0%)" : "grayscale(100%)" }} transition={reduce ? { duration: 0 } : FOCUS_TRANSITION}>
+          <PhoneFrame width={210} label="Bitpin wallet with successful payment message"><WalletSuccessScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
         </motion.div>
       } />
     </Tray>
@@ -146,27 +156,61 @@ export function BitpinGatewayFigure() {
 export function BitpinWorkaroundFigure() {
   const ref = useRef(null);
   const transferRef = useRef(null);
+  const reopenTimer = useRef(null);
+  const methodSelectTimer = useRef(null);
+  const [replayDelayKey, setReplayDelayKey] = useState(0);
+  const [mobileEditing, setMobileEditing] = useState(false);
+  const [stepRequest, setStepRequest] = useState(null);
+  const [methodOpen, setMethodOpen] = useState(true);
+  const [selectedMethod, setSelectedMethod] = useState(null);
+  const [transferRevealKey, setTransferRevealKey] = useState(0);
+  const transferLabel = selectedMethod?.screenLabel ?? "Transfer instructions";
   const inView = useInView(ref, { amount: 0.2 });
   const transferVisible = useInView(transferRef, { amount: 0.4 });
   const mobile = useMobilePhoneLayout();
+  const reduce = useReducedMotion();
+  useEffect(() => () => {
+    window.clearTimeout(reopenTimer.current);
+    window.clearTimeout(methodSelectTimer.current);
+  }, []);
+
+  function replayMethodSheet() {
+    window.clearTimeout(reopenTimer.current);
+    setMethodOpen(false);
+    reopenTimer.current = window.setTimeout(() => setMethodOpen(true), reduce ? 0 : 265);
+  }
+
+  function chooseMethod(method) {
+    setSelectedMethod(method);
+    setTransferRevealKey((key) => key + 1);
+    if (!mobile) return;
+    setMobileEditing(true);
+    window.clearTimeout(methodSelectTimer.current);
+    methodSelectTimer.current = window.setTimeout(() => setStepRequest({ index: 2 }), reduce ? 0 : 185);
+  }
+
   if (mobile) {
     return (
       <Tray frameRef={ref}>
-        <PhoneSequence inView={inView} steps={[
-          { label: "Easy buy", screen: <EasyBuyScreen /> },
-          { label: "Choose a method", screen: <MethodSheetScreen /> },
-          { label: "Transfer instructions", screen: <ShebaScreen copyFeedback play={inView} />, duration: 6200 },
+        <PhoneSequence inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} replayDelayKey={replayDelayKey} steps={[
+          {
+            label: "Easy buy",
+            screen: <EasyBuyScreen onInteraction={() => setMobileEditing(true)} onDeposit={() => setStepRequest({ index: 1 })} />,
+            duration: 4600,
+          },
+          { label: "Choose a method", screen: <MethodSheetScreen onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} /> },
+          { label: transferLabel, screen: <ShebaScreen copyFeedback play={inView} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} revealOnMount onManualCopy={() => setReplayDelayKey((key) => key + 1)} />, duration: 6200 },
         ]} />
       </Tray>
     );
   }
   return (
     <Tray frameRef={ref} threeStep>
-      <Column label="Easy buy" phone={<PhoneFrame width={210} label="Bitpin easy buy screen"><EasyBuyScreen /></PhoneFrame>} />
+      <Column label="Easy buy" phone={<PhoneFrame width={210} label="Bitpin easy buy screen" interactive><EasyBuyScreen onDeposit={replayMethodSheet} /></PhoneFrame>} />
       <Arrow />
-      <Column label="Choose a method" phone={<PhoneFrame width={210} label="Deposit method sheet"><MethodSheetScreen play={inView} /></PhoneFrame>} />
+      <Column label="Choose a method" phone={<PhoneFrame width={210} label="Deposit method sheet" interactive><MethodSheetScreen play={inView} open={methodOpen} onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} /></PhoneFrame>} />
       <Arrow />
-      <Column label="Transfer instructions" phone={<PhoneFrame width={210} label="SHEBA transfer instructions"><div ref={transferRef} className="h-full"><ShebaScreen copyFeedback play={inView && transferVisible} /></div></PhoneFrame>} />
+      <Column label={transferLabel} phone={<PhoneFrame width={210} label={transferLabel} interactive><div ref={transferRef} className="h-full"><ShebaScreen copyFeedback play={inView && transferVisible} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} /></div></PhoneFrame>} />
     </Tray>
   );
 }

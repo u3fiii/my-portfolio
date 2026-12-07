@@ -3,7 +3,7 @@ import CaseStudyLayout, {
   P,
   PullQuote,
 } from "../components/case-study/CaseStudyLayout.jsx";
-import { JourneyLine } from "../components/case-study/viz.jsx";
+import { HeadlineStat, JourneyLine } from "../components/case-study/viz.jsx";
 import {
   BitpinBridgeFigure,
   BitpinExpectationFigure,
@@ -19,7 +19,7 @@ export default function CaseStudyBitpinDeposit() {
       id="bitpin-deposit"
       eyebrow="Case Study · Bitpin · 2024"
       title="Rebuilding Trust in a Broken Deposit Flow"
-      deck="How Bitpin's first usability study revealed a trust gap that was shaped outside the product."
+      deck="What Bitpin’s first usability study taught us about trust, readability, and the first deposit."
       role="Usability Research & Design Collaboration"
       cover={{
         src: "/images/work/scenes/deposit-flow-1536.webp",
@@ -87,13 +87,10 @@ export default function CaseStudyBitpinDeposit() {
 
       <Chapter title="Bitpin's first usability study" nav="The study">
         <P>
-          Bitpin had never run a usability test. Our dashboards and session
-          recordings told us what people did, but not why. So I proposed one.
-        </P>
-        <P>
-          The study covered the whole path for a new user, built around
-          &ldquo;easy buy&rdquo;, Bitpin&apos;s simplest way to buy, so people
-          didn&apos;t need any trading knowledge.
+          I proposed Bitpin&apos;s first usability study to understand why
+          first-time users stopped at deposit. We watched people go from sign-up
+          through withdrawal, using Easy Buy so they could make a purchase
+          without knowing how to trade.
         </P>
         <JourneyLine
           kicker="The study · full new-user path"
@@ -103,19 +100,19 @@ export default function CaseStudyBitpinDeposit() {
           stopLabel="Hesitation"
         />
         <P>
-          Finding participants was the hard part. They had to deposit real money
-          from their own bank accounts, with no test cards, so they brought their
-          own card and ID. I chose people who were active online but had never
-          used Bitpin. Their expectations came from Iranian banking and online
-          shopping, not from our product. After a short chat about what they
-          might want to buy, they went through the journey as naturally as they
-          could.
+          I recruited people who were active online and had never used Bitpin.
+          They brought their own card and ID and deposited real money. After
+          a short conversation about what they wanted to buy, we let them work
+          through the task at their own pace. They approached it with
+          expectations from everyday banking and online shopping, and had to
+          decide whether to trust unfamiliar instructions with their own money.
         </P>
         <P>
-          The sessions surfaced another issue beyond deposits: older
-          participants struggled with the dense order-book layout and its small
-          text. That was a separate usability issue from the hesitation we saw
-          at deposit.
+          The sessions also exposed a readability problem. Two older
+          participants found the crowded order book intimidating. Its layout
+          felt familiar to our team, but they struggled to tell where to look
+          first. Small text made Bitpin harder to read beyond that screen, and
+          we recognized the same pattern in other crypto apps.
         </P>
       </Chapter>
 
@@ -161,25 +158,26 @@ export default function CaseStudyBitpinDeposit() {
         </P>
         <BitpinBridgeFigure />
         <P>
-          The notice gave first-time users context before asking them to
-          transfer money. We also proposed a shorter last step for SHEBA
-          transfers. After reviewing the transfer details, users could choose
-          a banking app already installed on their phone and continue there.
+          We also added a shortcut at the end of the SHEBA transfer flow.
+          After reviewing the details, users could choose an installed banking
+          app and continue there. Previously, the flow ended at copying the
+          account details.
         </P>
       </Chapter>
 
       <Chapter title="What changed" nav="Results">
         <P>
-          The first deposit now explained the change before offering another way
-          to pay. In follow-up sessions, people were less confused when they went
-          from &ldquo;I want to buy&rdquo; to a manual deposit.
+          In follow-up sessions, people were less confused when they went from
+          wanting to buy to making a manual deposit. The notice explained the
+          change up front, and the banking app shortcut gave them a clearer
+          next step.
         </P>
-        <P>
-          Deposits at Bitpin follow the dollar rate as much as anything we ship.
-          We saw a positive signal, but the numbers weren&apos;t clean enough to
-          claim an exact increase, and I would rather say that honestly than
-          turn a noisy number into a headline.
-        </P>
+        <HeadlineStat
+          kicker="First deposit within one month"
+          before="8%"
+          after="10%"
+          label="Share of new sign-ups who made at least one deposit within a month of signing up. The rate rose after the update, though exchange rates and market activity may also have contributed."
+        />
         <P>
           The longer-lasting result was in how the team worked. Bitpin ran its
           first usability study, built a repeatable way to recruit and observe
@@ -190,17 +188,16 @@ export default function CaseStudyBitpinDeposit() {
 
       <Chapter title="Looking back" nav="Looking back">
         <P>
-          I would test people&apos;s understanding before polishing the screens.
-          We improved how users chose a deposit method before checking that they
-          understood why those methods existed. A few early conversations with
-          people outside Bitpin would have shown that gap much sooner.
+          I would bring first-time users into the process earlier. The sessions
+          showed two things we could act on: people needed an explanation
+          before transferring money, and some needed simpler layouts and more
+          readable type to feel comfortable exploring the app.
         </P>
         <P>
-          I would also plan better how to measure the impact. In a crypto market,
-          deposits move with exchange rates, news and regulation. Next time I
-          would plan follow-up interviews and a cleaner measurement period
-          together, instead of expecting a short-term number to tell the whole
-          story.
+          Next time I would plan the follow-up sessions and the measurement
+          window together. The sessions can show whether people understand the
+          flow. A cleaner comparison would help establish whether more people
+          actually finish it.
         </P>
         <PullQuote>
           Dashboards showed where people stopped. Watching them showed why.

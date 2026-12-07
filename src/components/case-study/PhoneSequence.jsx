@@ -13,7 +13,7 @@ export function useMobilePhoneLayout() {
   return useSyncExternalStore(subscribe, () => window.matchMedia(mobileQuery).matches, () => false);
 }
 
-export default function PhoneSequence({ steps, inView, activeStep, radius = 23 }) {
+export default function PhoneSequence({ steps, inView, activeStep, radius = 23, replayDelayKey = 0, pauseAuto = false, stepRequest, highlightActiveLabel = false }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -22,14 +22,25 @@ export default function PhoneSequence({ steps, inView, activeStep, radius = 23 }
   const { label, screen, duration = 3400 } = steps[index];
 
   useEffect(() => {
-    if (controlled || paused || reduce || !inView) return;
+    if (!stepRequest) return;
+    setStep(stepRequest.index);
+    setPaused(true);
+  }, [stepRequest]);
+
+  useEffect(() => {
+    if (controlled || paused || pauseAuto || reduce || !inView) return;
     const timer = window.setTimeout(() => setStep((current) => (current + 1) % steps.length), duration);
     return () => window.clearTimeout(timer);
-  }, [controlled, paused, reduce, inView, duration, index, steps.length]);
+  }, [controlled, paused, pauseAuto, reduce, inView, duration, index, steps.length, replayDelayKey]);
 
   return (
     <div className="case-study-phone-sequence">
-      <p className="case-study-phone-sequence__label">{label}</p>
+      <p
+        key={highlightActiveLabel ? index : undefined}
+        className={`case-study-phone-sequence__label${highlightActiveLabel ? " bitpin-figure-label" : ""}`}
+        data-active={highlightActiveLabel || undefined}
+        data-pulse={highlightActiveLabel && !reduce || undefined}
+      >{label}</p>
       <PhoneFrame width={232} radius={radius}>
         <AnimatePresence initial={false}>
           <motion.div

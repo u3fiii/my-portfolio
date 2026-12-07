@@ -4,6 +4,7 @@ import Header from "./components/layout/Header.jsx";
 import PageBackground from "./components/layout/PageBackground.jsx";
 import ScrollRestoration from "./components/layout/ScrollRestoration.jsx";
 import { LenisProvider } from "./hooks/useLenis.jsx";
+import DesignStyles from "./design-editor/DesignStyles.jsx";
 import SiteScrollThumb from "./components/layout/SiteScrollThumb.jsx";
 import PageSkeleton from "./components/layout/PageSkeleton.jsx";
 
@@ -60,6 +61,7 @@ export default function App() {
           </Suspense>
         </div>
         <SiteScrollThumb />
+        <DesignStyles />
       </BrowserRouter>
     </LenisProvider>
   );

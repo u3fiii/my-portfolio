@@ -5,7 +5,7 @@ import { SCREEN_W } from "./PhoneFrame.jsx";
  * Screen root: no text selection, and a ripple under every press. The ripple
  * is placed in screen units, so it stays put when the frame is scaled.
  */
-export function Screen({ className = "", style, children }) {
+export function Screen({ className = "", style, children, ripple = true }) {
   const ref = useRef(null);
   const [ripples, setRipples] = useState([]);
 
@@ -25,7 +25,7 @@ export function Screen({ className = "", style, children }) {
       ref={ref}
       className={`relative select-none overflow-hidden ${className}`}
       style={style}
-      onPointerDown={onPointerDown}
+      onPointerDown={ripple ? onPointerDown : undefined}
     >
       {children}
       {ripples.map((p) => (

@@ -1,0 +1,11 @@
+[
+  {
+    "scope": "page",
+    "theme": "all",
+    "route": "/case-studies/bitpin-deposit",
+    "target": "phoneRow",
+    "values": {
+      "gap": 28
+    }
+  }
+]
