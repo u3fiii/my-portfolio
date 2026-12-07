@@ -47,7 +47,7 @@ function PindoScreen({ children }) {
 
 function Header({ title, step }) {
   return (
-    <div className="flex items-center justify-between border-b bg-[var(--pindo-surface)] px-5 pb-3.5 pt-2" style={{ borderColor: PINDO.line }}>
+    <div className="flex items-center justify-between border-b bg-[var(--pindo-surface)] px-4 pb-3.5 pt-2" style={{ borderColor: PINDO.line }}>
       <span className="flex items-center gap-3 text-[17px] font-semibold" style={{ color: PINDO.ink }}>
         <ArrowRight size={20} weight="bold" />
         {title}
@@ -65,7 +65,7 @@ function Card({ title, children, className = "", highlight = false, delay = 0, p
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={`mx-4 mb-2 rounded-[16px] border border-[var(--pindo-line)] bg-[var(--pindo-surface)] px-4 py-3 ${className}`}
+      className={`pindo-card px-4 py-[9px] ${className}`}
       initial={highlight && !reduce ? { opacity: 0, y: 12 } : false}
       animate={highlight && play ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 0.5, delay, ease: EASE }}
@@ -83,7 +83,7 @@ function Card({ title, children, className = "", highlight = false, delay = 0, p
 /** Product photos as soft tiles — the photo isn't the point. */
 function Thumb({ tone = "var(--pindo-thumb)", icon: Icon = Package }) {
   return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: tone }}>
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[9px]" style={{ background: tone }}>
       <Icon size={20} color="var(--pindo-thumb-ink)" />
     </span>
   );
@@ -127,14 +127,14 @@ function SummaryRow({ label, value, highlight, delay, play, strong }) {
 
 function PayBar({ total = "۱٬۴۰۰٬۰۰۰", label = "پرداخت" }) {
   return (
-    <div className="mt-auto shrink-0 flex items-center justify-between gap-4 border-t bg-[var(--pindo-surface)] px-5 pb-5 pt-3" style={{ borderColor: PINDO.line }}>
+    <div className="mt-auto shrink-0 flex items-center justify-between gap-4 border-t bg-[var(--pindo-surface)] p-3" style={{ borderColor: PINDO.line }}>
       {total ? (
         <span>
           <span className="block text-[11.5px]" style={{ color: PINDO.muted }}>مبلغ نهایی</span>
           <span className="block text-[16px] font-semibold" style={{ color: PINDO.ink }}>{total} <span className="text-[11.5px] font-normal">تومان</span></span>
         </span>
       ) : null}
-      <span className="flex h-[50px] flex-1 items-center justify-center rounded-[14px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>
+      <span className="flex h-[50px] flex-1 items-center justify-center rounded-[10px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>
         {label}
       </span>
     </div>
@@ -151,63 +151,65 @@ export function CheckoutScreen({ variant = "after", play = true }) {
   return (
     <PindoScreen>
       <Header title="سبد خرید" />
-      <div className="min-h-0 overflow-y-auto pt-2">
-        {after ? (
-          <Card title="نشانی تحویل" highlight delay={0.1} play={play}>
-            <div className="flex items-start gap-3">
-              <MapPin size={18} weight="fill" color={PINDO.ink} className="mt-0.5 shrink-0" />
-              <p className="flex-1 text-[12.5px] leading-[1.55]" style={{ color: PINDO.muted }}>
-                تهران، خیابان پیروزی، کوچهٔ نیلوفر، واحد ۲
-              </p>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: PINDO.bg }}>
-                <PencilSimple size={14} color={PINDO.ink} />
-              </span>
-            </div>
-            <div className="mt-3 flex items-center gap-4 border-t pt-3 text-[12.5px]" style={{ borderColor: PINDO.line, color: PINDO.ink }}>
-              <span className="flex items-center gap-1.5"><User size={15} /> سارا ک.</span>
-              <span className="flex items-center gap-1.5"><Phone size={15} /> <bdi dir="ltr">۰۹۱۲ ••• ۷۶۵۴</bdi></span>
-            </div>
-          </Card>
-        ) : (
-          <Card>
-            <div className="flex items-center justify-between text-[14px] font-semibold" style={{ color: PINDO.ink }}>
-              نشانی تحویل
-              <CaretLeft size={14} weight="bold" color={PINDO.muted} />
-            </div>
-          </Card>
-        )}
-        {after ? (
-          <Card title="فروشنده" highlight delay={0.25} play={play}>
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ background: PINDO.bg }}>
-                <Storefront size={19} color={PINDO.ink} />
-              </span>
-              <span className="flex-1">
-                <span className="flex items-center gap-1 text-[13.5px] font-semibold" style={{ color: PINDO.ink }}>
-                  دنیای الکترونیک <SealCheck size={15} weight="fill" color="var(--pindo-verified)" />
-                </span>
-                <span className="mt-0.5 block text-[12px]" style={{ color: PINDO.muted }}>تهران، سهروردی</span>
-              </span>
-              <CaretLeft size={14} weight="bold" color={PINDO.muted} />
-            </div>
-          </Card>
-        ) : null}
-        <Card title="کالاها">
-          <ItemRow icon={PhoneCall} name="تلفن رومیزی" price="۱٬۱۰۰٬۰۰۰" tone="var(--pindo-thumb)" />
-          <ItemRow icon={PlugsConnected} name="چندراهی برق" price={after ? "۲۵۰٬۰۰۰" : "۳۰۰٬۰۰۰"} tone="var(--pindo-thumb-green)" />
-        </Card>
-        <Card title="جزئیات پرداخت">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="pindo-stack">
           {after ? (
-            <>
-              <SummaryRow label="جمع قیمت کالاها" value="۱٬۳۵۰٬۰۰۰ تومان" />
-              <SummaryRow label="زمان تحویل" value="تا یک روز کاری" highlight delay={0.7} play={play} />
-              <SummaryRow label="هزینهٔ ارسال" value="۵۰٬۰۰۰ تومان" highlight delay={1.0} play={play} />
-              <SummaryRow label="مبلغ نهایی" value="۱٬۴۰۰٬۰۰۰ تومان" strong />
-            </>
+            <Card title="نشانی تحویل" highlight delay={0.1} play={play}>
+              <div className="flex items-start gap-3">
+                <MapPin size={18} weight="fill" color={PINDO.ink} className="mt-0.5 shrink-0" />
+                <p className="flex-1 text-[12.5px] leading-[1.55]" style={{ color: PINDO.muted }}>
+                  تهران، خیابان پیروزی، کوچهٔ نیلوفر، واحد ۲
+                </p>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: PINDO.bg }}>
+                  <PencilSimple size={14} color={PINDO.ink} />
+                </span>
+              </div>
+              <div className="mt-3 flex items-center gap-4 border-t pt-3 text-[12.5px]" style={{ borderColor: PINDO.line, color: PINDO.ink }}>
+                <span className="flex items-center gap-1.5"><User size={15} /> سارا ک.</span>
+                <span className="flex items-center gap-1.5"><Phone size={15} /> <bdi dir="ltr">۰۹۱۲ ••• ۷۶۵۴</bdi></span>
+              </div>
+            </Card>
           ) : (
-            <SummaryRow label="مبلغ نهایی" value="۱٬۴۰۰٬۰۰۰ تومان" strong />
+            <Card>
+              <div className="flex items-center justify-between text-[14px] font-semibold" style={{ color: PINDO.ink }}>
+                نشانی تحویل
+                <CaretLeft size={14} weight="bold" color={PINDO.muted} />
+              </div>
+            </Card>
           )}
-        </Card>
+          {after ? (
+            <Card title="فروشنده" highlight delay={0.25} play={play}>
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ background: PINDO.bg }}>
+                  <Storefront size={19} color={PINDO.ink} />
+                </span>
+                <span className="flex-1">
+                  <span className="flex items-center gap-1 text-[13.5px] font-semibold" style={{ color: PINDO.ink }}>
+                    دنیای الکترونیک <SealCheck size={15} weight="fill" color="var(--pindo-verified)" />
+                  </span>
+                  <span className="mt-0.5 block text-[12px]" style={{ color: PINDO.muted }}>تهران، سهروردی</span>
+                </span>
+                <CaretLeft size={14} weight="bold" color={PINDO.muted} />
+              </div>
+            </Card>
+          ) : null}
+          <Card title="کالاها">
+            <ItemRow icon={PhoneCall} name="تلفن رومیزی" price="۱٬۱۰۰٬۰۰۰" tone="var(--pindo-thumb)" />
+            <ItemRow icon={PlugsConnected} name="چندراهی برق" price={after ? "۲۵۰٬۰۰۰" : "۳۰۰٬۰۰۰"} tone="var(--pindo-thumb-green)" />
+          </Card>
+          <Card title="جزئیات پرداخت">
+            {after ? (
+              <>
+                <SummaryRow label="جمع قیمت کالاها" value="۱٬۳۵۰٬۰۰۰ تومان" />
+                <SummaryRow label="زمان تحویل" value="تا یک روز کاری" highlight delay={0.7} play={play} />
+                <SummaryRow label="هزینهٔ ارسال" value="۵۰٬۰۰۰ تومان" highlight delay={1.0} play={play} />
+                <SummaryRow label="مبلغ نهایی" value="۱٬۴۰۰٬۰۰۰ تومان" strong />
+              </>
+            ) : (
+              <SummaryRow label="مبلغ نهایی" value="۱٬۴۰۰٬۰۰۰ تومان" strong />
+            )}
+          </Card>
+        </div>
       </div>
       <PayBar />
     </PindoScreen>
@@ -219,8 +221,8 @@ export function CheckoutScreen({ variant = "after", play = true }) {
 function Choice({ icon: Icon, title, note, active }) {
   return (
     <div
-      className="mb-2 flex items-center gap-3 rounded-[16px] border-[1.5px] bg-[var(--pindo-surface)] px-4 py-3"
-      style={{ borderColor: active ? PINDO.ink : PINDO.line }}
+      className="pindo-card flex items-center gap-3 px-3 py-3"
+      style={{ borderColor: active ? "var(--pindo-selection)" : PINDO.line }}
     >
       <span className="flex h-9 w-9 items-center justify-center rounded-[11px]" style={{ background: active ? PINDO.yellow : PINDO.bg }}>
         <Icon size={19} color={active ? "#141414" : PINDO.ink} weight={active ? "fill" : "regular"} />
@@ -241,7 +243,7 @@ function Choice({ icon: Icon, title, note, active }) {
 
 function OrderItem() {
   return (
-    <div className="mx-4 mb-3 flex items-center gap-3 rounded-[18px] bg-[var(--pindo-surface)] p-3.5">
+    <div className="pindo-card flex items-center gap-3 p-3">
       <Thumb tone="var(--pindo-thumb-green)" icon={PlugsConnected} />
       <span className="flex-1">
         <span className="block text-[13.5px] font-semibold" style={{ color: PINDO.ink }}>چندراهی برق</span>
@@ -255,14 +257,14 @@ export function SellerShipScreen() {
   return (
     <PindoScreen>
       <Header title="ثبت ارسال سفارش" step="فروشنده" />
-      <div className="pt-3">
+      <div className="pindo-stack">
         <OrderItem />
-        <p className="mx-5 mb-2 text-[12px] font-medium" style={{ color: PINDO.muted }}>روش ارسال</p>
-        <div className="mx-4">
+        <p className="px-1 text-[12px] font-medium" style={{ color: PINDO.muted }}>روش ارسال</p>
+        <div className="grid gap-2">
           <Choice icon={Truck} title="پیک" note="تحویل در کمتر از یک روز" active />
           <Choice icon={Package} title="پست" note="تحویل طی ۳ تا ۵ روز" />
         </div>
-        <div className="mx-4 mt-2 flex items-center gap-2.5 rounded-[14px] px-3.5 py-3 text-[12px] leading-[1.5]" style={{ background: "var(--pindo-gold-tint)", color: "var(--pindo-gold-ink)" }}>
+        <div className="flex items-center gap-2.5 rounded-[12px] p-3 text-[12px] leading-[1.5]" style={{ background: "var(--pindo-gold-tint)", color: "var(--pindo-gold-ink)" }}>
           <Lightbulb size={17} weight="fill" className="shrink-0" />
           خریدار هزینهٔ ارسال را هنگام خرید پرداخت کرده است.
         </div>
@@ -296,11 +298,11 @@ export function InTransitScreen() {
   return (
     <PindoScreen>
       <Header title="پیگیری سفارش" step="خریدار" />
-      <div className="pt-3">
+      <div className="pindo-stack">
         <OrderItem />
-        <div className="mx-4 rounded-[18px] bg-[var(--pindo-surface)] p-4">
+        <div className="pindo-card p-3">
           <div className="mb-4 flex items-center justify-between">
-            <span className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>در حال ارسال</span>
+            <span className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold" style={{ background: "var(--pindo-gold-tint)", color: "var(--pindo-gold-ink)" }}>در حال ارسال</span>
             <span className="flex items-center gap-1 text-[12px] font-medium" style={{ color: PINDO.muted }}>
               <Clock size={14} /> تحویل تا یک روز دیگر
             </span>
@@ -313,7 +315,7 @@ export function InTransitScreen() {
             <TimelineStep title="تحویل به خریدار" note="با تأیید شما، مبلغ به فروشنده پرداخت می‌شود" />
           </div>
         </div>
-        <div className="mx-4 mt-2.5 flex items-center gap-2.5 rounded-[14px] bg-[var(--pindo-surface)] px-3.5 py-3 text-[12px]" style={{ color: PINDO.muted }}>
+        <div className="pindo-card flex items-center gap-2.5 p-3 text-[12px]" style={{ color: PINDO.muted }}>
           <ShieldCheck size={18} weight="fill" color="var(--pindo-success)" className="shrink-0" />
           تا وقتی دریافت کالا را تأیید کنید، پول شما نزد پیندو می‌ماند.
         </div>
@@ -327,12 +329,12 @@ export function ReceivedPromptScreen({ play = true }) {
   return (
     <PindoScreen>
       <Header title="پیگیری سفارش" step="خریدار" />
-      <div className="pt-3 opacity-40">
+      <div className="pindo-stack opacity-40">
         <OrderItem />
       </div>
       <div className="absolute inset-0 bg-black/30" />
       <motion.div
-        className="absolute inset-x-0 bottom-0 rounded-t-[28px] bg-[var(--pindo-surface)] px-5 pb-8 pt-3"
+        className="absolute inset-x-0 bottom-0 rounded-t-[20px] border-t border-[var(--pindo-line)] bg-[var(--pindo-surface)] p-4"
         initial={reduce ? false : { y: "100%" }}
         animate={{ y: reduce || play ? 0 : "100%" }}
         transition={{ type: "spring", stiffness: 210, damping: 28, delay: 0.3 }}
@@ -346,10 +348,10 @@ export function ReceivedPromptScreen({ play = true }) {
           زمان تحویل گذشته است. اگر هنوز سفارش را تحویل نگرفته‌اید، به ما خبر دهید تا پیگیری کنیم.
         </p>
         <div className="mt-6 flex flex-col gap-2">
-          <span className="flex h-[50px] items-center justify-center rounded-[14px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>
+          <span className="flex h-[50px] items-center justify-center rounded-[10px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>
             بله، تحویل گرفتم
           </span>
-          <span className="flex h-[50px] items-center justify-center rounded-[14px] border-[1.5px] text-[15px] font-semibold" style={{ borderColor: PINDO.line, color: PINDO.ink }}>
+          <span className="flex h-[50px] items-center justify-center rounded-[10px] border-[1.5px] text-[15px] font-semibold" style={{ borderColor: PINDO.line, color: PINDO.ink }}>
             هنوز به دستم نرسیده
           </span>
         </div>
@@ -364,20 +366,20 @@ export function ConditionScreen() {
   return (
     <PindoScreen>
       <Header title="بررسی کالای دریافتی" />
-      <div className="pt-3">
+      <div className="pindo-stack">
         <OrderItem />
-        <div className="mx-4 rounded-[18px] bg-[var(--pindo-surface)] p-5">
-          <p className="text-[20px] font-semibold leading-snug " style={{ color: PINDO.ink }}>
+        <div className="pindo-card p-4">
+          <p className="text-[20px] font-semibold leading-snug" style={{ color: PINDO.ink }}>
             کالا با توضیحات آگهی مطابقت دارد؟
           </p>
           <p className="mt-2 text-[13px] leading-[1.55]" style={{ color: PINDO.muted }}>
             اگر همه‌چیز درست است، خرید را تأیید کنید. اگر مشکلی هست، آن را به ما اطلاع دهید.
           </p>
           <div className="mt-5 flex flex-col gap-2">
-            <span className="flex h-[50px] items-center justify-center gap-2 rounded-[14px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>
+            <span className="flex h-[50px] items-center justify-center gap-2 rounded-[10px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>
               <Check size={17} weight="bold" /> تأیید و تکمیل خرید
             </span>
-            <span className="flex h-[50px] items-center justify-center rounded-[14px] border-[1.5px] text-[15px] font-semibold" style={{ borderColor: PINDO.line, color: PINDO.ink }}>
+            <span className="flex h-[50px] items-center justify-center rounded-[10px] border-[1.5px] text-[15px] font-semibold" style={{ borderColor: PINDO.line, color: PINDO.ink }}>
               گزارش مشکل
             </span>
           </div>
@@ -392,14 +394,14 @@ export function ReturnRequestScreen() {
   return (
     <PindoScreen>
       <Header title="درخواست مرجوعی" />
-      <div className="pt-4">
-        <p className="mx-5 mb-3 text-[18px] font-semibold" style={{ color: PINDO.ink }}>چرا می‌خواهید کالا را مرجوع کنید؟</p>
-        <div className="mx-4">
+      <div className="pindo-stack">
+        <p className="px-1 text-[17px] font-semibold" style={{ color: PINDO.ink }}>چرا می‌خواهید کالا را مرجوع کنید؟</p>
+        <div className="grid gap-2">
           {reasons.map((reason, i) => (
             <div
               key={reason}
-              className="mb-2 flex items-center gap-3 rounded-[14px] border-[1.5px] bg-[var(--pindo-surface)] px-4 py-3.5 text-[14px] font-medium"
-              style={{ borderColor: i === 0 ? PINDO.ink : PINDO.line, color: PINDO.ink }}
+              className="pindo-card flex items-center gap-3 p-3 text-[14px] font-medium"
+              style={{ borderColor: i === 0 ? "var(--pindo-selection)" : PINDO.line, color: PINDO.ink }}
             >
               <span
                 className="h-5 w-5 rounded-full border-[1.5px]"
@@ -408,13 +410,13 @@ export function ReturnRequestScreen() {
               {reason}
             </div>
           ))}
-          <div className="mt-1 rounded-[14px] bg-[var(--pindo-surface)] px-4 py-3.5">
+          <div className="pindo-card p-3">
             <p className="text-[12px] font-medium" style={{ color: PINDO.muted }}>توضیحات شما</p>
             <p className="mt-1 text-[13.5px] leading-[1.5]" style={{ color: PINDO.ink }}>
               توی آگهی نوشته بود سه خروجی داره، ولی این مدل فقط دو تا داره.
             </p>
           </div>
-          <div className="mt-2 flex items-center gap-2.5 rounded-[14px] px-3.5 py-3 text-[12px] leading-[1.5]" style={{ background: "var(--pindo-gold-tint)", color: "var(--pindo-gold-ink)" }}>
+          <div className="flex items-center gap-2.5 rounded-[12px] p-3 text-[12px] leading-[1.5]" style={{ background: "var(--pindo-gold-tint)", color: "var(--pindo-gold-ink)" }}>
             <ShieldCheck size={17} weight="fill" className="shrink-0" />
             تا پایان بررسی پشتیبانی، مبلغ سفارش نزد پیندو می‌ماند.
           </div>

@@ -33,6 +33,7 @@
   --pindo-muted: #63636a;
   --pindo-line: #eae7e1;
   --pindo-outline: #d4d4d4;
+  --pindo-selection: #a8780a;
   --pindo-gold-tint: #fff3cc;
   --pindo-gold-ink: #7a5a00;
   --pindo-thumb: #e3e0da;
@@ -50,6 +51,7 @@ html.dark .pindo-screen {
   --pindo-muted: #b8b4ad;
   --pindo-line: #39383a;
   --pindo-outline: #646267;
+  --pindo-selection: #af8540;
   --pindo-gold-tint: #3b301b;
   --pindo-gold-ink: #f1cb75;
   --pindo-thumb: #38332c;
@@ -57,4 +59,16 @@ html.dark .pindo-screen {
   --pindo-thumb-ink: #d6c5a6;
   --pindo-success: #6bcc9b;
   --pindo-verified: #8eb9fa;
+}
+
+.pindo-stack {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.pindo-card {
+  border: 1px solid var(--pindo-line);
+  border-radius: 12px;
+  background: var(--pindo-surface);
 }

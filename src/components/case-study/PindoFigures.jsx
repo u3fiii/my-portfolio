@@ -10,6 +10,10 @@ import {
 } from "../mockups/pindo.jsx";
 import { useInViewOnce } from "./viz.jsx";
 
+function PindoPhone({ width, ...props }) {
+  return <PhoneFrame {...props} width={width} radius={width / 10} />;
+}
+
 function Column({ label, phone, caption, tone, width }) {
   return (
     <div className="flex flex-col items-center" style={width ? { width } : undefined}>
@@ -49,15 +53,15 @@ export function PindoCheckoutFigure() {
       frameRef={ref}
       caption="Checkout before and after: the summary now itemizes estimated shipping time and a location-based shipping cost, so buyers see the full picture before paying."
     >
-      <Column label="Before" phone={<PhoneFrame width={210} label="Checkout before: items and a single total, nothing about shipping"><CheckoutScreen variant="before" /></PhoneFrame>} />
+      <Column label="Before" phone={<PindoPhone width={210} label="Checkout before: items and a single total, nothing about shipping"><CheckoutScreen variant="before" /></PindoPhone>} />
       <Arrow />
       <Column
         label="After"
         tone="#C98F00"
         phone={
-          <PhoneFrame width={210} label="Checkout after: address, seller, shipping time and shipping cost itemized">
+          <PindoPhone width={210} label="Checkout after: address, seller, shipping time and shipping cost itemized">
             <CheckoutScreen variant="after" play={inView} />
-          </PhoneFrame>
+          </PindoPhone>
         }
       />
     </Tray>
@@ -75,7 +79,7 @@ export function PindoShippingFigure() {
   return (
     <Tray frameRef={ref} gap="gap-x-5 gap-y-8" caption="Buyers who used to disappear into phone calls now have a state at every step — and so does the funnel.">
       {items.map(({ label, caption, screen }) => (
-        <Column key={label} width={180} label={label} caption={caption} phone={<PhoneFrame width={180} label={label}>{screen}</PhoneFrame>} />
+        <Column key={label} width={180} label={label} caption={caption} phone={<PindoPhone width={180} label={label}>{screen}</PindoPhone>} />
       ))}
     </Tray>
   );
@@ -85,9 +89,9 @@ export function PindoShippingFigure() {
 export function PindoReturnFigure() {
   return (
     <Tray caption="Buyers confirm the item's condition or open a traceable return request; requests land in the support admin panel for follow-up.">
-      <Column label="Confirm condition" phone={<PhoneFrame width={210} label="Is the item as described? Confirm or report an issue"><ConditionScreen /></PhoneFrame>} />
+      <Column label="Confirm condition" phone={<PindoPhone width={210} label="Is the item as described? Confirm or report an issue"><ConditionScreen /></PindoPhone>} />
       <Arrow />
-      <Column label="Return request" phone={<PhoneFrame width={210} label="Return request with reason and details"><ReturnRequestScreen /></PhoneFrame>} />
+      <Column label="Return request" phone={<PindoPhone width={210} label="Return request with reason and details"><ReturnRequestScreen /></PindoPhone>} />
     </Tray>
   );
 }

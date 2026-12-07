@@ -10,3 +10,55 @@
   line-height: 1.55;
   text-align: start;
 }
+
+.bitpin-screen {
+  --bp-bg: #f5f7f6;
+  --bp-surface: #fff;
+  --bp-raised: #e9eeeb;
+  --bp-line: #d7dfdb;
+  --bp-sheet: #f5f8f6;
+  --bp-ink: #16231d;
+  --bp-muted: #52635b;
+  --bp-faint: #5d7065;
+  --bp-green-ink: #00714c;
+  --bp-green-tint: #e0f5eb;
+  --bp-warning-ink: #785219;
+  --bp-warning-tint: #fbf0d9;
+  --bp-info-ink: #235d9e;
+  --bp-info-tint: #e6effc;
+}
+
+html.dark .bitpin-screen {
+  color-scheme: dark;
+  --bp-bg: #0c0e0d;
+  --bp-surface: #161917;
+  --bp-raised: #242a26;
+  --bp-line: #373f39;
+  --bp-sheet: #191d1a;
+  --bp-ink: #f0f5f2;
+  --bp-muted: #b2bdb6;
+  --bp-faint: #9baa9f;
+  --bp-green-ink: #77dcaf;
+  --bp-green-tint: #183229;
+  --bp-warning-ink: #e1bf80;
+  --bp-warning-tint: #332815;
+  --bp-info-ink: #a4caff;
+  --bp-info-tint: #1d334f;
+}
+
+.bitpin-screen.bitpin-gateway {
+  --bp-bg: #f0f4f8;
+  --bp-raised: #f7f9fc;
+  --bp-line: #d5e0ee;
+  --bp-ink: #203854;
+  --bp-muted: #506178;
+}
+
+html.dark .bitpin-screen.bitpin-gateway {
+  --bp-bg: #101721;
+  --bp-surface: #192331;
+  --bp-raised: #111b29;
+  --bp-line: #344963;
+  --bp-ink: #e9f1fc;
+  --bp-muted: #b4c3d6;
+}
