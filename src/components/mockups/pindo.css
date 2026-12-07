@@ -25,3 +25,36 @@
   line-height: 1.6;
   text-align: start;
 }
+
+.pindo-screen {
+  --pindo-bg: #f6f5f2;
+  --pindo-surface: #fff;
+  --pindo-ink: #141414;
+  --pindo-muted: #63636a;
+  --pindo-line: #eae7e1;
+  --pindo-outline: #d4d4d4;
+  --pindo-gold-tint: #fff3cc;
+  --pindo-gold-ink: #7a5a00;
+  --pindo-thumb: #e3e0da;
+  --pindo-thumb-green: #e6eae2;
+  --pindo-thumb-ink: #74684f;
+  --pindo-success: #1a9e5c;
+  --pindo-verified: #3b82f6;
+}
+
+html.dark .pindo-screen {
+  color-scheme: dark;
+  --pindo-bg: #161617;
+  --pindo-surface: #232325;
+  --pindo-ink: #f3f1ed;
+  --pindo-muted: #b8b4ad;
+  --pindo-line: #39383a;
+  --pindo-outline: #646267;
+  --pindo-gold-tint: #3b301b;
+  --pindo-gold-ink: #f1cb75;
+  --pindo-thumb: #38332c;
+  --pindo-thumb-green: #2d3630;
+  --pindo-thumb-ink: #d6c5a6;
+  --pindo-success: #6bcc9b;
+  --pindo-verified: #8eb9fa;
+}

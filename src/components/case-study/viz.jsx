@@ -694,13 +694,13 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
       <div className="relative px-2 pb-2 pt-1">
         {/* Runs from the centre of the first step to the centre of the last one (centres sit at 1/2n of each column). */}
         <div
-          className="absolute top-[14px] h-[3px] rounded-full bg-zinc-200"
+          className="absolute top-[16.5px] h-[3px] rounded-full bg-zinc-200"
           style={{ left: `${100 / (2 * steps.length)}%`, right: `${100 / (2 * steps.length)}%` }}
           aria-hidden
         >
           <motion.div
-            className="h-full rounded-full"
-            style={{ background: "#111", originX: 0 }}
+            className="h-full rounded-full bg-[#111] dark:bg-[#737780]"
+            style={{ originX: 0 }}
             initial={{ scaleX: reduce ? reach / 100 : 0 }}
             animate={inView ? { scaleX: reach / 100 } : undefined}
             transition={{ duration: 1.4, ease: EASE }}
@@ -719,16 +719,16 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                   transition={{ duration: 0.35, delay: index <= stopIndex ? delay : 1.5 }}
                   className={`relative flex h-8 w-8 -translate-y-[2px] items-center justify-center rounded-full border-[3px] text-[11px] font-bold ${
                     isStop
-                      ? "border-[#00C77F] bg-[#00C77F] text-white"
+                      ? "border-[#00C77F] bg-[#00C77F] text-[#062c20] dark:border-[#328c70] dark:bg-[#1c4438] dark:text-[#a5e8ce]"
                       : passed
-                        ? "border-[#111] bg-white text-[#111]"
-                        : "border-zinc-300 bg-white text-zinc-400"
+                        ? "border-[#111] bg-white text-[#111] dark:border-[#737780] dark:text-zinc-900"
+                        : "border-zinc-300 bg-white text-zinc-500"
                   }`}
                 >
                   {isStop && !reduce ? (
                     <motion.span
                       aria-hidden
-                      className="absolute inset-[-6px] rounded-full border-2 border-[#00C77F]"
+                      className="absolute inset-[-6px] rounded-full border-2 border-[#00C77F] dark:border-[#328c70]"
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={inView ? { opacity: [0, 0.6, 0], scale: [0.8, 1.25, 1.4] } : undefined}
                       transition={{ duration: 1.8, delay: 1.4, repeat: Infinity, repeatDelay: 0.6 }}
@@ -736,15 +736,15 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                   ) : null}
                   {passed ? "✓" : index + 1}
                 </motion.span>
-                <span className={`mt-2.5 text-[12px] font-semibold ${index > stopIndex ? "text-zinc-400" : isStop ? "text-[#00875A]" : "text-zinc-900"}`}>
+                <span className={`mt-2.5 text-[12px] font-semibold ${index > stopIndex ? "text-zinc-500" : isStop ? "text-[#007a51] dark:text-[#91d8bc]" : "text-zinc-900"}`}>
                   {step}
                 </span>
                 {isStop ? (
                   <motion.span
-                    initial={{ opacity: 0, y: 4 }}
+                    initial={reduce ? false : { opacity: 0, y: 4 }}
                     animate={inView ? { opacity: 1, y: 0 } : undefined}
                     transition={{ duration: 0.4, delay: 1.5 }}
-                    className="mt-1 rounded-full bg-[#E6FAF2] px-2 py-0.5 text-[10px] font-semibold text-[#00875A]"
+                    className="mt-1 rounded-full bg-[#E6FAF2] px-2 py-0.5 text-[10px] font-semibold text-[#007a51] dark:bg-zinc-100 dark:text-[#91d8bc]"
                   >
                     {stopLabel}
                   </motion.span>

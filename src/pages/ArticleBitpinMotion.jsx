@@ -107,17 +107,15 @@ function ViewportVideo({ src, title, className, startOffset = 0 }) {
 
 function DesktopFrame({ src, title, aspectRatio }) {
   return (
-    <div className="overflow-hidden rounded-[clamp(16px,4vw,32px)] border-[clamp(5px,1.4vw,10px)] border-[#D4D4D8] bg-[#D4D4D8] dark:border-white/10 dark:bg-white/10">
-      <div style={{ aspectRatio }}>
-        <ViewportVideo src={src} title={title} className="block h-full w-full" />
-      </div>
+    <div className="overflow-hidden rounded-[clamp(12px,2vw,20px)]" style={{ aspectRatio }}>
+      <ViewportVideo src={src} title={title} className="block h-full w-full" />
     </div>
   );
 }
 
 function MobileFrame({ src, title, startOffset }) {
   return (
-    <div className="aspect-[39/85] w-full overflow-hidden rounded-[clamp(14px,3.5vw,20px)] border-[clamp(5px,1.25vw,8px)] border-[#D4D4D8] bg-[#D4D4D8] dark:border-white/10 dark:bg-white/10">
+    <div className="aspect-[39/85] w-full overflow-hidden rounded-[clamp(10px,2vw,18px)]">
       <ViewportVideo src={src} title={title} startOffset={startOffset} className="block h-full w-full object-cover object-top" />
     </div>
   );
@@ -125,7 +123,7 @@ function MobileFrame({ src, title, startOffset }) {
 
 function SquareFrame({ src, title }) {
   return (
-    <div className="aspect-square w-full max-w-[300px] overflow-hidden rounded-[clamp(14px,3vw,20px)] border-[clamp(4px,1vw,6px)] border-[#D4D4D8] bg-[#D4D4D8] dark:border-white/10 dark:bg-white/10">
+    <div className="aspect-square w-full overflow-hidden rounded-[clamp(10px,2vw,18px)]">
       <ViewportVideo src={src} title={title} className="block h-full w-full object-cover" />
     </div>
   );
@@ -169,7 +167,7 @@ export default function ArticleBitpinMotion() {
           <div key={piece.id} className="flex flex-col gap-3">
             <p className="case-study__body font-semibold text-zinc-900">{piece.title}</p>
             <P>{piece.body}</P>
-            <figure className="case-study__ui cs-tray my-2">
+            <figure className="my-2">
               <DesktopFrame src={piece.src} title={piece.title} aspectRatio={piece.aspectRatio} />
             </figure>
           </div>
@@ -182,17 +180,15 @@ export default function ArticleBitpinMotion() {
           animation that makes support and deposit screens feel alive while
           people wait.
         </P>
-        <div className="cs-tray">
-        <div className="case-study__ui mx-auto grid max-w-[420px] grid-cols-2 gap-6 sm:gap-8">
+        <div className="case-study__ui mx-auto my-6 grid max-w-[420px] grid-cols-2 gap-6 sm:gap-8">
           {MOBILE_PIECES.map((piece) => (
             <figure key={piece.id} className="flex min-w-0 flex-col gap-2">
-              <p className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+              <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
                 {piece.title}
-              </p>
+              </figcaption>
               <MobileFrame src={piece.src} title={piece.title} />
             </figure>
           ))}
-        </div>
         </div>
       </Chapter>
 
@@ -201,17 +197,15 @@ export default function ArticleBitpinMotion() {
           Square loops for campaigns and holidays: a Bitcoin campaign, and an
           animated logo for Nowruz, the Persian new year.
         </P>
-        <div className="cs-tray">
-        <div className="case-study__ui flex flex-wrap items-start justify-center gap-6 sm:gap-8">
+        <div className="case-study__ui mx-auto my-6 grid max-w-[632px] grid-cols-2 gap-3 sm:gap-8">
           {CAMPAIGN_PIECES.map((piece) => (
             <figure key={piece.id} className="flex w-full max-w-[300px] flex-col gap-2">
-              <p className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+              <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
                 {piece.title}
-              </p>
+              </figcaption>
               <SquareFrame src={piece.src} title={piece.title} />
             </figure>
           ))}
-        </div>
         </div>
       </Chapter>
 
@@ -222,17 +216,15 @@ export default function ArticleBitpinMotion() {
           start at slightly different times, so they don&apos;t all reach the
           logo together.
         </P>
-        <div className="cs-tray">
-        <div className="case-study__ui mx-auto grid w-full max-w-[600px] grid-cols-3 gap-3 sm:gap-4">
+        <div className="case-study__ui mx-auto my-6 grid w-full max-w-[600px] grid-cols-3 gap-3 sm:gap-4">
           {SPLASH_PIECES.map((piece) => (
             <figure key={piece.id} className="flex min-w-0 flex-col gap-2">
-              <p className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+              <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
                 {piece.title}
-              </p>
+              </figcaption>
               <MobileFrame src={piece.src} title={piece.title} startOffset={piece.startOffset} />
             </figure>
           ))}
-        </div>
         </div>
       </Chapter>
     </CaseStudyLayout>

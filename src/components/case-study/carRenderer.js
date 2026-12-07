@@ -7,6 +7,13 @@
  * shared animation loop. Models are fetched and parsed once per URL, then
  * cloned per car. three.js itself is loaded only when the first car appears.
  */
+// The optimized models share a 64-pixel color atlas. Each body swatch is four pixels wide.
+const BODY_SWATCHES = {
+  "low-poly-car": { columns: [5, 5], color: "#7D87A8" },
+  "lowpoly-sedan": { columns: [1, 1], color: "#A5C4E0" },
+  "generic-sedan": { columns: [0, 2], color: "#E7E1D4" },
+};
+
 let enginePromise = null;
 
 function loadEngine() {
@@ -26,7 +33,6 @@ function createEngine(THREE, loader) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Filmic tone mapping keeps the pastels soft instead of clipping to flat colour.
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0x000000, 0);
 
   // Soft contact shadow texture, drawn once and shared by every car.
@@ -52,14 +58,50 @@ function createEngine(THREE, loader) {
   const studio = (scene) => {
     // Studio-style three-point light, no shadow maps: a sky/ground fill, a warm
     // key from the front, a cool rim from behind for the outline.
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c8, 1.5));
+    const fill = new THREE.HemisphereLight(0xffffff, 0xd8d2c8, 1.5);
     const key = new THREE.DirectionalLight(0xfff2e2, 2.6);
     key.position.set(4, 5, 4);
     const rim = new THREE.DirectionalLight(0xd6e4ff, 1.8);
     rim.position.set(-5, 3, -4);
     const bounce = new THREE.DirectionalLight(0xffffff, 0.5);
     bounce.position.set(0, -3, 2);
-    scene.add(key, rim, bounce);
+    scene.add(fill, key, rim, bounce);
+    return { fill, key, rim, bounce };
+  };
+
+  const setStudioTheme = (car, dark) => {
+    const { fill, key, rim, bounce } = car.lights;
+    fill.intensity = dark ? 0.85 : 1.5;
+    key.intensity = dark ? 2.0 : 2.6;
+    rim.intensity = dark ? 3.2 : 1.8;
+    rim.color.setHex(dark ? 0xaccaff : 0xd6e4ff);
+    bounce.intensity = dark ? 0.35 : 0.5;
+    car.nightPaint.value = Number(dark);
+  };
+
+  const applyBodyPaint = (material, swatches, paint, enabled) => {
+    const color = new THREE.Color(paint ?? swatches.color);
+    const { h, s, l } = color.getHSL({}, THREE.SRGBColorSpace);
+    const saturation = s < 0.08 ? s : Math.min(0.73, s * 1.28);
+    color.setHSL(h, saturation, THREE.MathUtils.clamp(l * 0.84, 0.46, 0.66), THREE.SRGBColorSpace);
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.nightPaint = enabled;
+      shader.uniforms.nightBody = { value: color };
+      shader.uniforms.bodyColumns = { value: new THREE.Vector2(...swatches.columns) };
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", `#include <common>
+          uniform float nightPaint;
+          uniform vec3 nightBody;
+          uniform vec2 bodyColumns;`)
+        .replace("#include <map_fragment>", `#include <map_fragment>
+          #ifdef USE_MAP
+            float column = floor(vMapUv.x * 16.0);
+            if (nightPaint > 0.5 && (column == bodyColumns.x || column == bodyColumns.y)) {
+              float shade = column == bodyColumns.x ? 1.0 : 0.85;
+              diffuseColor.rgb = nightBody * shade;
+            }
+          #endif`);
+    };
   };
 
   const tick = () => {
@@ -84,6 +126,7 @@ function createEngine(THREE, loader) {
       renderer.setScissorTest(true);
       car.camera.aspect = w / h;
       car.camera.updateProjectionMatrix();
+      renderer.toneMappingExposure = car.dark ? 0.92 : 1.05;
       renderer.render(car.scene, car.camera);
       const out = car.canvas.getContext("2d");
       out.clearRect(0, 0, w, h);
@@ -102,30 +145,23 @@ function createEngine(THREE, loader) {
 
   return {
     async mount({ canvas, url, paint, startAngle, still, onReady }) {
-      const car = { canvas, visible: false, width: 1, height: 1, still, onReady, model: null };
+      const car = { canvas, visible: false, width: 1, height: 1, still, onReady, model: null, dark: false, nightPaint: { value: 0 } };
       car.scene = new THREE.Scene();
       car.camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
-      studio(car.scene);
+      car.lights = studio(car.scene);
       cars.add(car);
 
       const source = await loadModel(url);
       if (!cars.has(car)) return car;
       const group = source.clone(true);
+      const swatches = BODY_SWATCHES[url.split("/").at(-2)];
       group.traverse((node) => {
         if (!node.isMesh) return;
         // Own materials per car, so one car's paint doesn't recolour the others.
         node.material = Array.isArray(node.material) ? node.material.map((m) => m.clone()) : node.material.clone();
-        if (!paint) return;
-        const body = new THREE.Color(paint);
-        [].concat(node.material).forEach((m) => {
-          const c = m.color;
-          if (c && Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) > 0.08) {
-            c.copy(body);
-            // A satin finish so the key and rim lights read as highlights on the body.
-            if ("roughness" in m) m.roughness = 0.42;
-            if ("metalness" in m) m.metalness = 0.12;
-          }
-        });
+        for (const material of [].concat(node.material)) {
+          if (swatches && material.map) applyBodyPaint(material, swatches, paint, car.nightPaint);
+        }
       });
       const box = new THREE.Box3().setFromObject(group);
       const size = box.getSize(new THREE.Vector3());
@@ -157,7 +193,11 @@ function createEngine(THREE, loader) {
       wake();
       return car;
     },
-    update(car, { visible, width, height }) {
+    update(car, { visible, width, height, dark }) {
+      if (dark !== undefined && dark !== car.dark) {
+        car.dark = dark;
+        setStudioTheme(car, dark);
+      }
       if (visible !== undefined) car.visible = visible;
       if (width) car.width = width;
       if (height) car.height = height;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import useTheme from "../../hooks/useTheme.js";
 import { mountCar } from "./carRenderer.js";
 
 // "Low Poly Small car" by scailman (Sketchfab), CC BY 4.0 — credited in the figure caption.
@@ -10,9 +11,17 @@ const MODEL_URL = "/models/low-poly-car/model.glb";
  * reduced motion, and shows a soft shimmer until the model is ready.
  */
 export default function CarModel3D({ className = "", modelUrl = MODEL_URL, paint = null, startAngle = -0.6 }) {
+  const { isDark } = useTheme();
+  const carRef = useRef(null);
+  const themeRef = useRef(isDark);
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    themeRef.current = isDark;
+    carRef.current?.update({ dark: isDark });
+  }, [isDark]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -30,6 +39,8 @@ export default function CarModel3D({ className = "", modelUrl = MODEL_URL, paint
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !car) {
         car = mountCar({ canvas, url: modelUrl, paint, startAngle, still, onReady: () => setReady(true) });
+        carRef.current = car;
+        car.update({ dark: themeRef.current });
         measure();
       }
       car?.update({ visible: entry.isIntersecting });
@@ -39,6 +50,7 @@ export default function CarModel3D({ className = "", modelUrl = MODEL_URL, paint
     return () => {
       io.disconnect();
       resizeObserver.disconnect();
+      carRef.current = null;
       car?.destroy();
     };
   }, [modelUrl, paint, startAngle]);
