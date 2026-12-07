@@ -60,13 +60,12 @@ export function LiveBnplScreen({ scene, hero = false }) {
   );
 }
 
-export default function LiveBnplScenes({ items, caption, featured = false }) {
+export default function LiveBnplScenes({ items, featured = false }) {
   return (
-    <figure className={`bnpl-scenes case-study__ui cs-figure--bleed bnpl-scenes--${items.length} ${featured ? "bnpl-scenes--featured" : ""}`}>
-      <div className="bnpl-scenes__track">
+    <figure className={`bnpl-scenes case-study__ui case-study-block case-study-phones ${featured ? "bnpl-scenes--featured" : ""}`}>
+      <div className="case-study-phones__row case-study-phones__row--series">
         {items.map((scene) => <LiveBnplScreen key={scene} scene={scene} />)}
       </div>
-      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }

@@ -132,8 +132,8 @@ function ListingCard({ listing, tag, showTag, delay, paint, mono, shine = 0, mod
           </div>
         ) : null}
       </div>
-      <div ref={ref} className={`h-[96px] w-[118px] shrink-0 overflow-hidden rounded-[14px] bg-[var(--sp-raised)] ${mono ? "grayscale" : ""}`}>
-        {onScreen ? <CarModel3D modelUrl={model} paint={paint} startAngle={angle} className="h-full w-full" /> : null}
+      <div ref={ref} className="h-[96px] w-[118px] shrink-0 overflow-hidden rounded-[14px] bg-[var(--sp-raised)]">
+        {onScreen ? <CarModel3D modelUrl={model} paint={paint} mono={mono} startAngle={angle} className="h-full w-full" /> : null}
       </div>
     </div>
   );

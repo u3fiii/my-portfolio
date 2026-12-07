@@ -222,6 +222,8 @@ export default function CaseStudyLayout({
           >
             {cover.node ?? <img
               src={cover.src}
+              srcSet={cover.srcSet}
+              sizes={cover.srcSet ? "(min-width: 888px) 840px, calc(100vw - 48px)" : undefined}
               alt={cover.alt}
               width={cover.width}
               height={cover.height}
@@ -369,7 +371,7 @@ function clearBackdrop(img) {
  */
 export function Figure({ src, alt, caption, frame = "inset", children }) {
   return (
-    <figure className={`cs-figure cs-figure--${frame} case-study__ui`}>
+    <figure className={`cs-figure cs-figure--${frame} case-study__ui case-study-block`}>
       <div className="cs-figure__frame">
         {children ?? <img src={src} alt={alt} loading="lazy" decoding="async" />}
       </div>

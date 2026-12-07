@@ -18,7 +18,7 @@ function Reveal({ active, delay, children, className = "" }) {
 
 function Arrow({ active, delay, dashed = false }) {
   return (
-    <Reveal active={active} delay={delay} className="flex items-center justify-center text-zinc-300 max-md:rotate-90">
+    <Reveal active={active} delay={delay} className="case-flow-arrow flex items-center justify-center text-zinc-300 max-md:rotate-90">
       <span aria-hidden className="text-lg">
         {dashed ? "⇢" : "→"}
       </span>
@@ -28,8 +28,8 @@ function Arrow({ active, delay, dashed = false }) {
 
 function Step({ index, title, detail, pain, dashed = false, active, delay }) {
   return (
-    <div className="flex flex-col items-stretch gap-2">
-      <Reveal active={active} delay={delay}>
+    <div className="case-flow-step flex flex-col items-stretch gap-2">
+      <Reveal active={active} delay={delay} className="case-flow-step__box">
         <div
           className={`flex items-start gap-2.5 rounded-xl border bg-white px-3.5 py-3 ${
             dashed ? "border-dashed border-zinc-300" : "border-zinc-200"
@@ -48,8 +48,8 @@ function Step({ index, title, detail, pain, dashed = false, active, delay }) {
       </Reveal>
       {pain ? (
         <Reveal active={active} delay={delay + 0.25}>
-          <p className="flex items-start gap-1.5 text-[11.5px] font-medium leading-snug text-[#A32D2D] dark:text-[#FFB4B4]">
-            <span aria-hidden className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#E5807A]" />
+          <p className="flex items-start gap-1.5 text-[11.5px] font-medium leading-snug text-zinc-500 dark:text-zinc-400">
+            <span aria-hidden className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-400 dark:bg-zinc-500" />
             {pain}
           </p>
         </Reveal>

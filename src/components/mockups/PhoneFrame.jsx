@@ -34,7 +34,7 @@ export default function PhoneFrame({ width = 220, children, screenClassName = "b
 
   return (
     <div
-      className="relative shrink-0 bg-[#111113] shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
+      className="relative shrink-0 bg-[var(--mockup-phone-bezel)]"
       style={{
         width,
         height: screenH + bezel * 2,
@@ -45,16 +45,6 @@ export default function PhoneFrame({ width = 220, children, screenClassName = "b
       aria-label={label}
     >
       <div className="relative overflow-hidden" style={{ width: width - bezel * 2, height: screenH, borderRadius: Math.max(0, radius - bezel) }}>
-        {/* Dynamic-island notch, sized as a share of the screen so it scales with the frame. */}
-        <span
-          aria-hidden
-          className="absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#070709]"
-          style={{
-            top: (width - bezel * 2) * 0.03,
-            width: (width - bezel * 2) * 0.32,
-            height: (width - bezel * 2) * 0.085,
-          }}
-        />
         <div
           className={`case-study-artwork absolute left-0 top-0 flex flex-col ${screenClassName}`}
           style={{

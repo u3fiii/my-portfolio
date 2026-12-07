@@ -262,40 +262,18 @@ function PhoneShell({ children }) {
   );
 }
 
-export function PhoneMockupFooter({ badge, badgeStyle, caption }) {
+export function PhoneColumn({ label, labelColor, phone }) {
   return (
-    <>
-      {badge ? (
-        <span
-          className="mt-4 inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-medium"
-          style={{ fontFamily: FONT_UI, ...badgeStyle }}
-        >
-          {badge}
-        </span>
-      ) : null}
-      <p
-        className={`${badge ? "mt-2" : "mt-4"} max-w-[240px] text-center text-[11px] italic leading-snug`}
-        style={{ fontFamily: FONT_UI, color: "#888898" }}
-      >
-        {caption}
-      </p>
-    </>
-  );
-}
-
-export function PhoneColumn({ label, labelColor, phone, badge, badgeStyle, caption }) {
-  return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-start">
       {label ? (
         <p
-          className="mb-4 text-center text-[11px] font-medium uppercase tracking-[0.08em]"
+          className="mb-4 self-stretch text-center text-[11px] font-medium uppercase tracking-[0.08em]"
           style={{ fontFamily: FONT_UI, color: labelColor }}
         >
           {label}
         </p>
       ) : null}
       {phone}
-      <PhoneMockupFooter badge={badge} badgeStyle={badgeStyle} caption={caption} />
     </div>
   );
 }

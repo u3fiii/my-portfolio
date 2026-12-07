@@ -43,3 +43,8 @@ html.dark {
 .dark .sheypoor-artwork .cs-shine {
   background: linear-gradient(90deg, transparent, rgb(161 203 255 / 22%), transparent);
 }
+
+
+.dark .sp-car-tile {
+  background: radial-gradient(ellipse at 60% 28%, #30343b, #1d2025 78%);
+}

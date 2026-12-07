@@ -1,15 +1,15 @@
 export function GameImage({ src, alt, caption, crop = false }) {
   return (
-    <figure className="case-study__ui overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100">
-      <img src={src} alt={alt} data-preserve-background className={crop ? "block aspect-video w-full object-cover" : "block h-auto w-full"} loading="lazy" decoding="async" />
-      <figcaption className="px-4 py-3 text-sm text-zinc-500">{caption}</figcaption>
+    <figure className="case-study__ui case-study-block">
+      <img src={src} alt={alt} data-preserve-background className={crop ? "block aspect-video w-full rounded-2xl object-cover" : "block h-auto w-full rounded-2xl"} loading="lazy" decoding="async" />
+      <figcaption className="mt-3 text-center text-sm text-zinc-500">{caption}</figcaption>
     </figure>
   );
 }
 
 export function ProcessStrip({ label, steps }) {
   return (
-    <figure className="case-study__ui rounded-2xl border border-zinc-200 bg-zinc-50 p-5" aria-label={label}>
+    <figure className="case-study__ui case-study-block" aria-label={label}>
       <figcaption className="mb-4 text-xs font-semibold uppercase tracking-[.14em] text-zinc-500">{label}</figcaption>
       <ol className="grid gap-3 md:grid-cols-3">
         {steps.map((step, index) => (
@@ -26,7 +26,7 @@ export function ProcessStrip({ label, steps }) {
 
 export function PlayGame({ href, title, note }) {
   return (
-    <div className="case-study__ui flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
+    <div className="case-study__ui case-study-block flex flex-wrap items-center justify-between gap-4">
       <p className="max-w-md text-sm leading-6 text-zinc-600">{note}</p>
       <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">Play {title} <span aria-hidden>↗</span></a>
     </div>

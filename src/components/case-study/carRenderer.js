@@ -14,6 +14,9 @@ const BODY_SWATCHES = {
   "generic-sedan": { columns: [0, 2], color: "#E7E1D4" },
 };
 
+const FRAME_INTERVAL = 1000 / 30;
+const ROTATION_PER_MS = 0.0018 * 60 / 1000;
+
 let enginePromise = null;
 
 function loadEngine() {
@@ -71,47 +74,62 @@ function createEngine(THREE, loader) {
 
   const setStudioTheme = (car, dark) => {
     const { fill, key, rim, bounce } = car.lights;
-    fill.intensity = dark ? 0.85 : 1.5;
-    key.intensity = dark ? 2.0 : 2.6;
-    rim.intensity = dark ? 3.2 : 1.8;
-    rim.color.setHex(dark ? 0xaccaff : 0xd6e4ff);
-    bounce.intensity = dark ? 0.35 : 0.5;
+    fill.intensity = dark ? 0.62 : 1.5;
+    fill.groundColor.setHex(dark ? 0x7d8188 : 0xd8d2c8);
+    key.intensity = dark ? 1.95 : 2.6;
+    key.color.setHex(dark ? 0xf3f5fa : 0xfff2e2);
+    rim.intensity = dark ? 2.15 : 1.8;
+    rim.color.setHex(dark ? 0xe1e7f0 : 0xd6e4ff);
+    bounce.intensity = dark ? 0.23 : 0.5;
     car.nightPaint.value = Number(dark);
   };
 
-  const applyBodyPaint = (material, swatches, paint, enabled) => {
+  const applyBodyPaint = (material, swatches, paint, mono, enabled) => {
     const color = new THREE.Color(paint ?? swatches.color);
     const { h, s, l } = color.getHSL({}, THREE.SRGBColorSpace);
-    const saturation = s < 0.08 ? s : Math.min(0.73, s * 1.28);
-    color.setHSL(h, saturation, THREE.MathUtils.clamp(l * 0.84, 0.46, 0.66), THREE.SRGBColorSpace);
+    const lightness = THREE.MathUtils.clamp(l * 0.7, 0.32, 0.54);
+    color.setHSL(mono ? 0.61 : h, mono ? 0.065 : Math.min(0.43, s * 0.72), lightness, THREE.SRGBColorSpace);
     material.onBeforeCompile = (shader) => {
       shader.uniforms.nightPaint = enabled;
       shader.uniforms.nightBody = { value: color };
+      shader.uniforms.neutralPaint = { value: Number(mono) };
       shader.uniforms.bodyColumns = { value: new THREE.Vector2(...swatches.columns) };
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", `#include <common>
           uniform float nightPaint;
           uniform vec3 nightBody;
+          uniform float neutralPaint;
           uniform vec2 bodyColumns;`)
         .replace("#include <map_fragment>", `#include <map_fragment>
           #ifdef USE_MAP
             float column = floor(vMapUv.x * 16.0);
-            if (nightPaint > 0.5 && (column == bodyColumns.x || column == bodyColumns.y)) {
-              float shade = column == bodyColumns.x ? 1.0 : 0.85;
-              diffuseColor.rgb = nightBody * shade;
+            if (nightPaint > 0.5) {
+              if (column == bodyColumns.x || column == bodyColumns.y) {
+                float shade = column == bodyColumns.x ? 1.0 : 0.78;
+                diffuseColor.rgb = nightBody * shade;
+              } else {
+                float grey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(grey), mix(0.28, 0.9, neutralPaint)) * 0.62;
+              }
             }
           #endif`);
     };
   };
 
-  const tick = () => {
+  const tick = (now) => {
     frame = 0;
     const dpr = Math.min(window.devicePixelRatio, 2);
-    let anyVisible = false;
+    let needsAnimation = false;
     for (const car of cars) {
       if (!car.visible || !car.model) continue;
-      anyVisible = true;
-      if (!car.still) car.model.rotation.y += 0.0018;
+      if (!car.still) needsAnimation = true;
+      const elapsed = now - car.lastDraw;
+      if (!car.dirty && (car.still || elapsed < FRAME_INTERVAL - 1)) continue;
+      if (!car.still && car.lastDraw) {
+        car.model.rotation.y += Math.min(elapsed, 50) * ROTATION_PER_MS;
+      }
+      car.lastDraw = now;
+      car.dirty = false;
       const w = Math.max(1, Math.round(car.width * dpr));
       const h = Math.max(1, Math.round(car.height * dpr));
       if (car.canvas.width !== w || car.canvas.height !== h) {
@@ -126,7 +144,7 @@ function createEngine(THREE, loader) {
       renderer.setScissorTest(true);
       car.camera.aspect = w / h;
       car.camera.updateProjectionMatrix();
-      renderer.toneMappingExposure = car.dark ? 0.92 : 1.05;
+      renderer.toneMappingExposure = car.dark ? 0.86 : 1.05;
       renderer.render(car.scene, car.camera);
       const out = car.canvas.getContext("2d");
       out.clearRect(0, 0, w, h);
@@ -137,15 +155,15 @@ function createEngine(THREE, loader) {
         car.onReady?.();
       }
     }
-    if (anyVisible) frame = requestAnimationFrame(tick);
+    if (needsAnimation) frame = requestAnimationFrame(tick);
   };
   const wake = () => {
     if (!frame) frame = requestAnimationFrame(tick);
   };
 
   return {
-    async mount({ canvas, url, paint, startAngle, still, onReady }) {
-      const car = { canvas, visible: false, width: 1, height: 1, still, onReady, model: null, dark: false, nightPaint: { value: 0 } };
+    async mount({ canvas, url, paint, mono, startAngle, still, onReady }) {
+      const car = { canvas, visible: false, width: 1, height: 1, still, onReady, model: null, dark: false, nightPaint: { value: 0 }, dirty: true, lastDraw: 0 };
       car.scene = new THREE.Scene();
       car.camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
       car.lights = studio(car.scene);
@@ -160,7 +178,7 @@ function createEngine(THREE, loader) {
         // Own materials per car, so one car's paint doesn't recolour the others.
         node.material = Array.isArray(node.material) ? node.material.map((m) => m.clone()) : node.material.clone();
         for (const material of [].concat(node.material)) {
-          if (swatches && material.map) applyBodyPaint(material, swatches, paint, car.nightPaint);
+          if (swatches && material.map) applyBodyPaint(material, swatches, paint, mono, car.nightPaint);
         }
       });
       const box = new THREE.Box3().setFromObject(group);
@@ -197,11 +215,22 @@ function createEngine(THREE, loader) {
       if (dark !== undefined && dark !== car.dark) {
         car.dark = dark;
         setStudioTheme(car, dark);
+        car.dirty = true;
       }
-      if (visible !== undefined) car.visible = visible;
-      if (width) car.width = width;
-      if (height) car.height = height;
-      wake();
+      if (visible !== undefined && visible !== car.visible) {
+        car.visible = visible;
+        car.lastDraw = 0;
+        car.dirty = true;
+      }
+      if (width && width !== car.width) {
+        car.width = width;
+        car.dirty = true;
+      }
+      if (height && height !== car.height) {
+        car.height = height;
+        car.dirty = true;
+      }
+      if (car.visible && car.dirty) wake();
     },
     unmount(car) {
       cars.delete(car);

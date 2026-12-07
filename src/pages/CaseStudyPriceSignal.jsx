@@ -14,7 +14,6 @@ import {
   ShareShift,
   StatCards,
 } from "../components/case-study/viz.jsx";
-const priceSignalCover = "/images/editorial/price-signal-blue.jpg";
 
 export default function CaseStudyPriceSignal() {
   return (
@@ -25,10 +24,10 @@ export default function CaseStudyPriceSignal() {
       deck="How Sheypoor helped buyers and sellers find fair ground in a volatile market."
       role="Product Designer · Sheypoor"
       cover={{
-        src: priceSignalCover,
-        alt: "A used car balanced between two price tags on a blue scale",
-        width: 1672,
-        height: 941,
+        src: "/images/work/scenes/price-signal.webp",
+        alt: "A small blue car driving past a market price gauge",
+        width: 1100,
+        height: 688,
       }}
       meta={[
         ["Role", "Product Designer"],
@@ -110,7 +109,7 @@ export default function CaseStudyPriceSignal() {
           one color, so buyers could read it at a glance. In a long feed, it gave
           them a reason to stop on some listings:
         </P>
-        <SheypoorFeedComparison caption="The same feed before and after the price badge." />
+        <SheypoorFeedComparison />
         <P>
           After two days, seller complaints forced us to turn it off. But two
           days was enough to learn three things:

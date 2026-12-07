@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useInView } from "framer-motion";
 import CaseStudyLayout, { Chapter, P } from "../components/case-study/CaseStudyLayout.jsx";
-import bitpinMotionThumbnail from "../assets/thumbnails/bitpin-motion-new.jpg";
 
 const HERO_PIECES = [
   {
@@ -107,16 +106,19 @@ function ViewportVideo({ src, title, className, startOffset = 0 }) {
 
 function DesktopFrame({ src, title, aspectRatio }) {
   return (
-    <div className="overflow-hidden rounded-[clamp(12px,2vw,20px)]" style={{ aspectRatio }}>
-      <ViewportVideo src={src} title={title} className="block h-full w-full" />
+    <div className="w-full max-w-[700px] overflow-hidden rounded-[clamp(10px,1.5vw,18px)] bg-[var(--mockup-phone-bezel)] p-[clamp(4px,0.8vw,7px)]">
+      <div className="overflow-hidden rounded-[clamp(6px,1vw,12px)]" style={{ aspectRatio }}>
+        <ViewportVideo src={src} title={title} className="block h-full w-full" />
+      </div>
     </div>
   );
 }
 
-function MobileFrame({ src, title, startOffset }) {
+function MobileFrame({ src, title, startOffset, radius = "phone" }) {
+  const softerRadius = radius === "softer";
   return (
-    <div className="aspect-[39/85] w-full overflow-hidden rounded-[clamp(10px,2vw,18px)]">
-      <ViewportVideo src={src} title={title} startOffset={startOffset} className="block h-full w-full object-cover object-top" />
+    <div className={`aspect-[387/824] w-full overflow-hidden bg-[var(--mockup-phone-bezel)] p-[6px] ${softerRadius ? "rounded-[clamp(16px,2.2vw,26px)]" : "rounded-[clamp(20px,2.7vw,32px)]"}`}>
+      <ViewportVideo src={src} title={title} startOffset={startOffset} className={`block h-full w-full object-cover object-top ${softerRadius ? "rounded-[clamp(10px,calc(2.2vw-6px),20px)]" : "rounded-[clamp(14px,calc(2.7vw-6px),26px)]"}`} />
     </div>
   );
 }
@@ -138,10 +140,11 @@ export default function ArticleBitpinMotion() {
       deck="Motion pieces I designed and shipped at Bitpin — from splash and hero to campaigns and seasonal identity."
       role="Motion Design · Bitpin"
       cover={{
-        src: bitpinMotionThumbnail,
-        alt: "Bitpin motion article cover",
+        src: "/images/work/scenes/motion-loops-1536.webp",
+        srcSet: "/images/work/scenes/motion-loops-384.webp 384w, /images/work/scenes/motion-loops.webp 768w, /images/work/scenes/motion-loops-1536.webp 1536w",
+        alt: "A motion design workstation showing keyframes and a green splash animation on a phone",
         width: 1536,
-        height: 1024,
+        height: 864,
       }}
       meta={[
         ["Role", "Motion design"],
@@ -180,13 +183,13 @@ export default function ArticleBitpinMotion() {
           animation that makes support and deposit screens feel alive while
           people wait.
         </P>
-        <div className="case-study__ui mx-auto my-6 grid max-w-[420px] grid-cols-2 gap-6 sm:gap-8">
+        <div className="case-study__ui my-6 grid max-w-[420px] grid-cols-2 gap-8 sm:gap-12">
           {MOBILE_PIECES.map((piece) => (
             <figure key={piece.id} className="flex min-w-0 flex-col gap-2">
               <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
                 {piece.title}
               </figcaption>
-              <MobileFrame src={piece.src} title={piece.title} />
+              <MobileFrame src={piece.src} title={piece.title} radius="softer" />
             </figure>
           ))}
         </div>
@@ -197,7 +200,7 @@ export default function ArticleBitpinMotion() {
           Square loops for campaigns and holidays: a Bitcoin campaign, and an
           animated logo for Nowruz, the Persian new year.
         </P>
-        <div className="case-study__ui mx-auto my-6 grid max-w-[632px] grid-cols-2 gap-3 sm:gap-8">
+        <div className="case-study__ui my-6 grid max-w-[632px] grid-cols-2 gap-3 sm:gap-8">
           {CAMPAIGN_PIECES.map((piece) => (
             <figure key={piece.id} className="flex w-full max-w-[300px] flex-col gap-2">
               <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
@@ -216,13 +219,13 @@ export default function ArticleBitpinMotion() {
           start at slightly different times, so they don&apos;t all reach the
           logo together.
         </P>
-        <div className="case-study__ui mx-auto my-6 grid w-full max-w-[600px] grid-cols-3 gap-3 sm:gap-4">
+        <div className="case-study__ui my-6 grid w-full max-w-[600px] grid-cols-3 gap-6 sm:gap-8">
           {SPLASH_PIECES.map((piece) => (
             <figure key={piece.id} className="flex min-w-0 flex-col gap-2">
               <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
                 {piece.title}
               </figcaption>
-              <MobileFrame src={piece.src} title={piece.title} startOffset={piece.startOffset} />
+              <MobileFrame src={piece.src} title={piece.title} startOffset={piece.startOffset} radius="softer" />
             </figure>
           ))}
         </div>

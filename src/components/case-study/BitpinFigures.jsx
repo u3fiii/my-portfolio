@@ -14,33 +14,31 @@ import {
 import { useInViewOnce } from "./viz.jsx";
 
 
-function Column({ label, phone, caption, tone, width }) {
+function Column({ label, phone, tone, width }) {
   return (
-    <div className="flex flex-col items-center" style={width ? { width } : undefined}>
+    <div className="flex flex-col items-start" style={width ? { width } : undefined}>
       {label ? (
-        <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: tone ?? "var(--color-zinc-400)" }}>
+        <p className="mb-4 self-stretch text-center text-[11px] font-medium uppercase leading-4 tracking-[0.08em]" style={{ color: tone ?? "var(--color-zinc-400)" }}>
           {label}
         </p>
       ) : null}
       {phone}
-      {caption ? <p className="mt-4 max-w-[220px] text-center text-[12px] leading-snug text-zinc-500">{caption}</p> : null}
     </div>
   );
 }
 
 function Arrow() {
   return (
-    <span aria-hidden className="self-center text-xl text-zinc-300 max-sm:rotate-90">
+    <span aria-hidden className="case-study-phones__connector case-study-phones__arrow text-xl text-zinc-400">
       →
     </span>
   );
 }
 
-function Tray({ frameRef, caption, children, gap = "gap-6 sm:gap-10" }) {
+function Tray({ frameRef, children, series = false }) {
   return (
-    <figure ref={frameRef} className="cs-tray case-study__ui">
-      <div className={`flex flex-wrap items-start justify-center ${gap}`}>{children}</div>
-      {caption ? <figcaption className="cs-viz__caption text-center">{caption}</figcaption> : null}
+    <figure ref={frameRef} className="case-study-block case-study__ui case-study-phones">
+      <div className={`case-study-phones__row case-study-phones__row--labeled${series ? " case-study-phones__row--series" : ""}`}>{children}</div>
     </figure>
   );
 }
@@ -51,7 +49,7 @@ const GATEWAY_FLOW_LENGTH = 9000;
 
 export function BitpinGatewayFigure() {
   const ref = useRef(null);
-  const inView = useInView(ref, { amount: 0.35 });
+  const inView = useInView(ref, { amount: 0.2 });
   const reduce = useReducedMotion();
   const [stage, setStage] = useState(0);
 
@@ -86,11 +84,11 @@ export function BitpinGatewayFigure() {
 
   const gatewayActive = stage >= 8;
   return (
-    <Tray frameRef={ref} caption="The familiar route before the shutdown: enter an amount, pay on Shaparak, return to a completed purchase. In January 2024, that route was cut.">
+    <Tray frameRef={ref}>
       <Column label="Easy buy" phone={<PhoneFrame width={210} label="Animated Bitpin easy buy flow"><EasyBuyScreen flowStage={stage} /></PhoneFrame>} />
-      <div className="flex h-[440px] w-24 items-center justify-center max-sm:h-16 max-sm:w-full" aria-hidden>
+      <div className="case-study-phones__connector case-study-phones__arrow" aria-hidden>
         <motion.span
-          className="text-4xl leading-none max-sm:rotate-90"
+          className="text-2xl leading-none"
           initial={false}
           animate={{ color: gatewayActive ? "#00A86B" : "#D4D4D8", opacity: gatewayActive ? 1 : 0.55, scale: gatewayActive && stage < 15 ? 1.14 : 1 }}
           transition={{ duration: 0.45 }}
@@ -111,9 +109,9 @@ export function BitpinGatewayFigure() {
 
 /** The workaround: pick a method, then follow manual transfer instructions. */
 export function BitpinWorkaroundFigure() {
-  const [ref, inView] = useInViewOnce(0.4);
+  const [ref, inView] = useInViewOnce(0.2);
   return (
-    <Tray frameRef={ref} caption="Left: choose a deposit method. Right: SHEBA transfer instructions — source account, destination bank and transfer rules.">
+    <Tray frameRef={ref}>
       <Column label="Choose a method" phone={<PhoneFrame width={210} label="Deposit method sheet"><MethodSheetScreen play={inView} /></PhoneFrame>} />
       <Arrow />
       <Column label="Transfer instructions" phone={<PhoneFrame width={210} label="SHEBA transfer instructions"><ShebaScreen /></PhoneFrame>} />
@@ -123,21 +121,20 @@ export function BitpinWorkaroundFigure() {
 
 /** Four explorations made before the study, in a row. */
 export function BitpinIterationsFigure() {
-  const [ref, inView] = useInViewOnce(0.35);
+  const [ref, inView] = useInViewOnce(0.2);
   const items = [
-    { label: "Source card", caption: "Pick the card first; partner banks flagged as fastest.", screen: <SourceCardScreen play={inView} /> },
-    { label: "Grouped methods", caption: "Fewer options, one recommended.", screen: <MethodSheetScreen variant="grouped" play={inView} /> },
-    { label: "Granular methods", caption: "Every method listed with its limits.", screen: <MethodSheetScreen play={inView} /> },
-    { label: "Same-bank match", caption: "Destination bank matched to the user's card.", screen: <BankMatchScreen play={inView} /> },
+    { label: "Source card", screen: <SourceCardScreen play={inView} /> },
+    { label: "Grouped methods", screen: <MethodSheetScreen variant="grouped" play={inView} /> },
+    { label: "Granular methods", screen: <MethodSheetScreen play={inView} /> },
+    { label: "Same-bank match", screen: <BankMatchScreen play={inView} /> },
   ];
   return (
     <Tray
       frameRef={ref}
-      gap="gap-x-4 gap-y-8"
-      caption="Explorations before the usability study — I reviewed these closely with the product designer, who owned the interface work."
+      series
     >
-      {items.map(({ label, caption, screen }) => (
-        <Column key={label} width={148} label={label} caption={caption} phone={<PhoneFrame radius={16} width={148} label={label}>{screen}</PhoneFrame>} />
+      {items.map(({ label, screen }) => (
+        <Column key={label} width={148} label={label} phone={<PhoneFrame radius={16} width={148} label={label}>{screen}</PhoneFrame>} />
       ))}
     </Tray>
   );
@@ -146,9 +143,9 @@ export function BitpinIterationsFigure() {
 /** What first-time users expected next to what they got. */
 export function BitpinExpectationFigure() {
   return (
-    <Tray caption="The comparison users were really making: not between Bitpin's methods, but between a familiar gateway and a stranger's account number.">
+    <Tray>
       <Column label="What they expected" tone="#1A9E5C" phone={<PhoneFrame width={210} label="Expected: Shaparak payment gateway"><GatewayScreen /></PhoneFrame>} />
-      <span aria-hidden className="self-center text-[13px] font-medium text-zinc-400">vs</span>
+      <span aria-hidden className="case-study-phones__connector text-[13px] font-medium text-zinc-400">vs</span>
       <Column label="What they got" tone="#D0425E" phone={<PhoneFrame width={210} label="Got: manual SHEBA transfer details"><ShebaScreen /></PhoneFrame>} />
     </Tray>
   );
@@ -156,9 +153,9 @@ export function BitpinExpectationFigure() {
 
 /** The bottom sheet before and after the revision. */
 export function BitpinBridgeFigure() {
-  const [ref, inView] = useInViewOnce(0.4);
+  const [ref, inView] = useInViewOnce(0.2);
   return (
-    <Tray frameRef={ref} caption="Left: the first explanation — long, easy to dismiss. Right: shorter, framed as industry-wide, and leading straight to the deposit methods.">
+    <Tray frameRef={ref}>
       <Column label="First version" phone={<PhoneFrame width={210} label="Bottom sheet, first version"><BridgeSheetScreen version="v1" play={inView} /></PhoneFrame>} />
       <Arrow />
       <Column label="Revision" tone="#00A86B" phone={<PhoneFrame width={210} label="Bottom sheet, revised"><BridgeSheetScreen version="v2" play={inView} /></PhoneFrame>} />

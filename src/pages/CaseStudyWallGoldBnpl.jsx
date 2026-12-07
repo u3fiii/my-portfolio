@@ -56,14 +56,14 @@ export default function CaseStudyWallGoldBnpl() {
         <P>
           The first way starts inside WallGold. A short introduction explains the offer, then Goldpay shows how much credit the user&apos;s gold can unlock. Instead of an abstract multiplier, the screen shows two clear numbers: how much you can spend, and how many grams of gold that needs.
         </P>
-        <LiveBnplScenes items={["wallgold-intro", "wallgold-credit"]} caption="From the introduction to a credit review, built from the original WallGold and Goldpay interface code." />
+        <LiveBnplScenes items={["wallgold-intro", "wallgold-credit"]} />
         <P>
           One gap to fix later: in the brief, asking for a credit limit should not lock any gold. The demo simplifies this and shows a lock when credit is confirmed. Before handoff, I would match the brief, so gold is only locked after the first payment.
         </P>
         <P>
           The second way starts in another store. In the demo, a TechnoLife checkout offers Goldpay next to normal card payment. The store name, the item and the price follow the shopper into every Goldpay step, so it feels like one purchase, not a separate loan application.
         </P>
-        <LiveBnplScenes items={["merchant-checkout", "merchant-summary"]} caption="The order moves from the store checkout into a Goldpay review, with the product and price still in view." />
+        <LiveBnplScenes items={["merchant-checkout", "merchant-summary"]} />
         <P>
           If the shopper doesn&apos;t have enough gold or credit, the flow stays on the same order and offers three options: pay the difference in cash, buy more gold and come back, or, with no gold at all, see how much is needed to start. The demo shows the main path, where the shopper has enough gold.
         </P>
@@ -73,7 +73,7 @@ export default function CaseStudyWallGoldBnpl() {
         <P>
           While the customer reviews the plan, the gold amount and price are held for ten minutes. Before paying, the screen shows all four installments: 25% now and the exact dates of the rest. Real dates matter here, because a purchase late in the month moves the second payment to the month after. Customers shouldn&apos;t have to work that out.
         </P>
-        <LiveBnplScenes items={["merchant-terms"]} featured caption="The payment plan and the gold terms appear before the first payment." />
+        <LiveBnplScenes items={["merchant-terms"]} featured />
         <P>
           The most serious rule is stated plainly, before the first payment.
         </P>
@@ -93,7 +93,7 @@ export default function CaseStudyWallGoldBnpl() {
         <P>
           After the cashier sends the purchase, the customer sees the same review on their own phone: available credit, gold needed, payment dates and the pay button. The cashier&apos;s screen only needs to know if the purchase can go ahead.
         </P>
-        <LiveBnplScenes items={["pos-otp", "pos-waiting", "pos-terms"]} caption="The cashier checks the customer's identity, then waits while the customer reviews the payment on their own phone." />
+        <LiveBnplScenes items={["pos-otp", "pos-waiting", "pos-terms"]} />
       </Chapter>
 
       <Chapter title="After the purchase" nav="After purchase">

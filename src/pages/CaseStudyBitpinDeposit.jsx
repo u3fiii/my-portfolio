@@ -12,7 +12,6 @@ import {
   BitpinWorkaroundFigure,
 } from "../components/case-study/BitpinFigures.jsx";
 
-const rialDepositThumbnail = "/images/editorial/deposit-trust.jpg";
 
 export default function CaseStudyBitpinDeposit() {
   return (
@@ -23,10 +22,11 @@ export default function CaseStudyBitpinDeposit() {
       deck="How Bitpin's first usability study revealed a trust gap that was shaped outside the product."
       role="Usability Research & Design Collaboration"
       cover={{
-        src: rialDepositThumbnail,
-        alt: "Bitpin Rial deposit case study cover",
-        width: 1672,
-        height: 941,
+        src: "/images/work/scenes/deposit-flow-1536.webp",
+        srcSet: "/images/work/scenes/deposit-flow-384.webp 384w, /images/work/scenes/deposit-flow.webp 768w, /images/work/scenes/deposit-flow-1536.webp 1536w",
+        alt: "A paused payment terminal with a green transfer path to a digital wallet",
+        width: 1536,
+        height: 864,
       }}
       meta={[
         ["Role", "Research lead, design input"],

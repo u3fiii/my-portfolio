@@ -126,16 +126,15 @@ function PhoneColumn({
   tone,
 }) {
   return (
-    <div className="flex flex-col items-center gap-2.5">
+    <div className="flex flex-col items-start gap-2.5">
       <span
-        className={`badge-color-test__tone badge-color-test__tone--${tone} rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em]`}
+        className={`badge-color-test__tone badge-color-test__tone--${tone} self-center rounded-full px-3.5 py-1 text-center text-[11px] font-bold uppercase tracking-[0.08em]`}
         style={{ fontFamily: FONT_UI, ...versionLabelStyle }}
       >
         {versionLabel}
       </span>
       <div
-        className="relative w-[210px] rounded-[32px] bg-[#1A1A1A] p-2"
-        style={{ boxShadow: "0 16px 40px rgba(0,0,0,0.25)" }}
+        className="relative w-[210px] rounded-[32px] bg-[var(--mockup-phone-bezel)] p-2"
       >
         {showWinnerTag ? (
           <span
@@ -167,12 +166,12 @@ function PhoneColumn({
 
 export default function BadgeColorTest() {
   return (
-    <figure className="badge-color-test cs-viz case-study__ui">
+    <figure className="badge-color-test case-study-block case-study__ui case-study-phones">
       <header className="mb-6">
         <p className="cs-viz__kicker">Usability test · blue vs. green</p>
         <p className="cs-viz__title">Asked which listing looked like a better deal, most people picked green.</p>
       </header>
-      <div className="badge-color-test__phones flex flex-wrap items-start justify-center gap-10">
+      <div className="case-study-phones__row">
         <PhoneColumn
           versionLabel="Version A — Blue"
           versionLabelStyle={{

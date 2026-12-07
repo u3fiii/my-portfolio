@@ -4,7 +4,7 @@
  * once when it scrolls into view, and stays still for reduced motion.
  */
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import CarModel3D from "./CarModel3D.jsx";
 
 export const EASE = [0.22, 1, 0.36, 1];
@@ -39,7 +39,7 @@ export function useInViewOnce(threshold = 0.35) {
 /** Figure shell: kicker, takeaway title, body, caption. */
 export function VizFrame({ kicker, title, caption, captionStyle, children, frameRef, className = "" }) {
   return (
-    <figure ref={frameRef} className={`cs-viz case-study__ui ${className}`}>
+    <figure ref={frameRef} className={`case-study__ui case-study-block ${className}`}>
       {kicker || title ? (
         <header className="mb-6">
           {kicker ? <p className="cs-viz__kicker">{kicker}</p> : null}
@@ -126,7 +126,7 @@ export function StatCards({ items, title, kicker }) {
           return (
             <div
               key={label}
-              className="flex flex-col rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_18px_-8px_rgb(0_0_0/0.08)] dark:bg-zinc-100"
+              className="flex flex-col rounded-[20px] bg-white p-5 dark:bg-[var(--case-study-soft-card)]"
             >
               <p className="text-[2.25rem] font-semibold leading-none tracking-[-0.03em]" style={{ color: SP.ink }}>
                 <CountUp value={value} active={inView} />
@@ -175,6 +175,7 @@ const ZONE_BUTTON = "cursor-pointer focus-visible:outline-2 focus-visible:outlin
 const FAIR_PRICE = 1_850_000_000;
 const MIN_DEV = -20;
 const MAX_DEV = 40;
+const RANGE_THUMB_RADIUS = 11;
 
 /**
  * A sample listing whose badge follows its price. The scale is split into
@@ -189,7 +190,13 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
   const knots = [MIN_DEV, ...states.slice(1).map((s) => s.from), MAX_DEV];
   const fairIndex = Math.max(0, states.findIndex((s) => s.label === "Fair price"));
   const [pos, setPos] = useState(reduce ? fairIndex + 0.5 : count - 0.5);
+  const thumbPosition = useMotionValue(pos);
+  const thumbLeft = useTransform(thumbPosition, (position) => `${position / count * 100}%`);
+  const rangeRef = useRef(null);
+  const trackClick = useRef(false);
   const touched = useRef(false);
+
+  useEffect(() => () => thumbPosition.stop(), [thumbPosition]);
 
   // One demo sweep: from the highest zone down to the fair one.
   useEffect(() => {
@@ -202,16 +209,37 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
       if (touched.current) return;
       const t = Math.min(1, (now - start) / 1300);
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      setPos(from + (to - from) * eased);
+      const position = from + (to - from) * eased;
+      thumbPosition.set(position);
+      setPos(position);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [inView, reduce, count, fairIndex]);
+  }, [inView, reduce, count, fairIndex, thumbPosition]);
 
-  const selectPosition = (next) => {
+  const selectPosition = (next, withMotion = false) => {
     touched.current = true;
     setPos(next);
+    thumbPosition.stop();
+
+    const from = thumbPosition.get();
+    const distance = Math.abs(next - from);
+    const zoneWidth = ((rangeRef.current?.clientWidth ?? 0) - RANGE_THUMB_RADIUS * 2) / count;
+    if (reduce || !withMotion || zoneWidth * distance < 8) {
+      thumbPosition.set(next);
+      return;
+    }
+
+    // Keep the preparatory movement and rebound small even across several zones.
+    const direction = Math.sign(next - from);
+    const windup = Math.min(4 / zoneWidth, distance * 0.15);
+    const rebound = Math.min(6 / zoneWidth, distance * 0.2);
+    animate(thumbPosition, [from, from - direction * windup, next + direction * rebound, next], {
+      duration: 0.38,
+      times: [0, 0.18, 0.76, 1],
+      ease: [[0.35, 0, 0.65, 1], [0.35, 0, 0.2, 1], EASE],
+    });
   };
 
   const posToDev = (p) => {
@@ -228,7 +256,7 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
     <VizFrame frameRef={ref} caption={caption} captionStyle={captionStyle}>
       <div className="grid gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-center md:gap-8">
         {/* Sample listing */}
-        <div className="rounded-xl border border-zinc-100 bg-white p-3 shadow-[0_1px_2px_rgb(0_0_0/3%)]">
+        <div className="rounded-xl border border-zinc-100 bg-white p-3">
           <div className="flex items-start gap-3">
             <div className="flex w-24 shrink-0 flex-col items-stretch">
               <CarModel3D className="h-14 w-24 overflow-hidden rounded-lg bg-zinc-100" />
@@ -264,7 +292,7 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
               <button
                 key={state.label}
                 type="button"
-                onClick={() => selectPosition(index + 0.5)}
+                onClick={() => selectPosition(index + 0.5, true)}
                 aria-pressed={index === activeIndex}
                 className={`min-h-6 rounded-md leading-tight transition-colors ${ZONE_BUTTON} ${index === activeIndex ? "font-semibold text-zinc-900" : "text-zinc-500 hover:text-zinc-900"}`}
               >
@@ -288,30 +316,48 @@ export function PriceSignalPlayground({ states, caption, captionStyle }) {
               ))}
             </div>
             <input
+              ref={rangeRef}
               type="range"
               min={0}
               max={count * 100}
               step={1}
               value={Math.round(pos * 100)}
-              onPointerDown={() => { touched.current = true; }}
-              onChange={(e) => selectPosition(Number(e.target.value) / 100)}
+              onPointerDown={(event) => {
+                touched.current = true;
+                const { left, width } = event.currentTarget.getBoundingClientRect();
+                const travel = width - RANGE_THUMB_RADIUS * 2;
+                const center = left + RANGE_THUMB_RADIUS + travel * thumbPosition.get() / count;
+                trackClick.current = Math.abs(event.clientX - center) > RANGE_THUMB_RADIUS;
+              }}
+              onPointerMove={() => { trackClick.current = false; }}
+              onPointerUp={() => { trackClick.current = false; }}
+              onPointerCancel={() => { trackClick.current = false; }}
+              onKeyDown={() => { trackClick.current = false; }}
+              onChange={(event) => {
+                selectPosition(Number(event.currentTarget.value) / 100, trackClick.current);
+                trackClick.current = false;
+              }}
               aria-label="Listing price compared with the fair market price"
               aria-valuetext={`${active.label}`}
               className="cs-range absolute inset-x-0 top-0 w-full"
             />
+            <div aria-hidden="true" className="cs-range__indicator pointer-events-none absolute inset-y-0 inset-x-[11px]">
+              <motion.span className="cs-range__thumb absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: thumbLeft }} />
+            </div>
           </div>
           <ul className="mt-5 grid gap-y-5 text-center" style={cell}>
             {states.map((s, i) => {
               const on = i === activeIndex;
+              const chipColors = s.variant === "red" ? "bg-zinc-100 text-zinc-500" : BADGES[s.variant];
               return (
                 <li key={s.label} className="flex flex-col items-center">
                   <motion.button
                     type="button"
-                    onClick={() => selectPosition(i + 0.5)}
+                    onClick={() => selectPosition(i + 0.5, true)}
                     aria-pressed={on}
                     animate={reduce ? undefined : { scale: on ? 1.05 : 1 }}
                     transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                    className={`inline-flex min-h-7 w-[90%] max-w-[6.75rem] items-center justify-center rounded-full px-1 text-[11px] font-semibold leading-tight transition-shadow ${ZONE_BUTTON} ${BADGES[s.variant]} ${on ? "ring-1 ring-current" : "hover:ring-1 hover:ring-current"}`}
+                    className={`inline-flex min-h-7 w-[90%] max-w-[6.75rem] items-center justify-center rounded-full px-1 text-[11px] font-semibold leading-tight transition-shadow ${ZONE_BUTTON} ${chipColors} ${on ? "ring-1 ring-current" : "hover:ring-1 hover:ring-current"}`}
                   >
                     {s.label}
                   </motion.button>
@@ -553,7 +599,7 @@ export function ShareShift({ kicker, title, rows, delta, footer = [], caption })
       {footer.length ? (
         <dl className="mt-6 grid gap-3 min-[520px]:grid-cols-3">
           {footer.map(({ value, label }) => (
-            <div key={label} className="rounded-[16px] bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_18px_-8px_rgb(0_0_0/0.08)] dark:bg-zinc-100">
+            <div key={label} className="rounded-[16px] bg-white p-4 dark:bg-zinc-100">
               <dt className="text-[1.375rem] font-semibold leading-none tracking-[-0.02em]" style={{ color: SP.ink }}>
                 <CountUp value={value} active={inView} />
               </dt>
@@ -610,7 +656,7 @@ export function FunnelBars({ stages, mode = "before", notes = {}, kicker, title,
       {compare ? (
         <div className="mb-5 flex flex-wrap gap-5 text-[12px] text-zinc-500">
           <span className="inline-flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#C9C9CF]" aria-hidden />
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--case-study-chart-baseline)]" aria-hidden />
             Before
           </span>
           <span className="inline-flex items-center gap-2">
@@ -644,7 +690,7 @@ export function FunnelBars({ stages, mode = "before", notes = {}, kicker, title,
               <div className={`grid gap-2 sm:grid-cols-[9rem_minmax(0,1fr)_4.5rem] sm:items-center sm:gap-4 ${compare && index > 0 ? "mt-5" : ""}`}>
                 <p className="text-[13px] font-semibold text-zinc-800">{stage.label}</p>
                 <div className="flex flex-col gap-1.5">
-                  <Bar value={stage.before} color={compare ? "#C9C9CF" : BLUE} active={inView} delay={delay} />
+                  <Bar value={stage.before} color={compare ? "var(--case-study-chart-baseline)" : BLUE} active={inView} delay={delay} />
                   {compare ? <Bar value={stage.after} color={BLUE} active={inView} delay={delay + 0.12} /> : null}
                 </div>
                 <p className="text-[13px] tabular-nums sm:text-right">

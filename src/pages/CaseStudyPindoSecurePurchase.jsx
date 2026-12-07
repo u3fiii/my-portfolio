@@ -8,7 +8,6 @@ import CaseStudyLayout, {
 import { PindoCheckoutFigure, PindoReturnFigure, PindoShippingFigure } from "../components/case-study/PindoFigures.jsx";
 import { EscrowAsIsDiagram, ShippingDecisionDiagram } from "../components/case-study/FlowDiagrams.jsx";
 import { FunnelBars, HeadlineStat } from "../components/case-study/viz.jsx";
-import escrowThumbnail from "../assets/thumbnails/escrow.jpg";
 
 export default function CaseStudyPindoSecurePurchase() {
   return (
@@ -19,10 +18,11 @@ export default function CaseStudyPindoSecurePurchase() {
       deck="Redesigning Pindo's escrow flow and growing successful completions from 10% to 23%."
       role="Lead Product Designer · Pindo"
       cover={{
-        src: escrowThumbnail,
-        alt: "Pindo Secure Purchase case study cover",
+        src: "/images/work/scenes/secure-purchase-1536.webp",
+        srcSet: "/images/work/scenes/secure-purchase-384.webp 384w, /images/work/scenes/secure-purchase.webp 768w, /images/work/scenes/secure-purchase-1536.webp 1536w",
+        alt: "A parcel and a coin in separate escrow compartments, released after confirmation",
         width: 1536,
-        height: 1024,
+        height: 864,
       }}
       meta={[
         ["Role", "Lead Product Designer"],

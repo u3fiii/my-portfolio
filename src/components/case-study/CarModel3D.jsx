@@ -10,7 +10,7 @@ const MODEL_URL = "/models/low-poly-car/model.glb";
  * shared renderer (see carRenderer.js); pauses off-screen, holds still for
  * reduced motion, and shows a soft shimmer until the model is ready.
  */
-export default function CarModel3D({ className = "", modelUrl = MODEL_URL, paint = null, startAngle = -0.6 }) {
+export default function CarModel3D({ className = "", modelUrl = MODEL_URL, paint = null, mono = false, startAngle = -0.6 }) {
   const { isDark } = useTheme();
   const carRef = useRef(null);
   const themeRef = useRef(isDark);
@@ -38,7 +38,7 @@ export default function CarModel3D({ className = "", modelUrl = MODEL_URL, paint
     resizeObserver.observe(host);
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !car) {
-        car = mountCar({ canvas, url: modelUrl, paint, startAngle, still, onReady: () => setReady(true) });
+        car = mountCar({ canvas, url: modelUrl, paint, mono, startAngle, still, onReady: () => setReady(true) });
         carRef.current = car;
         car.update({ dark: themeRef.current });
         measure();
@@ -53,14 +53,14 @@ export default function CarModel3D({ className = "", modelUrl = MODEL_URL, paint
       carRef.current = null;
       car?.destroy();
     };
-  }, [modelUrl, paint, startAngle]);
+  }, [modelUrl, paint, mono, startAngle]);
 
   return (
-    <div ref={hostRef} className={`relative ${className}`} aria-hidden>
+    <div ref={hostRef} className={`relative sp-car-tile ${className}`} aria-hidden>
       {!ready ? <span className="cs-skeleton absolute inset-[18%] rounded-full opacity-70" /> : null}
       <canvas
         ref={canvasRef}
-        className="block h-full w-full transition-opacity duration-500"
+        className={`block h-full w-full transition-opacity duration-500 ${mono ? "grayscale dark:grayscale-0" : ""}`}
         style={{ opacity: ready ? 1 : 0 }}
       />
     </div>
