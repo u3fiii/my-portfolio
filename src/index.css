@@ -1098,6 +1098,29 @@ html.dark .cs-facts__icon {
   transform: translate(0.5px, -0.5px);
 }
 
+.cs-fact-icon__target {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.cs-fact-card:hover .cs-fact-icon__target {
+  transform: rotate(-5deg) scale(1.035);
+}
+
+.cs-fact-icon__scan {
+  opacity: 0;
+  stroke-dasharray: 7;
+  stroke-dashoffset: 7;
+  transition: opacity 180ms ease, stroke-dashoffset 420ms cubic-bezier(0.2, 0.75, 0.25, 1), transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.cs-fact-card:hover .cs-fact-icon__scan {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transform: translateY(8px);
+}
+
 html.dark .cs-facts__icon--bare {
   background: transparent;
 }
@@ -1135,12 +1158,20 @@ html.dark .cs-facts__icon--bare {
 
 @media (prefers-reduced-motion: reduce) {
   .cs-fact-card,
-  .cs-facts__icon {
+  .cs-facts__icon,
+  .cs-fact-icon__target,
+  .cs-fact-icon__scan {
     transition: none;
   }
 
   .cs-fact-card:hover {
     transform: none;
+  }
+
+  .cs-fact-card:hover .cs-fact-icon__scan {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: translateY(8px);
   }
 }
 
@@ -1523,6 +1554,23 @@ input:-webkit-autofill:focus {
   }
 
   .case-study-phones__arrow {
+    rotate: 90deg;
+  }
+}
+
+@container (width < 46rem) {
+  .case-study-phones__row--three-step {
+    flex-direction: column;
+  }
+
+  .case-study-phones__row--three-step .case-study-phones__connector {
+    align-self: flex-start;
+    flex-basis: auto;
+    inline-size: 210px;
+    margin-block-start: 0;
+  }
+
+  .case-study-phones__row--three-step .case-study-phones__arrow {
     rotate: 90deg;
   }
 }

@@ -92,6 +92,7 @@ function TabBar() {
 }
 
 export function EasyBuyScreen({ flowStage }) {
+  const reduceMotion = useReducedMotion();
   const animated = Number.isInteger(flowStage);
   const entered = animated ? Math.min(Math.max(flowStage, 0), 6) : 6;
   const rawAmount = "500000".slice(0, entered);
@@ -104,20 +105,50 @@ export function EasyBuyScreen({ flowStage }) {
     <ProductScreen>
       <Header title="خرید آسان" back={false} />
       <motion.div
-        className="flex flex-1 flex-col items-center justify-center px-7 pb-16 text-center"
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45 }}
+        className="flex flex-1 flex-col items-center justify-center px-7 text-center"
+        initial={reduceMotion ? false : "hidden"}
+        animate="visible"
+        variants={{
+          hidden: {},
+          visible: { transition: { staggerChildren: 0.1 } },
+        }}
       >
-        <CheckCircle size={82} weight="fill" color={BP.green} />
-        <p className="mt-5 text-[25px] font-semibold" style={{ color: BP.text }}>خرید موفق</p>
-        <p className="mt-3 text-[14px] leading-relaxed" style={{ color: BP.muted }}>۵۰۰٬۰۰۰ تومان بیت‌کوین خریدید.</p>
-        <div className="mt-8 w-full rounded-xl px-5 py-4 text-start" style={{ background: BP.surface }}>
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, scale: 0.9 },
+            visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
+          }}
+        >
+          <CheckCircle size={82} weight="fill" color={BP.green} />
+        </motion.div>
+        <motion.p
+          className="mt-5 text-[25px] font-semibold"
+          style={{ color: BP.text }}
+          variants={{
+            hidden: { opacity: 0, scale: 0.9 },
+            visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
+          }}
+        >خرید موفق</motion.p>
+        <motion.p
+          className="mt-3 text-[14px] leading-relaxed"
+          style={{ color: BP.muted }}
+          variants={{
+            hidden: { opacity: 0, scale: 0.9 },
+            visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
+          }}
+        >۵۰۰٬۰۰۰ تومان بیت‌کوین خریدید.</motion.p>
+        <motion.div
+          className="mt-8 w-full rounded-xl px-5 py-4 text-start"
+          style={{ background: BP.surface }}
+          variants={{
+            hidden: { opacity: 0, scale: 0.9 },
+            visible: { opacity: 1, scale: reduceMotion ? 1 : [0.9, 1.04, 1], transition: { duration: 0.3, ease: [0.2, 0.85, 0.3, 1] } },
+          }}
+        >
           <p className="text-[12px]" style={{ color: BP.muted }}>مقدار خریداری‌شده</p>
           <p className="mt-1 text-[20px] font-semibold" style={{ color: BP.text }}><bdi dir="ltr">≈ ۰٫۰۰۰۷۱ BTC</bdi></p>
-        </div>
+        </motion.div>
       </motion.div>
-      <TabBar />
     </ProductScreen>
   );
 
@@ -152,8 +183,8 @@ export function EasyBuyScreen({ flowStage }) {
           transition={{ duration: 0.2 }}
           style={{ background: BP.green }}
         >
-          {waiting ? <CircleNotch size={18} /> : <Lightning size={18} weight="fill" />}
-          {waiting ? "در انتظار پرداخت" : flowStage === 7 ? "در حال انتقال به درگاه…" : "خرید"}
+          {waiting ? <CircleNotch size={18} /> : null}
+          {waiting ? "در انتظار پرداخت" : flowStage === 7 ? "در حال انتقال به درگاه…" : "واریز"}
         </motion.div>
       </div>
       <div dir="ltr" className="my-3 grid flex-1 grid-cols-3 grid-rows-4 place-items-center px-6 text-center text-[22px] font-medium" style={{ color: BP.text }}>

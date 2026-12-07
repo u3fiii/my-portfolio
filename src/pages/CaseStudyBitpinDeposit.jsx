@@ -101,7 +101,6 @@ export default function CaseStudyBitpinDeposit() {
           steps={["Sign up", "KYC", "Deposit", "Easy buy", "Withdraw"]}
           stopAt="Deposit"
           stopLabel="Hesitation"
-          caption="Testing the whole journey showed that the doubt at deposit started before people reached that screen."
         />
         <P>
           Finding participants was the hard part. They had to deposit real money

@@ -35,10 +35,10 @@ function Arrow() {
   );
 }
 
-function Tray({ frameRef, children, series = false }) {
+function Tray({ frameRef, children, series = false, threeStep = false }) {
   return (
     <figure ref={frameRef} className="case-study-block case-study__ui case-study-phones">
-      <div className={`case-study-phones__row case-study-phones__row--labeled${series ? " case-study-phones__row--series" : ""}`}>{children}</div>
+      <div className={`case-study-phones__row case-study-phones__row--labeled${series ? " case-study-phones__row--series" : ""}${threeStep ? " case-study-phones__row--three-step" : ""}`}>{children}</div>
     </figure>
   );
 }
@@ -111,7 +111,9 @@ export function BitpinGatewayFigure() {
 export function BitpinWorkaroundFigure() {
   const [ref, inView] = useInViewOnce(0.2);
   return (
-    <Tray frameRef={ref}>
+    <Tray frameRef={ref} threeStep>
+      <Column label="Easy buy" phone={<PhoneFrame width={210} label="Bitpin easy buy screen"><EasyBuyScreen /></PhoneFrame>} />
+      <Arrow />
       <Column label="Choose a method" phone={<PhoneFrame width={210} label="Deposit method sheet"><MethodSheetScreen play={inView} /></PhoneFrame>} />
       <Arrow />
       <Column label="Transfer instructions" phone={<PhoneFrame width={210} label="SHEBA transfer instructions"><ShebaScreen /></PhoneFrame>} />

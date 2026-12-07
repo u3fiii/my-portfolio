@@ -737,10 +737,10 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
 
   return (
     <VizFrame frameRef={ref} kicker={kicker} title={title} caption={caption}>
-      <div className="relative px-2 pb-2 pt-1">
+      <div className="relative mt-8 px-2 pb-2 pt-1 md:mt-12 md:px-0">
         {/* Runs from the centre of the first step to the centre of the last one (centres sit at 1/2n of each column). */}
         <div
-          className="absolute left-[10%] right-[10%] top-[16.5px] h-[3px] rounded-full bg-zinc-200 md:left-6 md:right-6"
+          className="absolute left-[10%] right-[10%] top-[16.5px] h-[3px] rounded-full bg-zinc-200 md:left-4 md:right-4"
           aria-hidden
         >
           <motion.div
@@ -751,7 +751,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
             transition={{ duration: 1.4, ease: EASE }}
           />
         </div>
-        <ol className="relative grid md:flex md:justify-between" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+        <ol className="relative grid md:block md:h-24" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
           {steps.map((step, index) => {
             const isStop = index === stopIndex;
             const passed = index < stopIndex;
@@ -759,13 +759,29 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
             return (
               <li
                 key={step}
-                className={`flex flex-col items-center text-center md:flex-1 ${
+                className={`flex flex-col items-center text-center md:absolute md:top-0 md:w-max ${
                   index === 0
                     ? "md:items-start md:text-left"
                     : index === steps.length - 1
                       ? "md:items-end md:text-right"
-                      : ""
+                      : "md:items-center md:text-center"
                 }`}
+                style={
+                  steps.length > 1
+                    ? {
+                        left:
+                          index === 0
+                            ? "0%"
+                            : index === steps.length - 1
+                              ? "100%"
+                              : (() => {
+                                  const fraction = index / (steps.length - 1);
+                                  return `calc(${fraction * 100}% + ${16 - fraction * 32}px)`;
+                                })(),
+                        transform: index === 0 ? "translateX(0)" : index === steps.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
+                      }
+                    : undefined
+                }
               >
                 <motion.span
                   initial={{ scale: reduce || isStop ? 1 : 0.6, opacity: reduce || isStop ? 1 : 0.4 }}
