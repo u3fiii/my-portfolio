@@ -25,6 +25,7 @@ export const WORK_CARDS = [
     external: false,
     comingSoon: false,
     image: "/images/work/scenes/deposit-flow.webp",
+    imageSrcSet: "/images/work/scenes/deposit-flow-384.webp 384w, /images/work/scenes/deposit-flow.webp 768w",
   },
   {
     id: "pindo-secure-purchase",
@@ -37,6 +38,7 @@ export const WORK_CARDS = [
     external: false,
     comingSoon: false,
     image: "/images/work/scenes/secure-purchase.webp",
+    imageSrcSet: "/images/work/scenes/secure-purchase-384.webp 384w, /images/work/scenes/secure-purchase.webp 768w",
   },
   {
     id: "bitpin-motion",
@@ -49,6 +51,7 @@ export const WORK_CARDS = [
     external: false,
     comingSoon: false,
     image: "/images/work/scenes/motion-loops.webp",
+    imageSrcSet: "/images/work/scenes/motion-loops-384.webp 384w, /images/work/scenes/motion-loops.webp 768w",
   },
   {
     id: "wander",
@@ -83,6 +86,7 @@ export const WORK_CARDS = [
     external: true,
     comingSoon: true,
     image: "/images/work/scenes/low-trust.webp",
+    imageSrcSet: "/images/work/scenes/low-trust-384.webp 384w, /images/work/scenes/low-trust.webp 768w",
   },
   {
     id: "verified-listings",
@@ -95,6 +99,7 @@ export const WORK_CARDS = [
     external: true,
     comingSoon: true,
     image: "/images/work/scenes/verified-listings.webp",
+    imageSrcSet: "/images/work/scenes/verified-listings-384.webp 384w, /images/work/scenes/verified-listings.webp 768w",
   },
 
 ];

@@ -29,7 +29,7 @@ export default function RelatedWorkSection({
       >
         {items.map((card) => (
           <li key={card.id} className="min-w-0">
-            <WorkCard {...card} imageClassName="aspect-video" />
+            <WorkCard {...card} imageClassName="aspect-video" imageSizes="(min-width: 900px) 190px, (min-width: 760px) 23vw, 46vw" />
           </li>
         ))}
       </ul>

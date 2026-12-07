@@ -42,6 +42,8 @@ export default function WorkCard({
   href,
   external,
   image,
+  imageSrcSet,
+  imageSizes,
   comingSoon = false,
   imageClassName = "aspect-[16/10]",
 }) {
@@ -57,6 +59,8 @@ export default function WorkCard({
         {image ? (
           <img
             src={image}
+            srcSet={imageSrcSet}
+            sizes={imageSrcSet ? imageSizes : undefined}
             alt=""
             loading="lazy"
             decoding="async"

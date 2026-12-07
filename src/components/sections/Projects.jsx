@@ -1,3 +1,4 @@
+import { GameController } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
@@ -7,8 +8,7 @@ import {
 } from "framer-motion";
 import allAnimation from "../../assets/lottie/all.json";
 import articlesAnimation from "../../assets/lottie/articles.json";
-import caseStudiesAnimation from "../../assets/lottie/case studies.json";
-import projectsAnimation from "../../assets/lottie/projects.json";
+import caseStudiesAnimation from "../../assets/lottie/case-study-analysis.json";
 import Section from "../layout/Section.jsx";
 import JellyRadio from "../ui/JellyRadio.jsx";
 import LottieIcon, { prefersReducedMotion } from "../ui/LottieIcon.jsx";
@@ -30,7 +30,7 @@ const SECTION_TOKENS = {
 
 const TABS = [
   { id: "all", label: "All", animation: allAnimation },
-  { id: "game", label: "Games", animation: projectsAnimation },
+  { id: "game", label: "Games" },
   { id: "article", label: "Articles", animation: articlesAnimation },
   { id: "case-study", label: "Case studies", animation: caseStudiesAnimation },
 ];
@@ -56,10 +56,27 @@ function FilterIcon({ animation, active }) {
   );
 }
 
+function GameFilterIcon({ active }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span
+      aria-hidden
+      className="inline-flex h-[1.125rem] w-[1.125rem] shrink-0"
+      initial={false}
+      animate={active && !reduce ? { rotate: [0, -13, 9, 0] } : { rotate: 0 }}
+      transition={{ duration: 0.38, ease: "easeInOut" }}
+    >
+      <GameController size="100%" weight="bold" />
+    </motion.span>
+  );
+}
+
 const DESKTOP_ITEMS = TABS.map(({ id, label, animation }) => ({
   value: id,
   label,
-  icon: (active) => <FilterIcon animation={animation} active={active} />,
+  icon: (active) => id === "game"
+    ? <GameFilterIcon active={active} />
+    : <FilterIcon animation={animation} active={active} />,
 }));
 
 /** Phones skip "All": tapping the selected chip again clears the filter. */
@@ -257,7 +274,7 @@ export default function Projects() {
                     initial={desktopScroll ? "hidden" : false}
                     animate={hasEntered || !desktopScroll ? "shown" : "hidden"}
                   >
-                    <WorkCard {...card} imageClassName={COVER_CLASS} />
+                    <WorkCard {...card} imageClassName={COVER_CLASS} imageSizes="(min-width: 1200px) 268px, (min-width: 1024px) 23vw, (min-width: 600px) 46vw, calc(100vw - 62px)" />
                   </motion.div>
                 </motion.li>
               ))}
