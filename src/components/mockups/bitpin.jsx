@@ -843,21 +843,33 @@ const bankingApps = [
 ];
 
 /** A chooser sheet for installed banking apps, shown from the SHEBA transfer screen. */
-export function BankAppChooserScreen({ showChooser = false, open = true, play = true, onTransfer, onInteraction }) {
+export function BankAppChooserScreen({
+  showChooser = false,
+  open = true,
+  play = true,
+  sourceAccount = sourceAccounts[0],
+  onSourceAccountChange,
+  selectedAppId,
+  onBankAppChange,
+  onTransfer,
+  onInteraction,
+}) {
   const groupName = useId();
   const reduce = useReducedMotion();
-  const [selectedBank, setSelectedBank] = useState(bankingApps[0]);
+  const selectedBank = bankingApps.find((bank) => bank.logo === (selectedAppId ?? sourceAccount.bank));
   const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
-    if (!open) setConfirmed(false);
-  }, [open]);
+    setConfirmed(false);
+  }, [open, selectedBank]);
 
   return (
     <ShebaScreen
       actionLabel="انتقال از طریق اپ بانکی"
       transferAction
       dim={showChooser}
+      sourceAccount={sourceAccount}
+      onSourceAccountChange={onSourceAccountChange}
       onTransfer={onTransfer}
       onInteraction={onInteraction}
     >
@@ -868,7 +880,7 @@ export function BankAppChooserScreen({ showChooser = false, open = true, play = 
             <div onFocusCapture={onInteraction}>
               <p className="bitpin-bank-app-sheet__title">انتخاب اپ بانکی</p>
               <p className="bitpin-bank-app-sheet__description" aria-live="polite">
-                {confirmed ? `${selectedBank.name} برای ادامه انتخاب شد.` : "یکی از اپ‌های نصب‌شده روی گوشی را انتخاب کنید."}
+                {confirmed && selectedBank ? `${selectedBank.name} برای ادامه انتخاب شد.` : "یکی از اپ‌های نصب‌شده روی گوشی را انتخاب کنید."}
               </p>
               <ul className="bitpin-bank-app-sheet__list" aria-label="اپ‌های بانکی نصب‌شده">
                 {bankingApps.map((bank) => (
@@ -879,7 +891,7 @@ export function BankAppChooserScreen({ showChooser = false, open = true, play = 
                         type="radio"
                         name={groupName}
                         checked={selectedBank === bank}
-                        onChange={() => { setSelectedBank(bank); setConfirmed(false); }}
+                        onChange={() => onBankAppChange(bank.logo)}
                       />
                       <BankLogo bank={bank.logo} size={36} />
                       <span className="bitpin-bank-app-option__identity">
@@ -894,10 +906,11 @@ export function BankAppChooserScreen({ showChooser = false, open = true, play = 
               <motion.button
                 type="button"
                 className="bitpin-bank-app-sheet__continue bitpin-hover-action"
+                disabled={!selectedBank}
                 onClick={() => setConfirmed(true)}
                 whileTap={reduce ? undefined : { scale: 0.975 }}
               >
-                ادامه با {selectedBank.detail}
+                {selectedBank ? `ادامه با ${selectedBank.detail}` : "ادامه"}
               </motion.button>
             </div>
           </Sheet>
@@ -1021,9 +1034,11 @@ function TransferSelect({ label, selected, options, source = false, open, onTogg
 
 export const shebaCopyPreviewInterval = 10_000;
 
-export function ShebaScreen({ dim = false, children, actionLabel = "کپی شماره شبا", transferAction = false, copyFeedback = false, play = true, onManualCopy, onTransfer, onInteraction, revealKey = 0, revealOnMount = false, screenTitle = "واریز با شبا" }) {
+export function ShebaScreen({ dim = false, children, actionLabel = "کپی شماره شبا", transferAction = false, copyFeedback = false, play = true, onManualCopy, onTransfer, onInteraction, sourceAccount, onSourceAccountChange, revealKey = 0, revealOnMount = false, screenTitle = "واریز با شبا" }) {
   const [copyState, setCopyState] = useState("idle");
-  const [source, setSource] = useState(sourceAccounts[0]);
+  const [localSource, setLocalSource] = useState(sourceAccounts[0]);
+  const source = sourceAccount ?? localSource;
+  const selectSource = onSourceAccountChange ?? setLocalSource;
   const [destination, setDestination] = useState(destinationBanks[0]);
   const [openSelect, setOpenSelect] = useState(null);
   const [press, setPress] = useState(0);
@@ -1127,7 +1142,7 @@ export function ShebaScreen({ dim = false, children, actionLabel = "کپی شم�
               open={openSelect === "source"}
               onToggle={() => setOpenSelect(openSelect === "source" ? null : "source")}
               onDismiss={interactive ? () => setOpenSelect(null) : undefined}
-              onSelect={interactive ? (account) => { setSource(account); setOpenSelect(null); } : undefined}
+              onSelect={interactive ? (account) => { selectSource(account); setOpenSelect(null); } : undefined}
             />
           </motion.div>
           <motion.div variants={transferBeat} custom={2}>

@@ -268,6 +268,8 @@ export function BitpinBridgeFigure() {
   const mobile = useMobilePhoneLayout();
   const reduce = useReducedMotion();
   const [chooserOpen, setChooserOpen] = useState(true);
+  const [sourceAccount, setSourceAccount] = useState();
+  const [selectedAppId, setSelectedAppId] = useState(null);
   const [mobileEditing, setMobileEditing] = useState(false);
   const [stepRequest, setStepRequest] = useState(null);
 
@@ -277,7 +279,13 @@ export function BitpinBridgeFigure() {
     setMobileEditing(true);
   }
 
+  function changeSourceAccount(account) {
+    setSourceAccount(account);
+    setSelectedAppId(null);
+  }
+
   function showBankApps() {
+    setSelectedAppId(null);
     if (mobile) {
       setStepRequest({ index: 2 });
       return;
@@ -291,13 +299,16 @@ export function BitpinBridgeFigure() {
     reopenTimer.current = window.setTimeout(() => setChooserOpen(true), 265);
   }
 
+  const transferProps = { sourceAccount, onSourceAccountChange: changeSourceAccount, onTransfer: showBankApps };
+  const chooserProps = { showChooser: true, sourceAccount, selectedAppId, onBankAppChange: setSelectedAppId };
+
   if (mobile) {
     return (
       <Tray frameRef={ref}>
         <PhoneSequence inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} steps={[
           { label: "Deposit status notice", screen: <BridgeSheetScreen />, duration: 4900 },
-          { label: "SHEBA transfer details", screen: <BankAppChooserScreen onTransfer={showBankApps} onInteraction={pauseMobile} /> },
-          { label: "Select a bank app", screen: <BankAppChooserScreen showChooser onInteraction={pauseMobile} />, duration: 4600 },
+          { label: "SHEBA transfer details", screen: <BankAppChooserScreen {...transferProps} onInteraction={pauseMobile} /> },
+          { label: "Select a bank app", screen: <BankAppChooserScreen {...chooserProps} onInteraction={pauseMobile} />, duration: 4600 },
         ]} />
       </Tray>
     );
@@ -307,13 +318,13 @@ export function BitpinBridgeFigure() {
       <Column label="Deposit status notice" phone={<PhoneFrame width={210} label="Updated deposit status notice"><BridgeSheetScreen version="v2" play={inView} /></PhoneFrame>} />
       <Column className="case-study-bridge__middle" label="SHEBA transfer details" phone={
         <PhoneFrame width={210} label="SHEBA transfer with bank app action" interactive>
-          <BankAppChooserScreen onTransfer={showBankApps} />
+          <BankAppChooserScreen {...transferProps} />
         </PhoneFrame>
       } />
       <Arrow />
       <Column label="Select a bank app" phone={
         <PhoneFrame width={210} label="Bank app selection sheet" interactive>
-          <BankAppChooserScreen showChooser open={chooserOpen} play={inView} />
+          <BankAppChooserScreen {...chooserProps} open={chooserOpen} play={inView} />
         </PhoneFrame>
       } />
     </Tray>
