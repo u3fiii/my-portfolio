@@ -1,0 +1,56 @@
+name: Deploy Arvan preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arvan-preview
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARVAN_PREVIEW_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARVAN_PREVIEW_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      ARVAN_ENDPOINT: https://s3.ir-central1.arvanstorage.ir
+      ARVAN_BUCKET: s3://aliyousefil-portfolio-preview
+      ARVAN_WEBSITE: https://aliyousefil-portfolio-preview.s3-website.ir-central1.arvanstorage.ir
+    steps:
+      - name: Check deployment credentials
+        if: env.AWS_ACCESS_KEY_ID == '' || env.AWS_SECRET_ACCESS_KEY == ''
+        run: |
+          echo "::error::Set the two Arvan preview deployment secrets before publishing."
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
+      - run: node scripts/prepare-arvan-site.mjs
+      - name: Publish assets and pages
+        run: |
+          aws s3 cp dist/ "$ARVAN_BUCKET/" --recursive --exclude '*.html' \
+            --acl public-read --endpoint-url "$ARVAN_ENDPOINT" --no-progress
+          aws s3 cp dist/ "$ARVAN_BUCKET/" --recursive --exclude '*' --include '*.html' \
+            --acl public-read --content-type text/html --cache-control 'no-cache' \
+            --endpoint-url "$ARVAN_ENDPOINT" --no-progress
+      - name: Verify the public preview
+        run: |
+          curl --fail --silent --show-error --location --max-time 25 \
+            "$ARVAN_WEBSITE/" --output /dev/null
+          curl --fail --silent --show-error --location --max-time 25 \
+            "$ARVAN_WEBSITE/case-studies/bitpin-deposit" --output /dev/null
+          curl --fail --silent --show-error --location --max-time 25 \
+            "$ARVAN_WEBSITE/cv.pdf" --output /dev/null
