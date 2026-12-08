@@ -11,7 +11,9 @@ import {
   GatewayScreen,
   MethodSheetScreen,
   ShebaScreen,
+  shebaCopyPreviewInterval,
   SourceCardScreen,
+  WalletScreen,
   WalletSuccessScreen,
 } from "../mockups/bitpin.jsx";
 import PhoneSequence, { useMobilePhoneLayout } from "./PhoneSequence.jsx";
@@ -111,8 +113,8 @@ export function BitpinGatewayFigure() {
   }, [inView, reduce]);
 
   const buyActive = stage < bitpinPurchase.stages.gateway;
-  const gatewayActive = stage >= bitpinPurchase.stages.gateway && stage < bitpinPurchase.stages.confirmation;
-  const walletActive = stage >= bitpinPurchase.stages.confirmation;
+  const gatewayActive = stage >= bitpinPurchase.stages.gateway && stage < bitpinPurchase.stages.wallet;
+  const walletActive = stage >= bitpinPurchase.stages.wallet;
   const title = "From purchase to payment confirmation";
   if (mobile) {
     return (
@@ -174,10 +176,18 @@ export function BitpinWorkaroundFigure() {
     window.clearTimeout(methodSelectTimer.current);
   }, []);
 
-  function replayMethodSheet() {
-    window.clearTimeout(reopenTimer.current);
+  function openMethodSheet() {
+    if (mobile) {
+      setStepRequest({ index: 1 });
+      return;
+    }
+    if (!methodOpen || reduce) {
+      window.clearTimeout(reopenTimer.current);
+      setMethodOpen(true);
+      return;
+    }
     setMethodOpen(false);
-    reopenTimer.current = window.setTimeout(() => setMethodOpen(true), reduce ? 0 : 265);
+    reopenTimer.current = window.setTimeout(() => setMethodOpen(true), 265);
   }
 
   function chooseMethod(method) {
@@ -194,21 +204,25 @@ export function BitpinWorkaroundFigure() {
       <Tray frameRef={ref}>
         <PhoneSequence inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} replayDelayKey={replayDelayKey} steps={[
           {
-            label: "Easy buy",
-            screen: <EasyBuyScreen onInteraction={() => setMobileEditing(true)} onDeposit={() => setStepRequest({ index: 1 })} />,
+            label: "Wallet",
+            screen: <WalletScreen onDeposit={openMethodSheet} />,
             duration: 4600,
           },
           { label: "Choose a method", screen: <MethodSheetScreen onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} /> },
-          { label: transferLabel, screen: <ShebaScreen copyFeedback play={inView} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} revealOnMount onManualCopy={() => setReplayDelayKey((key) => key + 1)} />, duration: 6200 },
+          { label: transferLabel, screen: <ShebaScreen copyFeedback play={inView} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} revealOnMount onManualCopy={() => setReplayDelayKey((key) => key + 1)} />, duration: shebaCopyPreviewInterval + 3000 },
         ]} />
       </Tray>
     );
   }
   return (
     <Tray frameRef={ref} threeStep>
-      <Column label="Easy buy" phone={<PhoneFrame width={210} label="Bitpin easy buy screen" interactive><EasyBuyScreen onDeposit={replayMethodSheet} /></PhoneFrame>} />
+      <Column label="Wallet" phone={
+        <PhoneFrame width={210} label="Bitpin wallet deposit screen" interactive>
+          <WalletScreen onDeposit={openMethodSheet} depositExpanded={methodOpen} />
+        </PhoneFrame>
+      } />
       <Arrow />
-      <Column label="Choose a method" phone={<PhoneFrame width={210} label="Deposit method sheet" interactive><MethodSheetScreen play={inView} open={methodOpen} onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} /></PhoneFrame>} />
+      <Column label="Choose a method" phone={<PhoneFrame width={210} label="Deposit method sheet" interactive><MethodSheetScreen open={methodOpen} animateOnMount={false} onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} /></PhoneFrame>} />
       <Arrow />
       <Column label={transferLabel} phone={<PhoneFrame width={210} label={transferLabel} interactive><div ref={transferRef} className="h-full"><ShebaScreen copyFeedback play={inView && transferVisible} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} /></div></PhoneFrame>} />
     </Tray>
@@ -249,15 +263,41 @@ export function BitpinExpectationFigure() {
 /** The bottom sheet before and after the revision. */
 export function BitpinBridgeFigure() {
   const ref = useRef(null);
+  const reopenTimer = useRef(null);
   const inView = useInView(ref, { amount: 0.2 });
   const mobile = useMobilePhoneLayout();
+  const reduce = useReducedMotion();
+  const [chooserOpen, setChooserOpen] = useState(true);
+  const [mobileEditing, setMobileEditing] = useState(false);
+  const [stepRequest, setStepRequest] = useState(null);
+
+  useEffect(() => () => window.clearTimeout(reopenTimer.current), []);
+
+  function pauseMobile() {
+    setMobileEditing(true);
+  }
+
+  function showBankApps() {
+    if (mobile) {
+      setStepRequest({ index: 2 });
+      return;
+    }
+    if (reduce) {
+      setChooserOpen(true);
+      return;
+    }
+    window.clearTimeout(reopenTimer.current);
+    setChooserOpen(false);
+    reopenTimer.current = window.setTimeout(() => setChooserOpen(true), 265);
+  }
+
   if (mobile) {
     return (
       <Tray frameRef={ref}>
-        <PhoneSequence inView={inView} steps={[
+        <PhoneSequence inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} steps={[
           { label: "Deposit status notice", screen: <BridgeSheetScreen />, duration: 4900 },
-          { label: "SHEBA transfer details", screen: <BankAppChooserScreen /> },
-          { label: "Select a bank app", screen: <BankAppChooserScreen initialOpen />, duration: 4600 },
+          { label: "SHEBA transfer details", screen: <BankAppChooserScreen onTransfer={showBankApps} onInteraction={pauseMobile} /> },
+          { label: "Select a bank app", screen: <BankAppChooserScreen showChooser onInteraction={pauseMobile} />, duration: 4600 },
         ]} />
       </Tray>
     );
@@ -265,9 +305,17 @@ export function BitpinBridgeFigure() {
   return (
     <Tray frameRef={ref} threeStep>
       <Column label="Deposit status notice" phone={<PhoneFrame width={210} label="Updated deposit status notice"><BridgeSheetScreen version="v2" play={inView} /></PhoneFrame>} />
-      <Column className="case-study-bridge__middle" label="SHEBA transfer details" phone={<PhoneFrame width={210} label="SHEBA transfer with bank app action"><BankAppChooserScreen /></PhoneFrame>} />
+      <Column className="case-study-bridge__middle" label="SHEBA transfer details" phone={
+        <PhoneFrame width={210} label="SHEBA transfer with bank app action" interactive>
+          <BankAppChooserScreen onTransfer={showBankApps} />
+        </PhoneFrame>
+      } />
       <Arrow />
-      <Column label="Select a bank app" phone={<PhoneFrame width={210} label="Bank app selection sheet"><BankAppChooserScreen initialOpen play={inView} /></PhoneFrame>} />
+      <Column label="Select a bank app" phone={
+        <PhoneFrame width={210} label="Bank app selection sheet" interactive>
+          <BankAppChooserScreen showChooser open={chooserOpen} play={inView} />
+        </PhoneFrame>
+      } />
     </Tray>
   );
 }
