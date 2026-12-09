@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { ArrowsOut, BatteryFull, CellSignalFull, WifiHigh, X } from "@phosphor-icons/react";
 import "./PhoneFrame.css";
 
@@ -41,6 +41,8 @@ function ExpandablePhoneFrame({ width = 220, label, ...props }) {
   const enlarged = useRef(null);
   const dialog = useRef(null);
   const trigger = useRef(null);
+  const animation = useRef(null);
+  const placeholder = useRef(null);
   const [host] = useState(() => document.createElement("div"));
   const [previewWidth, setPreviewWidth] = useState(null);
 
@@ -59,12 +61,33 @@ function ExpandablePhoneFrame({ width = 220, label, ...props }) {
   }
 
   function openPreview() {
+    const start = host.getBoundingClientRect();
+    const copy = host.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.inert = true;
+    copy.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+    inline.current.append(copy);
+    placeholder.current = copy;
     dialog.current.showModal();
     enlarged.current.append(host);
-    resizePreview();
+    flushSync(resizePreview);
+    const end = host.getBoundingClientRect();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      animation.current = host.animate([
+        { transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width}, ${start.height / end.height})` },
+        { transform: "translate(0, 0) scale(1)" },
+      ], { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    }
+  }
+
+  function closePreview() {
+    dialog.current.close();
   }
 
   function restorePreview() {
+    animation.current?.cancel();
+    placeholder.current?.remove();
+    placeholder.current = null;
     inline.current.append(host);
     setPreviewWidth(null);
     trigger.current.focus({ preventScroll: true });
@@ -81,10 +104,11 @@ function ExpandablePhoneFrame({ width = 220, label, ...props }) {
         className="mockup-zoom__overlay"
         aria-label={`Enlarged preview: ${label || "screen"}`}
         onClose={restorePreview}
-        onClick={(event) => { if (event.target === event.currentTarget) dialog.current.close(); }}
+        onCancel={(event) => { event.preventDefault(); closePreview(); }}
+        onClick={(event) => { if (event.target === event.currentTarget) closePreview(); }}
         data-lenis-prevent
       >
-        <button className="mockup-zoom__close" type="button" aria-label="Close enlarged screen" autoFocus onClick={() => dialog.current.close()}>
+        <button className="mockup-zoom__close" type="button" aria-label="Close enlarged screen" autoFocus onClick={closePreview}>
           <X size={17} aria-hidden="true" />
         </button>
         <div ref={enlarged} className="mockup-zoom__preview" />
@@ -100,7 +124,7 @@ function PhoneBezel({ width = 220, children, screenClassName = "bg-white", label
 
   return (
     <div
-      className="relative shrink-0 bg-[var(--mockup-phone-bezel)]"
+      className="mockup-phone__bezel relative shrink-0 bg-[var(--mockup-phone-bezel)]"
       style={{
         width,
         height: screenH + bezel * 2,

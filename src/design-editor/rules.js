@@ -39,6 +39,8 @@ export const groups = {
   figureCaption: ["Figure captions", ".cs-viz__caption,.cs-figure figcaption"],
   screenLabel: ["Phone labels", ".case-study-phones__row--labeled > div > p:first-child,.case-study-phone-sequence__label"],
   phoneRow: ["Rows of phone mockups", ".case-study-phones__row"],
+  phoneBezel: ["Phone frames", ".mockup-phone__bezel"],
+  depositMethod: ["Deposit method cards", ".bitpin-method-row"],
   factCard: ["Fact cards", ".cs-fact-card"],
   factLabel: ["Fact labels", ".cs-fact-card dt"],
   factValue: ["Fact values", ".cs-fact-card dd"],
@@ -98,7 +100,7 @@ export function cssForRules(rules) {
     return Object.entries(rule.values).map(([key, value]) => {
       const prop = properties[key];
       const suffix = key === "itemSpacing" ? " > li + li" : "";
-      const selector = targets.map((target) => `:is(#root, :root) :where(${target}${suffix})`).join(", ");
+      const selector = targets.map((target) => `:where(${target}${suffix}):not(#design-editor-specificity)`).join(", ");
       return `${selector} { ${prop.css}: ${value}${prop.unit ?? ""} !important; }`;
     });
   }).join("\n");

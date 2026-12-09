@@ -437,7 +437,7 @@ html.dark .bitpin-buy-menu {
 }
 
 .bitpin-buy-menu__heading {
-  padding: 11px 15px 9px;
+  padding: 15px 15px 13px;
   border-bottom: 1px solid var(--bp-line);
   font-size: 13px;
   font-weight: 600;
@@ -689,7 +689,7 @@ html.dark .bitpin-buy-menu {
 .bitpin-bank-choice-sheet__title {
   margin-block-end: 10px;
   color: var(--bp-ink);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -716,7 +716,13 @@ html.dark .bitpin-buy-menu {
 }
 
 .bitpin-bank-choice-list--destination .bitpin-bank-choice {
+  min-height: 72px;
   padding-inline: 16px;
+}
+
+.bitpin-bank-choice-list--destination {
+  display: grid;
+  gap: 8px;
 }
 
 .bitpin-bank-choice__check {
@@ -779,7 +785,7 @@ html.dark .bitpin-buy-menu {
 .bitpin-method-sheet__title {
   margin-bottom: 24px;
   color: var(--bp-ink);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -816,6 +822,16 @@ html.dark .bitpin-buy-menu {
   border-radius: 13px;
   background: color-mix(in srgb, var(--bp-surface) 72%, var(--bp-raised));
   text-align: start;
+}
+
+html.dark .bitpin-method-row {
+  background: #242427;
+}
+
+@media (hover: hover) {
+  html.dark .bitpin-method-row.bitpin-hover-row:hover {
+    background-color: #303034 !important;
+  }
 }
 
 .bitpin-method-row__icon {

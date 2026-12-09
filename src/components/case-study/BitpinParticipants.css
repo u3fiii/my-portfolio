@@ -1,0 +1,15 @@
+.bitpin-participants {
+  max-width: 650px;
+  color: var(--color-zinc-900);
+  --muted: var(--color-zinc-200);
+  --muted-foreground: var(--color-zinc-500);
+  --ring: #15ae83;
+}
+.bitpin-scenarios { --foreground: var(--color-zinc-900); --border-strong: var(--color-zinc-300); --muted-foreground: var(--color-zinc-500); }
+.bitpin-scenarios-slot { width: min(520px, 100%); min-height: 260px; }
+.bitpin-participants__layout { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); align-items: center; gap: clamp(24px, 7vw, 64px); }
+.bitpin-participants [data-donut-legend] { transition: background-color 150ms ease; }
+.bitpin-participants [data-donut-legend][data-active="true"] { background-color: color-mix(in srgb, var(--color-zinc-100) 55%, transparent); }
+.bitpin-participants [data-donut-legend] > span:last-child { background-color: var(--color-zinc-200); }
+.bitpin-participants [data-donut-legend]:focus-visible { outline: 2px solid #15ae83; outline-offset: 2px; }
+@media (max-width: 540px) { .bitpin-participants__layout { grid-template-columns: minmax(0, 1fr); } .bitpin-participants__layout > :first-child { max-width: 150px; } }

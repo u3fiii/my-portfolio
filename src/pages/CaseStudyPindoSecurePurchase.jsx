@@ -11,11 +11,12 @@ import {
   ShippingDecisionDiagram,
 } from "../components/case-study/FlowDiagrams.jsx";
 import { FunnelBars, HeadlineStat } from "../components/case-study/viz.jsx";
+import PindoPurchaseFunnel from "../components/case-study/PindoPurchaseFunnel.jsx";
 
 const purchaseStages = [
   { label: "Cart created", before: 100, after: 100 },
   { label: "Paid", before: 24, after: 39 },
-  { label: "Delivered", before: 16, after: 34 },
+  { label: "Delivered", before: 13, after: 34 },
   { label: "Buyer said the item was OK", before: 10, after: 23 },
 ];
 
@@ -69,7 +70,7 @@ export default function CaseStudyPindoSecurePurchase() {
         <P>
           I counted delivery and buyer confirmation separately. We counted a purchase as successful when the buyer said the item was OK. Looking at each step showed us where we could help more people complete a purchase.
         </P>
-        <FunnelBars
+        <PindoPurchaseFunnel
           kicker="Before the redesign · percentage of carts"
           title="Most carts never reached payment."
           stages={purchaseStages}

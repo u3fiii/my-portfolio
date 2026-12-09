@@ -8,13 +8,13 @@ import { useSyncExternalStore } from "react";
 const STORAGE_KEY = "theme";
 let transitionTimeout;
 
-function apply(theme) {
+function apply(theme, animate = true) {
   const root = document.documentElement;
   const nextIsDark = theme === "dark";
   if (root.classList.contains("dark") === nextIsDark) return;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reduceMotion) {
+  if (!reduceMotion && animate) {
     root.classList.add("theme-transitioning");
     window.clearTimeout(transitionTimeout);
     transitionTimeout = window.setTimeout(() => {
@@ -37,8 +37,8 @@ function subscribe(onChange) {
   return () => observer.disconnect();
 }
 
-export function setTheme(theme) {
-  apply(theme);
+export function setTheme(theme, options = {}) {
+  apply(theme, options.animate !== false);
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {

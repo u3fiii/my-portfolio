@@ -4,7 +4,6 @@ import {
   ConditionScreen,
   DeliveryAddressScreen,
   InTransitScreen,
-  LegacyPaidOrderScreen,
   LegacyPurchaseRatingScreen,
   LegacyPurchaseSmsScreen,
   OrderNotificationsScreen,
@@ -13,15 +12,14 @@ import {
   SellerShipScreen,
 } from "../mockups/pindo.jsx";
 
-function Storyboard({ scenes, caption }) {
-  const fourScreens = scenes.length === 4;
+function Storyboard({ scenes, caption, original = false }) {
   return (
     <figure className="case-study-block case-study__ui case-study-phones pindo-storyboard">
-      <div className={`case-study-phones__row case-study-phones__row--labeled case-study-phones__row--series${fourScreens ? " pindo-storyboard__row--four" : ""}`}>
+      <div className={`case-study-phones__row case-study-phones__row--labeled case-study-phones__row--series${original ? " pindo-storyboard__row--original" : ""}`}>
         {scenes.map(([label, screen]) => (
           <div className="flex flex-col items-start" key={label}>
             <p className="mb-4 self-stretch text-center text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-zinc-500">{label}</p>
-            <PhoneFrame width={fourScreens ? 190 : 210} radius={22} label={label} interactive expandable>
+            <PhoneFrame width={210} radius={22} label={label} interactive expandable>
               {screen}
             </PhoneFrame>
           </div>
@@ -35,10 +33,10 @@ function Storyboard({ scenes, caption }) {
 export function PindoOriginalJourneyFigure() {
   return (
     <Storyboard
+      original
       scenes={[
         ["Checkout before payment", <CheckoutScreen variant="before" />],
         ["Payment text message", <LegacyPurchaseSmsScreen />],
-        ["Order page while waiting", <LegacyPaidOrderScreen />],
         ["Rating before delivery", <LegacyPurchaseRatingScreen />],
       ]}
       caption="These screens show the old flow. The buyer got a payment text and was asked for a rating before the package arrived."

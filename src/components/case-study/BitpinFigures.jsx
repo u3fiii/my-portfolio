@@ -76,7 +76,7 @@ function PurchaseStep({ label, screenLabel, active, inView, reduce, children }) 
           scale: playing ? PHONE_ENTER_TRANSITION : FOCUS_TRANSITION,
         }}
       >
-        <PhoneFrame expandable width={210} label={screenLabel}>{children}</PhoneFrame>
+        <PhoneFrame width={210} label={screenLabel}>{children}</PhoneFrame>
       </motion.div>
     } />
   );
@@ -144,7 +144,7 @@ export function BitpinGatewayFigure() {
   if (mobile) {
     return (
       <Tray frameRef={ref} title={title}>
-        <PhoneSequence expandable highlightActiveLabel activeStep={reduce ? undefined : walletActive ? 2 : gatewayActive ? 1 : 0} steps={[
+        <PhoneSequence highlightActiveLabel activeStep={reduce ? undefined : walletActive ? 2 : gatewayActive ? 1 : 0} steps={[
           { label: "Easy buy", screen: <EasyBuyScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
           { label: "Shaparak gateway", screen: <GatewayScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
           { label: "Wallet confirmation", screen: <WalletSuccessScreen flowStage={reduce ? undefined : stage} /> },

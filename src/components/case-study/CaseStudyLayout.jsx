@@ -4,6 +4,7 @@ import { Info } from "@phosphor-icons/react";
 import { useLenis } from "../../hooks/useLenis.jsx";
 import RelatedWorkSection from "../work/RelatedWorkSection.jsx";
 import FactCard from "./FactCard.jsx";
+import ProjectTeam, { hasProjectTeam } from "./ProjectTeam.jsx";
 
 const WORDS_PER_MINUTE = 230;
 
@@ -237,7 +238,7 @@ export default function CaseStudyLayout({
 
           {meta.length ? (
             <dl className="cs-facts case-study__ui detail-mobile-stagger mt-8">
-              {meta.map(([label, value]) => (
+              {meta.filter(([label]) => label.toLowerCase() !== "team" || !hasProjectTeam(id)).map(([label, value]) => (
                 <FactCard
                   key={label}
                   label={label}
@@ -247,6 +248,7 @@ export default function CaseStudyLayout({
               ))}
             </dl>
           ) : null}
+          <ProjectTeam id={id} />
         </header>
 
         <div ref={bodyRef} className="cs-body">

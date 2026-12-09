@@ -8,6 +8,7 @@ const ANIMATIONS = {
   stack: () => import("../../assets/lottie/iconly/stack.json"),
   platform: () => import("../../assets/lottie/iconly/platform.json"),
   focus: () => import("../../assets/lottie/iconly/target.json"),
+  trust: () => import("../../assets/lottie/iconly/shield-done.json"),
   role: () => import("../../assets/lottie/iconly/user.json"),
   team: () => import("../../assets/lottie/iconly/users-group.json"),
   timeline: () => import("../../assets/lottie/iconly/calendar.json"),
@@ -19,7 +20,8 @@ export default function FactCard({ label, value, Icon }) {
   const [animation, setAnimation] = useState(null);
   const animationRef = useRef(null);
   const reduceMotion = prefersReducedMotion();
-  const loadAnimation = ANIMATIONS[label.toLowerCase()];
+  const isTrustFocus = label.toLowerCase() === "focus" && value === "Trust in first-time use";
+  const loadAnimation = isTrustFocus ? ANIMATIONS.trust : ANIMATIONS[label.toLowerCase()];
 
   useEffect(() => {
     if (!loadAnimation) return undefined;

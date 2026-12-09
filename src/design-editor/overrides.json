@@ -7,5 +7,42 @@
     "values": {
       "gap": 28
     }
+  },
+  {
+    "scope": "page",
+    "theme": "dark",
+    "route": "/case-studies/bitpin-deposit",
+    "target": "phoneBezel",
+    "values": {
+      "background": "#202022"
+    }
+  },
+  {
+    "scope": "page",
+    "theme": "dark",
+    "route": "/case-studies/bitpin-deposit",
+    "target": "depositMethod",
+    "values": {
+      "background": "#232324"
+    }
+  },
+  {
+    "scope": "page",
+    "theme": "all",
+    "route": "/case-studies/bitpin-deposit",
+    "target": "depositMethod",
+    "values": {
+      "opacity": 60
+    }
+  },
+  {
+    "scope": "element",
+    "theme": "all",
+    "route": "/case-studies/pindo-secure-purchase",
+    "target": "div:nth-of-type(1) > figure:nth-of-type(1) > ol:nth-of-type(1)",
+    "chapter": "How we measured a successful purchase",
+    "values": {
+      "gap": 0
+    }
   }
 ]

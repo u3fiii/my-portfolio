@@ -698,9 +698,9 @@ const METHODS = {
     { title: "واریز مستقیم", screenLabel: "Direct deposit", note: "واریز تا ۱۰ دقیقه", icon: Lightning },
   ],
   grouped: [
-    { title: "واریز بانکی", note: "کارت به کارت • پایا/ساتنا • حساب به حساب", icon: Bank, badge: "انتخاب بیشتر کاربران" },
-    { title: "واریز مستقیم", note: "پرداخت خودکار از طریق مجوز برداشت بانکی", icon: Lightning },
-    { title: "درگاه آنلاین", note: "در حال حاضر غیرفعال است", icon: CreditCard, disabled: true },
+    { title: "واریز بانکی", note: "کارت به کارت • پایا • ساتنا", icon: Bank, badge: "انتخاب بیشتر کاربران" },
+    { title: "واریز مستقیم", note: "پرداخت خودکار از حساب بانکی", icon: Lightning },
+    { title: "درگاه آنلاین", note: "پرداخت از طریق درگاه بانکی", icon: CreditCard },
   ],
 };
 
@@ -1263,7 +1263,7 @@ export function BankMatchScreen({ play = true }) {
         <ul className="bitpin-bank-choice-list--destination" aria-label="بانک‌های مقصد">
           <BankChoiceRow bank="blubank" name="بلوبانک" note="هم‌بانک با کارت شما" selected />
           <BankChoiceRow bank="iran-venezuela" name="ایران و ونزوئلا" />
-          <BankChoiceRow bank="gardeshgari" name="گردشگری" note="واریز دیرتر" tone="caution" />
+          <BankChoiceRow bank="gardeshgari" name="گردشگری" />
         </ul>
       </Sheet>
     </ShebaScreen>

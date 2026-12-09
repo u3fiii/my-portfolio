@@ -775,8 +775,8 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                     : undefined
                 }
               >
+                <span className="case-study-journey__hover-circle">
                 <motion.span
-                  whileHover={reduce ? undefined : { scale: 1.1, boxShadow: isStop ? "0 0 0 4px rgb(229 128 122 / 14%)" : "0 0 0 4px rgb(161 161 170 / 14%)", transition: { duration: 0.18, delay: 0, ease: "easeOut" } }}
                   initial={{ scale: reduce || isStop ? 1 : 0.6, opacity: reduce || isStop ? 1 : 0.4 }}
                   animate={inView ? { scale: 1, opacity: 1 } : undefined}
                   transition={{ duration: 0.35, delay: index <= stopIndex ? delay : 1.5 }}
@@ -799,6 +799,7 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
                   ) : null}
                   {passed ? "✓" : index + 1}
                 </motion.span>
+                </span>
                 <span className={`mt-2.5 px-0.5 text-[11px] leading-tight font-semibold md:px-0 md:text-[12px] ${index > stopIndex ? "text-zinc-500" : "text-zinc-900"}`}>
                   {step}
                 </span>

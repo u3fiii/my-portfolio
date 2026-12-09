@@ -10,7 +10,7 @@ const orderEvents = [
 export function ShippingDecisionDiagram() {
   return (
     <VizFrame kicker="Shipping follow-up" title="Support follows up if the seller hasn’t marked the order as sent within 24 hours.">
-      <div className="grid justify-items-center gap-3">
+      <div className="grid w-full max-w-[36rem] justify-items-center gap-3">
         <p className="rounded-lg border border-zinc-200 px-4 py-2 text-center text-sm font-semibold text-zinc-900">Buyer pays · seller gets a message</p>
         <ArrowDown size={16} aria-hidden="true" className="text-zinc-500" />
         <dl className="grid w-full max-w-[36rem] gap-3 sm:grid-cols-2">

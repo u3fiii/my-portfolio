@@ -219,6 +219,16 @@ export default function Editor({ route, snapshot, onDraft, onSaved }) {
     } : state);
   }
 
+  function closeEditor() {
+    if (saving) return;
+    setOpen(false);
+    setPicking(false);
+    setHovered(null);
+    setSelected(null);
+    setHistory(emptyHistory);
+    setStatus("");
+  }
+
   async function save() {
     if (!dirty || busy) return;
     setSaving(true);
@@ -245,14 +255,14 @@ export default function Editor({ route, snapshot, onDraft, onSaved }) {
     const keydown = (event) => {
       if (event.altKey && event.shiftKey && event.code === "KeyD") {
         event.preventDefault();
-        setOpen((state) => !state);
-        setPicking(false);
+        if (open) closeEditor();
+        else { setOpen(true); setPicking(false); }
         return;
       }
       if (!open) return;
       if (event.key === "Escape") {
         if (picking) { setPicking(false); setHovered(null); }
-        else { setOpen(false); }
+        else { closeEditor(); }
       }
       if (!(event.metaKey || event.ctrlKey)) return;
       if (event.code === "KeyS" && dirty) { event.preventDefault(); void save(); }
@@ -268,16 +278,18 @@ export default function Editor({ route, snapshot, onDraft, onSaved }) {
 
   function change(id, value) {
     if (!target || busy) return;
+    const propertyTarget = properties[id].type === "color" ? { ...target, theme: previewTheme } : target;
+    const propertyKey = ruleKey(propertyTarget);
     setStatus("");
     setHistory((state) => {
       const current = state.present ?? snapshot.rules;
-      const previous = current.find((rule) => ruleKey(rule) === key);
+      const previous = current.find((rule) => ruleKey(rule) === propertyKey);
       if (previous?.values[id] === value) return state;
       const nextValues = { ...previous?.values };
       if (value === undefined) delete nextValues[id];
       else nextValues[id] = value;
       const present = current.filter((rule) => rule !== previous);
-      if (Object.keys(nextValues).length) present.push({ ...target, values: nextValues });
+      if (Object.keys(nextValues).length) present.push({ ...propertyTarget, values: nextValues });
       return { past: [...state.past.slice(-79), current], present, future: [] };
     });
   }
@@ -297,9 +309,9 @@ export default function Editor({ route, snapshot, onDraft, onSaved }) {
   function propertiesFor(ids) {
     return ids.map((id) => (
       <Property
-        key={`${key}:${info.chapter ?? ""}:${info.target}:${id}`}
+        key={`${key}:${previewTheme}:${info.chapter ?? ""}:${info.target}:${id}`}
         id={id}
-        value={values[id]}
+        value={properties[id].type === "color" ? rules.find((rule) => ruleKey(rule) === ruleKey({ ...target, theme: previewTheme }))?.values[id] : values[id]}
         inherited={selected.original[id]}
         onChange={change}
         onReset={(property) => change(property, undefined)}
@@ -322,7 +334,7 @@ export default function Editor({ route, snapshot, onDraft, onSaved }) {
               <strong>Visual editor</strong>
               <IconButton label="Undo" onClick={undo} disabled={saving || !history.past.length}><ArrowUUpLeft size={16} /></IconButton>
               <IconButton label="Redo" onClick={redo} disabled={saving || !history.future.length}><ArrowUUpRight size={16} /></IconButton>
-              <IconButton label="Close editor" onClick={() => { setOpen(false); setPicking(false); }}><X size={15} /></IconButton>
+              <IconButton label="Close editor" onClick={closeEditor} disabled={saving}><X size={15} /></IconButton>
             </header>
             <div className="design-editor__toolbar">
               <button type="button" aria-pressed={picking} className="design-editor__pick" onClick={() => { setPicking(!picking); setHovered(null); }}>
@@ -350,6 +362,7 @@ export default function Editor({ route, snapshot, onDraft, onSaved }) {
                         </select>
                       </label>
                     </div>
+                    <p>Colors apply to the current {previewTheme} theme.</p>
                     {theme !== "all" && theme !== previewTheme ? (
                       <button type="button" className="design-editor__theme-preview" onClick={() => setPreviewTheme(theme)}>
                         Switch preview to {theme}

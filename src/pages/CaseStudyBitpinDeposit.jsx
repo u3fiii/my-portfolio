@@ -4,6 +4,8 @@ import CaseStudyLayout, {
   PullQuote,
 } from "../components/case-study/CaseStudyLayout.jsx";
 import { HeadlineStat, JourneyLine } from "../components/case-study/viz.jsx";
+import BitpinParticipants from "../components/case-study/BitpinParticipants.jsx";
+import BitpinDepositScenarios from "../components/case-study/BitpinDepositScenarios.jsx";
 import {
   BitpinBridgeFigure,
   BitpinExpectationFigure,
@@ -92,6 +94,15 @@ export default function CaseStudyBitpinDeposit() {
           through withdrawal, using Easy Buy so they could make a purchase
           without knowing how to trade.
         </P>
+        <BitpinParticipants />
+        <P>
+          Participants brought different levels of experience with crypto.
+          They brought their own card and ID and deposited real money. After
+          a short conversation about what they wanted to buy, we let them work
+          through the task at their own pace. They approached it with
+          expectations from everyday banking and online shopping, and had to
+          decide whether to trust unfamiliar instructions with their own money.
+        </P>
         <JourneyLine
           kicker="The study · full new-user path"
           title="People got through sign-up and identity checks, then stopped at deposit."
@@ -99,14 +110,6 @@ export default function CaseStudyBitpinDeposit() {
           stopAt="Deposit"
           stopLabel="Hesitation"
         />
-        <P>
-          I recruited people who were active online and had never used Bitpin.
-          They brought their own card and ID and deposited real money. After
-          a short conversation about what they wanted to buy, we let them work
-          through the task at their own pace. They approached it with
-          expectations from everyday banking and online shopping, and had to
-          decide whether to trust unfamiliar instructions with their own money.
-        </P>
         <P>
           The sessions also exposed a readability problem. Two older
           participants found the crowded order book intimidating. Its layout
@@ -184,6 +187,7 @@ export default function CaseStudyBitpinDeposit() {
           people outside its user base, and connected research more closely with
           the designers who turned it into shipped work.
         </P>
+        <BitpinDepositScenarios />
       </Chapter>
 
       <Chapter title="Looking back" nav="Looking back">

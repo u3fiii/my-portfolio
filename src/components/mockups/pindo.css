@@ -134,17 +134,24 @@ html.dark .pindo-screen {
   gap: 12px;
 }
 
-.pindo-storyboard .pindo-storyboard__row--four {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: var(--site-scroll-thumb) transparent;
+.pindo-storyboard .pindo-storyboard__row--original {
+  flex-wrap: wrap;
+  overflow: visible;
 }
 
-.pindo-storyboard__row--four > div {
+.pindo-storyboard__row--original > div {
   flex: none;
   scroll-snap-align: start;
+}
+
+@media (max-width: 767px) {
+  .pindo-storyboard .pindo-storyboard__row--original {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--site-scroll-thumb) transparent;
+  }
 }
 
 .pindo-storyboard figcaption {
@@ -155,11 +162,133 @@ html.dark .pindo-screen {
 .pindo-funnel {
   --pindo-chart-accent: #997000;
   --pindo-chart-ink: #795800;
+  --pindo-funnel-fill: #d3a13b;
+  --pindo-funnel-detail-bg: #fff;
+  --pindo-funnel-shadow: rgb(62 40 10 / 15%);
 }
 
 html.dark .pindo-funnel {
   --pindo-chart-accent: #e6b747;
   --pindo-chart-ink: #f0c75d;
+  --pindo-funnel-fill: #d9a83e;
+  --pindo-funnel-detail-bg: #212123;
+  --pindo-funnel-shadow: rgb(0 0 0 / 40%);
 }
 
 .pindo-funnel__after { color: var(--pindo-chart-ink); }
+
+.pindo-funnel__stages {
+  --plot-height: clamp(5.5rem, 17vw, 9.5rem);
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pindo-funnel__stage {
+  position: relative;
+  min-width: 0;
+  height: calc(var(--plot-height) + 115px);
+  border: 1px solid var(--color-zinc-200);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--color-zinc-200) 18%, transparent);
+  transition: border-color 180ms ease;
+}
+
+.pindo-funnel__stage[data-active="true"] { border-color: var(--pindo-chart-accent); }
+
+.pindo-funnel__stage-button {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: inherit;
+  padding: 8px 0 12px;
+  cursor: pointer;
+  text-align: start;
+}
+
+.pindo-funnel__stage-button:focus-visible {
+  outline: 2px solid var(--pindo-chart-accent);
+  outline-offset: 2px;
+}
+
+.pindo-funnel__slice {
+  display: block;
+  width: 100%;
+  height: var(--plot-height);
+  flex: none;
+  fill: var(--pindo-funnel-fill);
+  transition: opacity 180ms ease;
+}
+
+.pindo-funnel__info {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow: auto;
+  border-radius: 0;
+  background: var(--pindo-funnel-detail-bg);
+  text-align: start;
+}
+
+.pindo-funnel__stages[data-inspecting="true"] .pindo-funnel__stage:not([data-active="true"]) .pindo-funnel__slice {
+  opacity: 0.62;
+}
+
+.pindo-funnel__value,
+.pindo-funnel__label {
+  padding-inline: clamp(5px, 1.6vw, 16px);
+}
+
+.pindo-funnel__value {
+  margin-block-start: 9px;
+  color: var(--pindo-chart-ink);
+  font-size: clamp(0.95rem, 2.4vw, 1.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pindo-funnel__label {
+  color: var(--color-zinc-800);
+  font-size: clamp(0.65rem, 1.35vw, 0.8125rem);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.pindo-funnel__detail {
+  display: block;
+  overflow: hidden;
+  color: var(--color-zinc-700);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.pindo-funnel__detail-content { display: block; padding: 0 clamp(5px, 1.6vw, 16px) 14px; }
+.pindo-funnel__detail-content > span { display: block; margin-block-start: 4px; }
+
+.pindo-funnel__hint {
+  padding-inline: clamp(5px, 1.6vw, 16px);
+  margin-block: 5px 12px;
+  color: var(--color-zinc-500);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.pindo-funnel__hint[data-visible="true"] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pindo-funnel__stage,
+  .pindo-funnel__slice { transition: none; }
+}
