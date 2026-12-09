@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import { EASE_OUT } from "../../../lib/ease";
 import { cn } from "../../../lib/utils";
 import { usePriceTargetFan } from "./context";
 import {
@@ -68,7 +67,7 @@ export function PriceTargetFanSvg({ children, className }: { children?: ReactNod
             height={H}
             initial={{ width: reduce ? W - geo.nowX : 0 }}
             animate={{ width: W - geo.nowX }}
-            transition={drawn ?? { duration: 0.8, ease: EASE_OUT, delay: 0.85 }}
+            transition={drawn ?? { duration: 1.7, ease: [0.25, 0.1, 0.35, 1], delay: 0.85 }}
           />
         </clipPath>
       </defs>
