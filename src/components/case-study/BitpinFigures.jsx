@@ -1,5 +1,5 @@
 /** Bitpin deposit flow figures: screens rebuilt in code, paired to tell the flow. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import PhoneFrame from "../mockups/PhoneFrame.jsx";
 import { bitpinPurchase, bitpinPurchaseLoop, bitpinPurchaseTimeline } from "../mockups/bitpinPurchase.js";
@@ -25,7 +25,7 @@ function Column({ label, phone, tone, width, className = "", active, pulse }) {
     <div className={`flex flex-col items-start ${className}`} style={width ? { width } : undefined}>
       {label ? (
         <p
-          className="bitpin-figure-label mb-4 self-stretch text-center text-[11px] font-medium uppercase leading-4 tracking-[0.08em]"
+          className="bitpin-figure-label mb-4 self-stretch text-center text-[10px] font-medium uppercase leading-4 tracking-[0.065em]"
           style={tone ? { "--bitpin-figure-label-tone": tone } : undefined}
           data-active={active || undefined}
           data-pulse={pulse || undefined}
@@ -46,16 +46,41 @@ function Arrow() {
   );
 }
 
-function Tray({ frameRef, children, series = false, threeStep = false, title }) {
+function Tray({ frameRef, children, series = false, threeStep = false, title, rowClassName = "" }) {
   return (
     <figure ref={frameRef} className="case-study-block case-study__ui case-study-phones">
       {title ? <p className="case-study-phones__title">{title}</p> : null}
-      <div className={`case-study-phones__row case-study-phones__row--labeled${series ? " case-study-phones__row--series" : ""}${threeStep ? " case-study-phones__row--three-step" : ""}`}>{children}</div>
+      <div className={`case-study-phones__row case-study-phones__row--labeled${series ? " case-study-phones__row--series" : ""}${threeStep ? " case-study-phones__row--three-step" : ""} ${rowClassName}`}>{children}</div>
     </figure>
   );
 }
 
 const FOCUS_TRANSITION = { duration: 0.36, ease: [0.22, 1, 0.36, 1] };
+const PHONE_ENTER_TRANSITION = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
+
+function PurchaseStep({ label, screenLabel, active, inView, reduce, children }) {
+  const playing = active && inView && !reduce;
+
+  return (
+    <Column label={label} active={active || reduce} pulse={playing} phone={
+      <motion.div
+        className="bitpin-purchase-step"
+        initial={false}
+        animate={{
+          opacity: active || reduce ? 1 : 0.32,
+          filter: active || reduce ? "grayscale(0%)" : "grayscale(100%)",
+          scale: playing ? 1.05 : 1,
+        }}
+        transition={reduce ? { duration: 0 } : {
+          ...FOCUS_TRANSITION,
+          scale: playing ? PHONE_ENTER_TRANSITION : FOCUS_TRANSITION,
+        }}
+      >
+        <PhoneFrame expandable width={210} label={screenLabel}>{children}</PhoneFrame>
+      </motion.div>
+    } />
+  );
+}
 
 function FlowArrow({ active, reduce }) {
   return (
@@ -119,7 +144,7 @@ export function BitpinGatewayFigure() {
   if (mobile) {
     return (
       <Tray frameRef={ref} title={title}>
-        <PhoneSequence highlightActiveLabel activeStep={reduce ? undefined : walletActive ? 2 : gatewayActive ? 1 : 0} steps={[
+        <PhoneSequence expandable highlightActiveLabel activeStep={reduce ? undefined : walletActive ? 2 : gatewayActive ? 1 : 0} steps={[
           { label: "Easy buy", screen: <EasyBuyScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
           { label: "Shaparak gateway", screen: <GatewayScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
           { label: "Wallet confirmation", screen: <WalletSuccessScreen flowStage={reduce ? undefined : stage} /> },
@@ -129,27 +154,17 @@ export function BitpinGatewayFigure() {
   }
   return (
     <Tray frameRef={ref} threeStep title={title}>
-      <Column label="Easy buy" active={reduce || buyActive} pulse={inView && !reduce && buyActive} phone={
-        <motion.div initial={false} animate={{ opacity: reduce || buyActive ? 1 : 0.32, filter: reduce || buyActive ? "grayscale(0%)" : "grayscale(100%)" }} transition={reduce ? { duration: 0 } : FOCUS_TRANSITION}>
-          <PhoneFrame width={210} label="Animated Bitpin easy buy flow"><EasyBuyScreen purchaseExample flowStage={reduce ? undefined : stage} /></PhoneFrame>
-        </motion.div>
-      } />
+      <PurchaseStep label="Easy buy" screenLabel="Animated Bitpin easy buy flow" active={buyActive} inView={inView} reduce={reduce}>
+        <EasyBuyScreen purchaseExample flowStage={reduce ? undefined : stage} />
+      </PurchaseStep>
       <FlowArrow active={gatewayActive} reduce={reduce} />
-      <Column label="Shaparak gateway" active={reduce || gatewayActive} pulse={inView && !reduce && gatewayActive} phone={
-        <motion.div
-          initial={false}
-          animate={{ opacity: reduce || gatewayActive ? 1 : 0.32, filter: reduce || gatewayActive ? "grayscale(0%)" : "grayscale(100%)" }}
-          transition={reduce ? { duration: 0 } : FOCUS_TRANSITION}
-        >
-          <PhoneFrame width={210} label="Animated Shaparak payment page"><GatewayScreen purchaseExample flowStage={reduce ? undefined : stage} /></PhoneFrame>
-        </motion.div>
-      } />
+      <PurchaseStep label="Shaparak gateway" screenLabel="Animated Shaparak payment page" active={gatewayActive} inView={inView} reduce={reduce}>
+        <GatewayScreen purchaseExample flowStage={reduce ? undefined : stage} />
+      </PurchaseStep>
       <FlowArrow active={walletActive} reduce={reduce} />
-      <Column label="Wallet confirmation" active={walletActive} pulse={inView && !reduce && walletActive} phone={
-        <motion.div initial={false} animate={{ opacity: walletActive ? 1 : 0.32, filter: walletActive ? "grayscale(0%)" : "grayscale(100%)" }} transition={reduce ? { duration: 0 } : FOCUS_TRANSITION}>
-          <PhoneFrame width={210} label="Bitpin wallet with successful payment message"><WalletSuccessScreen flowStage={reduce ? undefined : stage} /></PhoneFrame>
-        </motion.div>
-      } />
+      <PurchaseStep label="Wallet confirmation" screenLabel="Bitpin wallet with successful payment message" active={walletActive} inView={inView} reduce={reduce}>
+        <WalletSuccessScreen flowStage={reduce ? undefined : stage} />
+      </PurchaseStep>
     </Tray>
   );
 }
@@ -202,7 +217,7 @@ export function BitpinWorkaroundFigure() {
   if (mobile) {
     return (
       <Tray frameRef={ref}>
-        <PhoneSequence inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} replayDelayKey={replayDelayKey} steps={[
+        <PhoneSequence expandable inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} replayDelayKey={replayDelayKey} steps={[
           {
             label: "Wallet",
             screen: <WalletScreen onDeposit={openMethodSheet} />,
@@ -217,14 +232,14 @@ export function BitpinWorkaroundFigure() {
   return (
     <Tray frameRef={ref} threeStep>
       <Column label="Wallet" phone={
-        <PhoneFrame width={210} label="Bitpin wallet deposit screen" interactive>
+        <PhoneFrame expandable width={210} label="Bitpin wallet deposit screen" interactive>
           <WalletScreen onDeposit={openMethodSheet} depositExpanded={methodOpen} />
         </PhoneFrame>
       } />
       <Arrow />
-      <Column label="Choose a method" phone={<PhoneFrame width={210} label="Deposit method sheet" interactive><MethodSheetScreen open={methodOpen} animateOnMount={false} onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} /></PhoneFrame>} />
+      <Column label="Choose a method" phone={<PhoneFrame expandable width={210} label="Deposit method sheet" interactive><MethodSheetScreen open={methodOpen} animateOnMount={false} onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} /></PhoneFrame>} />
       <Arrow />
-      <Column label={transferLabel} phone={<PhoneFrame width={210} label={transferLabel} interactive><div ref={transferRef} className="h-full"><ShebaScreen copyFeedback play={inView && transferVisible} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} /></div></PhoneFrame>} />
+      <Column label={transferLabel} phone={<PhoneFrame expandable width={210} label={transferLabel} interactive><div ref={transferRef} className="h-full"><ShebaScreen copyFeedback play={inView && transferVisible} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} /></div></PhoneFrame>} />
     </Tray>
   );
 }
@@ -243,7 +258,7 @@ export function BitpinIterationsFigure() {
       series
     >
       {items.map(({ label, screen }) => (
-      <Column key={label} width={222} label={label} phone={<PhoneFrame radius={16} width={222} label={label}>{screen}</PhoneFrame>} />
+      <Column key={label} width={222} label={label} phone={<PhoneFrame expandable radius={16} width={222} label={label}>{screen}</PhoneFrame>} />
       ))}
     </Tray>
   );
@@ -253,14 +268,14 @@ export function BitpinIterationsFigure() {
 export function BitpinExpectationFigure() {
   return (
     <Tray>
-      <Column label="What they expected" tone="#1A9E5C" phone={<PhoneFrame width={210} label="Expected: Shaparak payment gateway"><GatewayScreen /></PhoneFrame>} />
+      <Column label="What they expected" tone="#1A9E5C" phone={<PhoneFrame expandable width={210} label="Expected: Shaparak payment gateway"><GatewayScreen /></PhoneFrame>} />
       <span aria-hidden className="case-study-phones__connector text-[13px] font-medium text-zinc-400">vs</span>
-      <Column label="What they got" tone="#D0425E" phone={<PhoneFrame width={210} label="Got: manual SHEBA transfer details"><ShebaScreen /></PhoneFrame>} />
+      <Column label="What they got" tone="#D0425E" phone={<PhoneFrame expandable width={210} label="Got: manual SHEBA transfer details"><ShebaScreen /></PhoneFrame>} />
     </Tray>
   );
 }
 
-/** The bottom sheet before and after the revision. */
+/** The revised journey from the deposit notice to the bank app. */
 export function BitpinBridgeFigure() {
   const ref = useRef(null);
   const reopenTimer = useRef(null);
@@ -272,8 +287,23 @@ export function BitpinBridgeFigure() {
   const [selectedAppId, setSelectedAppId] = useState(null);
   const [mobileEditing, setMobileEditing] = useState(false);
   const [stepRequest, setStepRequest] = useState(null);
+  const [width, setWidth] = useState(170);
 
   useEffect(() => () => window.clearTimeout(reopenTimer.current), []);
+
+  useLayoutEffect(() => {
+    if (mobile) return;
+    const figure = ref.current;
+    const fitPhones = () => {
+      // Leave room for the three 12px gaps between the four frames.
+      const availableWidth = figure.clientWidth - 36;
+      if (availableWidth > 48) setWidth(Math.min(210, Math.floor(availableWidth / 4)));
+    };
+    fitPhones();
+    const observer = new ResizeObserver(fitPhones);
+    observer.observe(figure);
+    return () => observer.disconnect();
+  }, [mobile]);
 
   function pauseMobile() {
     setMobileEditing(true);
@@ -287,7 +317,7 @@ export function BitpinBridgeFigure() {
   function showBankApps() {
     setSelectedAppId(null);
     if (mobile) {
-      setStepRequest({ index: 2 });
+      setStepRequest({ index: 3 });
       return;
     }
     if (reduce) {
@@ -301,29 +331,31 @@ export function BitpinBridgeFigure() {
 
   const transferProps = { sourceAccount, onSourceAccountChange: changeSourceAccount, onTransfer: showBankApps };
   const chooserProps = { showChooser: true, sourceAccount, selectedAppId, onBankAppChange: setSelectedAppId };
+  const methods = <MethodSheetScreen selectedMethod="واریز با شبا" animateOnMount={false} />;
 
   if (mobile) {
     return (
-      <Tray frameRef={ref}>
-        <PhoneSequence inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} steps={[
-          { label: "Deposit status notice", screen: <BridgeSheetScreen />, duration: 4900 },
-          { label: "SHEBA transfer details", screen: <BankAppChooserScreen {...transferProps} onInteraction={pauseMobile} /> },
-          { label: "Select a bank app", screen: <BankAppChooserScreen {...chooserProps} onInteraction={pauseMobile} />, duration: 4600 },
+      <Tray frameRef={ref} rowClassName="bitpin-bridge-sequence">
+        <PhoneSequence expandable inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} steps={[
+          { label: "Deposit notice", screen: <BridgeSheetScreen />, duration: 4900 },
+          { label: "Deposit methods", screen: methods },
+          { label: "SHEBA details", screen: <BankAppChooserScreen {...transferProps} onInteraction={pauseMobile} /> },
+          { label: "Bank apps", screen: <BankAppChooserScreen {...chooserProps} onInteraction={pauseMobile} />, duration: 4600 },
         ]} />
       </Tray>
     );
   }
   return (
-    <Tray frameRef={ref} threeStep>
-      <Column label="Deposit status notice" phone={<PhoneFrame width={210} label="Updated deposit status notice"><BridgeSheetScreen version="v2" play={inView} /></PhoneFrame>} />
-      <Column className="case-study-bridge__middle" label="SHEBA transfer details" phone={
-        <PhoneFrame width={210} label="SHEBA transfer with bank app action" interactive>
+    <Tray frameRef={ref} rowClassName="bitpin-bridge-sequence">
+      <Column width={width} label="Deposit notice" phone={<PhoneFrame expandable width={width} label="Updated deposit status notice"><BridgeSheetScreen version="v2" play={inView} /></PhoneFrame>} />
+      <Column width={width} label="Deposit methods" phone={<PhoneFrame expandable width={width} label="Choose a deposit method">{methods}</PhoneFrame>} />
+      <Column width={width} label="SHEBA details" phone={
+        <PhoneFrame expandable width={width} label="SHEBA transfer with bank app action" interactive>
           <BankAppChooserScreen {...transferProps} />
         </PhoneFrame>
       } />
-      <Arrow />
-      <Column label="Select a bank app" phone={
-        <PhoneFrame width={210} label="Bank app selection sheet" interactive>
+      <Column width={width} label="Bank apps" phone={
+        <PhoneFrame expandable width={width} label="Bank app selection sheet" interactive>
           <BankAppChooserScreen {...chooserProps} open={chooserOpen} play={inView} />
         </PhoneFrame>
       } />

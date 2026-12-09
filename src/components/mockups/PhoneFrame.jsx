@@ -1,4 +1,7 @@
-import { BatteryFull, CellSignalFull, WifiHigh } from "@phosphor-icons/react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowsOut, BatteryFull, CellSignalFull, WifiHigh, X } from "@phosphor-icons/react";
+import "./PhoneFrame.css";
 
 /** Logical size the mockup screens are designed at (iPhone points). */
 export const SCREEN_W = 375;
@@ -27,8 +30,71 @@ export function StatusBar({ tone = "light", time = "9:41", color = tone === "dar
  * A light phone bezel around a screen built at 375×812pt, scaled to `width`.
  * Children render inside the screen; layout them as a flex column.
  */
-export default function PhoneFrame({ width = 220, children, screenClassName = "bg-white", label, interactive = false, radius = 26 }) {
-  const bezel = 6;
+const bezel = 6;
+
+export default function PhoneFrame({ expandable = false, ...props }) {
+  return expandable ? <ExpandablePhoneFrame {...props} /> : <PhoneBezel {...props} />;
+}
+
+function ExpandablePhoneFrame({ width = 220, label, ...props }) {
+  const inline = useRef(null);
+  const enlarged = useRef(null);
+  const dialog = useRef(null);
+  const trigger = useRef(null);
+  const [host] = useState(() => document.createElement("div"));
+  const [previewWidth, setPreviewWidth] = useState(null);
+
+  useLayoutEffect(() => {
+    inline.current.append(host);
+    const observer = new ResizeObserver(() => {
+      if (dialog.current.open) resizePreview();
+    });
+    observer.observe(dialog.current);
+    return () => observer.disconnect();
+  }, [host]);
+
+  function resizePreview() {
+    const { clientWidth, clientHeight } = dialog.current;
+    setPreviewWidth(Math.floor(Math.min(410, clientWidth - 32, (clientHeight - 48 - bezel * 2) * SCREEN_W / SCREEN_H + bezel * 2)));
+  }
+
+  function openPreview() {
+    dialog.current.showModal();
+    enlarged.current.append(host);
+    resizePreview();
+  }
+
+  function restorePreview() {
+    inline.current.append(host);
+    setPreviewWidth(null);
+    trigger.current.focus({ preventScroll: true });
+  }
+
+  return (
+    <div className="mockup-zoom" style={{ width, height: (width - bezel * 2) * SCREEN_H / SCREEN_W + bezel * 2 }}>
+      <div ref={inline} />
+      <button ref={trigger} className="mockup-zoom__trigger" type="button" aria-label={`Enlarge ${label || "screen"}`} aria-haspopup="dialog" onClick={openPreview}>
+        <ArrowsOut size={14} weight="light" aria-hidden="true" />
+      </button>
+      <dialog
+        ref={dialog}
+        className="mockup-zoom__overlay"
+        aria-label={`Enlarged preview: ${label || "screen"}`}
+        onClose={restorePreview}
+        onClick={(event) => { if (event.target === event.currentTarget) dialog.current.close(); }}
+        data-lenis-prevent
+      >
+        <button className="mockup-zoom__close" type="button" aria-label="Close enlarged screen" autoFocus onClick={() => dialog.current.close()}>
+          <X size={17} aria-hidden="true" />
+        </button>
+        <div ref={enlarged} className="mockup-zoom__preview" />
+      </dialog>
+      {createPortal(<PhoneBezel {...props} label={label} width={previewWidth ?? width} expanded={previewWidth !== null} />, host)}
+    </div>
+  );
+}
+
+function PhoneBezel({ width = 220, children, screenClassName = "bg-white", label, interactive = false, radius = 26, expanded = false }) {
   const scale = (width - bezel * 2) / SCREEN_W;
   const screenH = SCREEN_H * scale;
 
@@ -43,15 +109,15 @@ export default function PhoneFrame({ width = 220, children, screenClassName = "b
       }}
       role={label ? (interactive ? "group" : "img") : undefined}
       aria-label={label}
+      data-mockup-expanded={expanded || undefined}
     >
       <div className="relative overflow-hidden" style={{ width: width - bezel * 2, height: screenH, borderRadius: Math.max(0, radius - bezel) }}>
         <div
-          className={`case-study-artwork absolute left-0 top-0 flex flex-col ${screenClassName}`}
+          className={`mockup-phone__screen case-study-artwork absolute left-0 top-0 flex flex-col ${screenClassName}`}
           style={{
             width: SCREEN_W,
             height: SCREEN_H,
-            transform: `scale(${scale})`,
-            transformOrigin: "top left",
+            "--mockup-scale": scale,
             fontFamily: FONT_FA,
           }}
         >

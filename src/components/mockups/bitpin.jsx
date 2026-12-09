@@ -342,7 +342,7 @@ export function EasyBuyScreen({ flowStage, purchaseExample = false, onDeposit, o
           </div>
           <div className="bitpin-hover-surface mt-3 rounded-xl px-4 pb-4 pt-5" style={{ background: BP.surface }}>
             <p className="text-[11.5px] font-medium" style={{ color: BP.muted }}>مبلغ پرداختی</p>
-            <p className="mt-1 flex items-baseline gap-2 text-[30px] font-semibold tracking-[-0.02em]" style={{ color: BP.text }}>
+            <p className="bitpin-buy-amount mt-1 flex items-baseline gap-2 text-[30px] font-semibold tracking-[-0.02em]" style={{ color: BP.text }}>
               {interactive ? (
                 <input
                   type="text"
@@ -798,7 +798,7 @@ function Sheet({ children, play = true, open = true, delay = 0.14, className = "
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={`absolute inset-x-0 bottom-0 z-10 rounded-t-[28px] border-t px-5 pb-8 pt-3 ${className}`}
+      className={`bitpin-sheet absolute inset-x-0 bottom-0 z-10 rounded-t-[28px] border-t px-5 pb-8 pt-3 ${className}`}
       style={{ background: "var(--bp-sheet)", borderColor: BP.line }}
       initial={reduce || !animateOnMount ? false : { y: "100%" }}
       animate={{ y: open && (play || reduce) ? 0 : "100%" }}

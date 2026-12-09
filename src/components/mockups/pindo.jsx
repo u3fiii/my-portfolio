@@ -1,25 +1,26 @@
 /** Persian product screens for the Pindo Secure Purchase case study. */
 import {
   ArrowRight,
+  Bell,
   CaretLeft,
   Check,
   Clock,
   Lightbulb,
   MapPin,
+  ChatCircleText,
   Minus,
   PlugsConnected,
-  PhoneCall,
   Package,
   PencilSimple,
   Phone,
   Plus,
   SealCheck,
   ShieldCheck,
+  Star,
   Storefront,
   Truck,
   User,
 } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "framer-motion";
 import { StatusBar } from "./PhoneFrame.jsx";
 import { Screen } from "./interaction.jsx";
 import "./pindo.css";
@@ -32,12 +33,10 @@ export const PINDO = {
   bg: "var(--pindo-bg)",
 };
 
-const EASE = [0.22, 1, 0.36, 1];
-
 function PindoScreen({ children }) {
   return (
     <div className="pindo-screen h-full" dir="rtl" lang="fa">
-      <Screen className="flex h-full flex-col" style={{ background: PINDO.bg }}>
+      <Screen ripple={false} className="flex h-full flex-col" style={{ background: PINDO.bg }}>
         <div className="shrink-0 bg-[var(--pindo-surface)]"><StatusBar color={PINDO.ink} background="var(--pindo-surface)" /></div>
         {children}
       </Screen>
@@ -61,22 +60,12 @@ function Header({ title, step }) {
   );
 }
 
-function Card({ title, children, className = "", highlight = false, delay = 0, play = true }) {
-  const reduce = useReducedMotion();
+function Card({ title, children }) {
   return (
-    <motion.div
-      className={`pindo-card px-4 py-[9px] ${className}`}
-      initial={highlight && !reduce ? { opacity: 0, y: 12 } : false}
-      animate={highlight && play ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.5, delay, ease: EASE }}
-    >
-      {title ? (
-        <p className="mb-2 text-[14.5px] font-semibold" style={{ color: PINDO.ink }}>
-          {title}
-        </p>
-      ) : null}
+    <div className="pindo-card px-4 py-[9px]">
+      {title && <p className="mb-2 text-[14.5px] font-semibold" style={{ color: PINDO.ink }}>{title}</p>}
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -106,26 +95,16 @@ function ItemRow({ name, price, tone, icon }) {
   );
 }
 
-function SummaryRow({ label, value, highlight, delay, play, strong }) {
-  const reduce = useReducedMotion();
+function SummaryRow({ label, value, strong }) {
   return (
-    <motion.div
-      className="relative -mx-2 flex items-center justify-between rounded-[10px] px-2 py-1.5 text-[13px]"
-      initial={highlight && !reduce ? { opacity: 0, x: 8, backgroundColor: "rgba(255,187,0,0)" } : false}
-      animate={
-        highlight && play
-          ? { opacity: 1, x: 0, backgroundColor: ["rgba(255,187,0,0)", "rgba(255,187,0,0.18)", "rgba(255,187,0,0)"] }
-          : undefined
-      }
-      transition={{ duration: 1.4, delay, ease: EASE }}
-    >
+    <div className="flex items-center justify-between gap-3 py-1.5 text-[13px]">
       <span style={{ color: PINDO.muted }}>{label}</span>
       <span className={strong ? "font-semibold" : "font-medium"} style={{ color: PINDO.ink }}>{value}</span>
-    </motion.div>
+    </div>
   );
 }
 
-function PayBar({ total = "۱٬۴۰۰٬۰۰۰", label = "پرداخت" }) {
+function PayBar({ total = "۳۰۰٬۰۰۰", label = "پرداخت" }) {
   return (
     <div className="mt-auto shrink-0 flex items-center justify-between gap-4 border-t bg-[var(--pindo-surface)] p-3" style={{ borderColor: PINDO.line }}>
       {total ? (
@@ -144,9 +123,9 @@ function PayBar({ total = "۱٬۴۰۰٬۰۰۰", label = "پرداخت" }) {
 /**
  * Checkout. "before": items and a single total, nothing about shipping.
  * "after": address, seller, and a summary itemising shipping time and cost —
- * the new rows light up in order when `play` turns true.
+ * the new rows appear together in the reconstructed preview.
  */
-export function CheckoutScreen({ variant = "after", play = true }) {
+export function CheckoutScreen({ variant = "after" }) {
   const after = variant === "after";
   return (
     <PindoScreen>
@@ -154,11 +133,11 @@ export function CheckoutScreen({ variant = "after", play = true }) {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="pindo-stack">
           {after ? (
-            <Card title="نشانی تحویل" highlight delay={0.1} play={play}>
+            <Card title="نشانی تحویل">
               <div className="flex items-start gap-3">
                 <MapPin size={18} weight="fill" color={PINDO.ink} className="mt-0.5 shrink-0" />
                 <p className="flex-1 text-[12.5px] leading-[1.55]" style={{ color: PINDO.muted }}>
-                  تهران، خیابان پیروزی، کوچهٔ نیلوفر، واحد ۲
+                  تهران، خیابان پیروزی، کوچهٔ نیلوفر، پلاک ۱۲، واحد ۲
                 </p>
                 <span className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: PINDO.bg }}>
                   <PencilSimple size={14} color={PINDO.ink} />
@@ -178,7 +157,7 @@ export function CheckoutScreen({ variant = "after", play = true }) {
             </Card>
           )}
           {after ? (
-            <Card title="فروشنده" highlight delay={0.25} play={play}>
+            <Card title="فروشنده">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ background: PINDO.bg }}>
                   <Storefront size={19} color={PINDO.ink} />
@@ -194,24 +173,147 @@ export function CheckoutScreen({ variant = "after", play = true }) {
             </Card>
           ) : null}
           <Card title="کالاها">
-            <ItemRow icon={PhoneCall} name="تلفن رومیزی" price="۱٬۱۰۰٬۰۰۰" tone="var(--pindo-thumb)" />
-            <ItemRow icon={PlugsConnected} name="چندراهی برق" price={after ? "۲۵۰٬۰۰۰" : "۳۰۰٬۰۰۰"} tone="var(--pindo-thumb-green)" />
+            <ItemRow icon={PlugsConnected} name="چندراهی برق" price="۲۵۰٬۰۰۰" tone="var(--pindo-thumb-green)" />
           </Card>
           <Card title="جزئیات پرداخت">
             {after ? (
               <>
-                <SummaryRow label="جمع قیمت کالاها" value="۱٬۳۵۰٬۰۰۰ تومان" />
-                <SummaryRow label="زمان تحویل" value="تا یک روز کاری" highlight delay={0.7} play={play} />
-                <SummaryRow label="هزینهٔ ارسال" value="۵۰٬۰۰۰ تومان" highlight delay={1.0} play={play} />
-                <SummaryRow label="مبلغ نهایی" value="۱٬۴۰۰٬۰۰۰ تومان" strong />
+                <SummaryRow label="جمع قیمت کالاها" value="۲۵۰٬۰۰۰ تومان" />
+                <SummaryRow label="روش ارسال" value="پیک" />
+                <SummaryRow label="زمان تخمینی تحویل" value="تا یک روز کاری" />
+                <SummaryRow label="هزینهٔ ارسال" value="۵۰٬۰۰۰ تومان" />
+                <SummaryRow label="مبلغ نهایی" value="۳۰۰٬۰۰۰ تومان" strong />
               </>
             ) : (
-              <SummaryRow label="مبلغ نهایی" value="۱٬۴۰۰٬۰۰۰ تومان" strong />
+              <SummaryRow label="مبلغ نهایی" value="۳۰۰٬۰۰۰ تومان" strong />
             )}
           </Card>
         </div>
       </div>
-      <PayBar />
+      <PayBar total={after ? "۳۰۰٬۰۰۰" : "۲۵۰٬۰۰۰"} />
+    </PindoScreen>
+  );
+}
+
+export function DeliveryAddressScreen() {
+  const fields = [
+    { label: "استان", value: "تهران" },
+    { label: "شهر", value: "تهران" },
+    { label: "خیابان و کوچه", value: "خیابان پیروزی، کوچهٔ نیلوفر", wide: true },
+    { label: "پلاک", value: "۱۲" },
+    { label: "واحد", value: "۲" },
+    { label: "نام گیرنده", value: "سارا ک.", wide: true },
+    { label: "شماره تماس", value: <bdi dir="ltr">۰۹۱۲ ••• ۷۶۵۴</bdi>, wide: true },
+  ];
+  return (
+    <PindoScreen>
+      <Header title="نشانی تحویل" />
+      <div className="pindo-stack pindo-story-scroll">
+        <p className="pindo-story-lead">سفارش را کجا تحویل بدهیم؟</p>
+        <p className="pindo-story-note">با انتخاب شهر، زمان و هزینهٔ ارسال مشخص می‌شود.</p>
+        <dl className="pindo-address-fields">
+          {fields.map(({ label, value, wide }) => (
+            <div className="pindo-address-field" data-wide={wide || undefined} key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <PayBar total={null} label="ذخیره و ادامه" />
+    </PindoScreen>
+  );
+}
+
+export function LegacyPurchaseSmsScreen() {
+  return (
+    <PindoScreen>
+      <Header title="پیام‌ها" />
+      <div className="pindo-stack">
+        <div className="grid justify-items-center gap-2 py-4 text-[var(--pindo-ink)]">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--pindo-thumb)]">
+            <ChatCircleText size={23} aria-hidden="true" />
+          </span>
+          <span className="text-[15px] font-semibold">پیندو</span>
+        </div>
+        <p className="text-center text-[12px] text-[var(--pindo-muted)]">امروز، ساعت ۹:۴۱</p>
+        <p className="w-fit rounded-2xl rounded-ss-sm bg-[var(--pindo-thumb)] px-4 py-3 text-[15px] leading-relaxed text-[var(--pindo-ink)]">
+          خرید شما در پیندو با موفقیت انجام شد.
+        </p>
+      </div>
+    </PindoScreen>
+  );
+}
+
+export function LegacyPaidOrderScreen() {
+  return (
+    <PindoScreen>
+      <Header title="جزئیات سفارش" />
+      <div className="pindo-stack">
+        <OrderItem />
+        <Card title="جزئیات پرداخت">
+          <SummaryRow label="وضعیت پرداخت" value="پرداخت شد" strong />
+          <SummaryRow label="مبلغ پرداختی" value="۲۵۰٬۰۰۰ تومان" />
+        </Card>
+      </div>
+    </PindoScreen>
+  );
+}
+
+export function LegacyPurchaseRatingScreen() {
+  return (
+    <PindoScreen>
+      <Header title="امتیاز به خرید" />
+      <div className="pindo-stack">
+        <OrderItem />
+        <div className="pindo-card p-5 text-center text-[var(--pindo-ink)]">
+          <p className="text-[17px] font-semibold">از خریدتان چقدر راضی بودید؟</p>
+          <div className="mt-4 flex justify-center gap-3 text-[var(--pindo-gold-ink)]" role="img" aria-label="امتیاز از یک تا پنج ستاره، هنوز انتخاب نشده">
+            {[1, 2, 3, 4, 5].map((rating) => <Star key={rating} size={27} aria-hidden="true" />)}
+          </div>
+        </div>
+      </div>
+      <PayBar total={null} label="ثبت امتیاز" />
+    </PindoScreen>
+  );
+}
+
+const orderUpdates = {
+  seller: {
+    title: "به فروشنده",
+    messages: [
+      { channel: "push", title: "سفارش جدید دارید", body: "خریدار هزینهٔ سفارش را پرداخت کرد. لطفاً تا ۲۴ ساعت آینده روش ارسال را در پیندو ثبت کنید.", action: "جزئیات سفارش" },
+      { channel: "sms", title: "یادآوری ثبت ارسال", body: "ارسال سفارش ۴۸۲۱۳ هنوز ثبت نشده است. اگر مشکلی برای ارسال دارید، از صفحهٔ سفارش به پشتیبانی خبر دهید." },
+    ],
+  },
+  buyer: {
+    title: "به خریدار",
+    messages: [
+      { channel: "push", title: "سفارش در مسیر است", body: "فروشنده سفارش ۴۸۲۱۳ را به پیک تحویل داد. زمان تخمینی تحویل: تا یک روز کاری.", action: "پیگیری سفارش" },
+      { channel: "sms", title: "زمان تخمینی تحویل گذشته است", body: "آیا سفارش ۴۸۲۱۳ را دریافت کرده‌اید؟ وضعیت را در پیندو ثبت کنید تا اگر نرسیده، پیگیری کنیم." },
+    ],
+  },
+};
+
+export function OrderNotificationsScreen({ audience }) {
+  const { title, messages } = orderUpdates[audience];
+  return (
+    <PindoScreen>
+      <Header title="پیام‌های سفارش" step={title} />
+      <div className="pindo-stack pindo-story-scroll">
+        <OrderItem />
+        {messages.map(({ channel, title: subject, body, action }) => {
+          const Icon = channel === "push" ? Bell : ChatCircleText;
+          return (
+            <article key={channel} className="pindo-card pindo-notification">
+              <p className="pindo-notification__channel"><Icon size={16} aria-hidden="true" />{channel === "push" ? "اعلان پیندو" : "پیامک"}</p>
+              <h3>{subject}</h3>
+              <p className="pindo-story-note">{body}</p>
+              {action && <span className="pindo-notification__action">{action}<CaretLeft size={13} aria-hidden="true" /></span>}
+            </article>
+          );
+        })}
+      </div>
     </PindoScreen>
   );
 }
@@ -257,8 +359,12 @@ export function SellerShipScreen() {
   return (
     <PindoScreen>
       <Header title="ثبت ارسال سفارش" step="فروشنده" />
-      <div className="pindo-stack">
+      <div className="pindo-stack pindo-story-scroll">
         <OrderItem />
+        <Card title="نشانی تحویل">
+          <p className="pindo-story-note">تهران، خیابان پیروزی، کوچهٔ نیلوفر، پلاک ۱۲، واحد ۲</p>
+          <p className="mt-1 text-[13px] text-[var(--pindo-ink)]">سارا ک. · <bdi dir="ltr">۰۹۱۲ ••• ۷۶۵۴</bdi></p>
+        </Card>
         <p className="px-1 text-[12px] font-medium" style={{ color: PINDO.muted }}>روش ارسال</p>
         <div className="grid gap-2">
           <Choice icon={Truck} title="پیک" note="تحویل در کمتر از یک روز" active />
@@ -312,20 +418,19 @@ export function InTransitScreen() {
             <TimelineStep title="پرداخت شد" note="مبلغ نزد پیندو محفوظ است" state="done" />
             <TimelineStep title="تحویل پیک شد" note="امروز، ساعت ۱۱:۲۰" state="done" />
             <TimelineStep title="در مسیر تحویل" note="زمان تحویل تخمینی: تا یک روز دیگر" state="now" />
-            <TimelineStep title="تحویل به خریدار" note="با تأیید شما، مبلغ به فروشنده پرداخت می‌شود" />
+            <TimelineStep title="تحویل به خریدار" note="پس از تأیید سلامت کالا، مبلغ به فروشنده پرداخت می‌شود" />
           </div>
         </div>
         <div className="pindo-card flex items-center gap-2.5 p-3 text-[12px]" style={{ color: PINDO.muted }}>
           <ShieldCheck size={18} weight="fill" color="var(--pindo-success)" className="shrink-0" />
-          تا وقتی دریافت کالا را تأیید کنید، پول شما نزد پیندو می‌ماند.
+          مبلغ تا زمان تأیید سلامت کالا نزد پیندو می‌ماند.
         </div>
       </div>
     </PindoScreen>
   );
 }
 
-export function ReceivedPromptScreen({ play = true }) {
-  const reduce = useReducedMotion();
+export function ReceivedPromptScreen() {
   return (
     <PindoScreen>
       <Header title="پیگیری سفارش" step="خریدار" />
@@ -333,11 +438,8 @@ export function ReceivedPromptScreen({ play = true }) {
         <OrderItem />
       </div>
       <div className="absolute inset-0 bg-black/30" />
-      <motion.div
+      <div
         className="absolute inset-x-0 bottom-0 rounded-t-[20px] border-t border-[var(--pindo-line)] bg-[var(--pindo-surface)] p-4"
-        initial={reduce ? false : { y: "100%" }}
-        animate={{ y: reduce || play ? 0 : "100%" }}
-        transition={{ type: "spring", stiffness: 210, damping: 28, delay: 0.3 }}
       >
         <span className="mx-auto mb-5 block h-1 w-10 rounded-full bg-[var(--pindo-outline)]" />
         <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full" style={{ background: "var(--pindo-gold-tint)" }}>
@@ -355,7 +457,7 @@ export function ReceivedPromptScreen({ play = true }) {
             هنوز به دستم نرسیده
           </span>
         </div>
-      </motion.div>
+      </div>
     </PindoScreen>
   );
 }

@@ -33,7 +33,7 @@ export const WORK_CARDS = [
     tag: "Case Study · Pindo",
     title: "Secure Purchase",
     description:
-      "Making the invisible measurable: redesigning Pindo's escrow flow and growing successful completions from 10% to 23%.",
+      "How clearer checkout, delivery updates, and returns helped more orders reach a confirmed purchase, from 10% to 23% of carts.",
     href: workDetailPath("pindo-secure-purchase"),
     external: false,
     comingSoon: false,

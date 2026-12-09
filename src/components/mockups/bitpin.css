@@ -1,14 +1,69 @@
 @font-face {
-  font-family: "Bitpin Yekan Bakh";
-  src: local("Yekan Bakh VF"), url("https://fonts.bitpin.ir/YekanBakh4/webfonts/YekanBakh-VF.woff2") format("woff2");
-  font-weight: 100 1000;
+  font-family: "Bitpin Persian";
+  src: url("../wallgold-demo/source/fonts/IRANSansXFaNum-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bitpin Persian";
+  src: url("../wallgold-demo/source/fonts/IRANSansXFaNum-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bitpin Persian";
+  src: url("../wallgold-demo/source/fonts/IRANSansXFaNum-DemiBold.woff2") format("woff2");
+  font-weight: 600 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bitpin Persian";
+  src: url("../wallgold-demo/source/fonts/IRANSansXFaNum-Bold.woff2") format("woff2");
+  font-weight: 700;
   font-display: swap;
 }
 
 .bitpin-screen {
-  font-family: "Bitpin Yekan Bakh", Tahoma, sans-serif;
+  font-family: "Bitpin Persian", Tahoma, sans-serif;
+  font-weight: 400;
   line-height: 1.55;
   text-align: start;
+}
+
+[data-mockup-expanded] .bitpin-screen {
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+
+[data-mockup-expanded] .bitpin-sheet {
+  max-height: calc(100% - 56px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bp-line) transparent;
+}
+
+[data-mockup-expanded] .bitpin-buy-amount {
+  font-size: 28px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-mockup-expanded] .bitpin-wallet__total {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-mockup-expanded] .bitpin-transfer-detail {
+  padding-block: 11px;
+}
+
+[data-mockup-expanded] .bitpin-method-row__note {
+  font-size: 14px;
 }
 
 .bitpin-screen {
@@ -724,7 +779,7 @@ html.dark .bitpin-buy-menu {
 .bitpin-method-sheet__title {
   margin-bottom: 24px;
   color: var(--bp-ink);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -782,7 +837,7 @@ html.dark .bitpin-buy-menu {
 
 .bitpin-method-row__content strong {
   color: var(--bp-ink);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 650;
 }
 

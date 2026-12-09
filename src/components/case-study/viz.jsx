@@ -650,9 +650,10 @@ export function HeadlineStat({ before, after, label, kicker }) {
 export function FunnelBars({ stages, mode = "before", notes = {}, kicker, title, caption }) {
   const [ref, inView] = useInViewOnce();
   const compare = mode === "compare";
+  const accent = "var(--pindo-chart-accent)";
 
   return (
-    <VizFrame frameRef={ref} kicker={kicker} title={title} caption={caption}>
+    <VizFrame frameRef={ref} kicker={kicker} title={title} caption={caption} className="pindo-funnel">
       {compare ? (
         <div className="mb-5 flex flex-wrap gap-5 text-[12px] text-zinc-500">
           <span className="inline-flex items-center gap-2">
@@ -660,7 +661,7 @@ export function FunnelBars({ stages, mode = "before", notes = {}, kicker, title,
             Before
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: BLUE }} aria-hidden />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: accent }} aria-hidden />
             After the redesign
           </span>
         </div>
@@ -690,14 +691,14 @@ export function FunnelBars({ stages, mode = "before", notes = {}, kicker, title,
               <div className={`grid gap-2 sm:grid-cols-[9rem_minmax(0,1fr)_4.5rem] sm:items-center sm:gap-4 ${compare && index > 0 ? "mt-5" : ""}`}>
                 <p className="text-[13px] font-semibold text-zinc-800">{stage.label}</p>
                 <div className="flex flex-col gap-1.5">
-                  <Bar value={stage.before} color={compare ? "var(--case-study-chart-baseline)" : BLUE} active={inView} delay={delay} />
-                  {compare ? <Bar value={stage.after} color={BLUE} active={inView} delay={delay + 0.12} /> : null}
+                  <Bar value={stage.before} color={compare ? "var(--case-study-chart-baseline)" : accent} active={inView} delay={delay} height="h-1.5" />
+                  {compare ? <Bar value={stage.after} color={accent} active={inView} delay={delay + 0.12} height="h-1.5" /> : null}
                 </div>
                 <p className="text-[13px] tabular-nums sm:text-right">
                   {compare ? (
                     <>
                       <span className="text-zinc-400">{stage.before}%</span>{" "}
-                      <span className="font-semibold" style={{ color: BLUE_INK }}>
+                      <span className="font-semibold pindo-funnel__after">
                         {stage.after}%
                       </span>
                     </>
@@ -706,16 +707,6 @@ export function FunnelBars({ stages, mode = "before", notes = {}, kicker, title,
                   )}
                 </p>
               </div>
-              {compare && stage.after !== stage.before ? (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={inView ? { opacity: 1 } : undefined}
-                  transition={{ duration: 0.4, delay: delay + 0.8 }}
-                  className="mt-1.5 text-[11px] font-semibold text-[#27500A] sm:pl-[10rem] dark:text-[#B8DD9B]"
-                >
-                  +{stage.after - stage.before} pts
-                </motion.p>
-              ) : null}
             </li>
           );
         })}

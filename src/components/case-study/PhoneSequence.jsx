@@ -13,7 +13,7 @@ export function useMobilePhoneLayout() {
   return useSyncExternalStore(subscribe, () => window.matchMedia(mobileQuery).matches, () => false);
 }
 
-export default function PhoneSequence({ steps, inView, activeStep, radius = 23, replayDelayKey = 0, pauseAuto = false, stepRequest, highlightActiveLabel = false }) {
+export default function PhoneSequence({ steps, inView, activeStep, radius = 23, replayDelayKey = 0, pauseAuto = false, stepRequest, highlightActiveLabel = false, expandable = false }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -41,7 +41,7 @@ export default function PhoneSequence({ steps, inView, activeStep, radius = 23, 
         data-active={highlightActiveLabel || undefined}
         data-pulse={highlightActiveLabel && !reduce || undefined}
       >{label}</p>
-      <PhoneFrame width={232} radius={radius}>
+      <PhoneFrame width={232} radius={radius} expandable={expandable} label={expandable ? label : undefined} interactive={expandable}>
         <AnimatePresence initial={false}>
           <motion.div
             key={index}

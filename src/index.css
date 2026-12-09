@@ -1441,6 +1441,12 @@ input:-webkit-autofill:focus {
   column-gap: 1.5rem;
 }
 
+.case-study-phones__row:has(.bitpin-purchase-step) {
+  padding-inline: 6px;
+  padding-block-end: 12px;
+  scroll-padding-inline: 6px;
+}
+
 .case-flow-arrow {
   align-self: center;
   margin-top: 0;
@@ -1527,8 +1533,18 @@ input:-webkit-autofill:focus {
   }
 }
 
-@container (width >= 48rem) {
-  .case-study-bridge__middle { margin-inline-start: 2rem; }
+.case-study-phones__row.bitpin-bridge-sequence {
+  flex-wrap: nowrap;
+  gap: 12px;
+  overflow: visible;
+}
+
+.bitpin-bridge-sequence > * {
+  flex: none;
+}
+
+.case-study-phones__row:has(.mockup-zoom__trigger) {
+  padding-block-end: 22px;
 }
 
 .case-study-phones__title {
