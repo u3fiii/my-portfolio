@@ -29,6 +29,14 @@ jobs:
         run: |
           echo "::error::Set the two Arvan preview deployment secrets before publishing."
           exit 1
+      - name: Check contact form configuration
+        env:
+          FORM_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
+        run: |
+          if [ -z "$FORM_KEY" ]; then
+            echo "::error::Set VITE_WEB3FORMS_ACCESS_KEY before publishing."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -41,9 +49,17 @@ jobs:
       - run: node scripts/prepare-arvan-site.mjs
       - name: Publish assets and pages
         run: |
-          aws s3 cp dist/ "$ARVAN_BUCKET/" --recursive --exclude '*.html' \
+          retry() {
+            local attempt=1
+            until "$@"; do
+              if [ "$attempt" -ge 3 ]; then return 1; fi
+              attempt=$((attempt + 1))
+              sleep 5
+            done
+          }
+          retry aws s3 sync dist/ "$ARVAN_BUCKET/" --exclude '*.html' \
             --acl public-read --endpoint-url "$ARVAN_ENDPOINT" --no-progress
-          aws s3 cp dist/ "$ARVAN_BUCKET/" --recursive --exclude '*' --include '*.html' \
+          retry aws s3 cp dist/ "$ARVAN_BUCKET/" --recursive --exclude '*' --include '*.html' \
             --acl public-read --content-type text/html --cache-control 'no-cache' \
             --endpoint-url "$ARVAN_ENDPOINT" --no-progress
       - name: Verify the public preview
