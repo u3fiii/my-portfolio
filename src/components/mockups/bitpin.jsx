@@ -1,3 +1,4 @@
+import { RippleButton, RippleButtonRipples } from "@animate-ui/react/primitives/buttons/ripple";
 /** Persian product-screen reconstructions for the historical deposit flow. */
 import {
   ArrowDownLeft,
@@ -28,6 +29,8 @@ import {
 import { animate, AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Lottie from "lottie-react";
+import { Select } from "@animate-ui/react/primitives/base-ui/select";
+import { Toast } from "@animate-ui/react/primitives/base-ui/toast";
 import paymentSuccessAnimation from "../../assets/lottie/iconly/payment-success.json";
 import selectionCheckmark from "../../assets/lottie/iconly/selection-checkmark.json";
 import homeIcon from "../../assets/icons/iconly/bitpin/Home.svg";
@@ -164,10 +167,10 @@ function BuyCoinList({ listRef, targetRef, selectedSymbol, onSelect }) {
         );
         return onSelect ? (
           <li key={symbol}>
-            <button type="button" className="bitpin-buy-menu__coin bitpin-choice-button" data-selected={selected} aria-pressed={selected} onClick={() => onSelect(symbol)}>
+            <RippleButton type="button" className="bitpin-buy-menu__coin bitpin-choice-button" data-selected={selected} aria-pressed={selected} onClick={() => onSelect(symbol)}>
               {content}
               {selected ? <CheckCircle size={20} weight="fill" color={BP.muted} aria-hidden="true" /> : null}
-            </button>
+            <RippleButtonRipples color="currentColor" /></RippleButton>
           </li>
         ) : (
           <motion.li
@@ -903,7 +906,7 @@ export function BankAppChooserScreen({
                   </li>
                 ))}
               </ul>
-              <motion.button
+              <RippleButton
                 type="button"
                 className="bitpin-bank-app-sheet__continue bitpin-hover-action"
                 disabled={!selectedBank}
@@ -911,7 +914,7 @@ export function BankAppChooserScreen({
                 whileTap={reduce ? undefined : { scale: 0.975 }}
               >
                 {selectedBank ? `ادامه با ${selectedBank.detail}` : "ادامه"}
-              </motion.button>
+              <RippleButtonRipples color="currentColor" /></RippleButton>
             </div>
           </Sheet>
         </>
@@ -926,12 +929,14 @@ const sourceAccounts = [
   { bank: "mellat", label: "بانک ملت", value: "IR۶۷ ۲۱۸۲ •••• ۲۳۰۴" },
   { bank: "melli", label: "بانک ملی ایران", value: "IR۴۲ ۰۱۷۰ •••• ۴۵۸۲" },
   { bank: "saman", label: "بانک سامان", value: "IR۵۳ ۰۵۶۰ •••• ۶۴۰۷" },
+  { bank: "tejarat", label: "بانک تجارت", value: "IR۴۶ ۰۱۸۰ •••• ۳۲۱۸" },
 ];
 
 const destinationBanks = [
   { bank: "tosee-taavon", label: "بانک توسعه تعاون", value: "IR۶۷ ۲۱۸۲ ۹۳۱۹ ••••" },
-  { bank: "mellat", label: "بانک ملت", value: "IR۲۴ ۰۱۲۰ ۷۵۲۰ ••••" },
-  { bank: "tejarat", label: "بانک تجارت", value: "IR۴۶ ۰۱۸۰ ۶۲۰۱ ••••" },
+  { bank: "gardeshgari", label: "بانک گردشگری", value: "IR۷۹ ۰۶۴۰ ۱۲۳۴ ••••" },
+  { bank: "iran-venezuela", label: "بانک ایران و ونزوئلا", value: "IR۳۸ ۰۹۵۰ ۲۳۴۵ ••••" },
+  { bank: "sepah", label: "بانک سپه", value: "IR۲۱ ۰۱۵۰ ۴۳۲۱ ••••" },
 ];
 
 const transferBeat = {
@@ -961,80 +966,45 @@ function InfoRow({ label, value, copy, beat }) {
 }
 
 function TransferSelect({ label, selected, options, source = false, open, onToggle, onSelect, onDismiss }) {
-  const reduce = useReducedMotion();
-  const id = useId();
-  const trigger = useRef(null);
-  const Trigger = onSelect ? "button" : "div";
+  const portalContainer = useRef(null);
   const primary = source ? selected.value : selected.label;
-
-  function choose(option) {
-    onSelect(option);
-    trigger.current?.focus({ preventScroll: true });
+  if (!onSelect) {
+    return <div className="bitpin-transfer-select"><p className="bitpin-transfer-select__label">{label}</p><div className="bitpin-transfer-select__trigger"><BankLogo bank={selected.bank} size={33} /><bdi dir={source ? "ltr" : undefined}>{primary}</bdi><span className="bitpin-transfer-select__caret"><CaretDown size={14} weight="bold" /></span></div></div>;
   }
-
   return (
-    <div
-      className="bitpin-transfer-select"
-      data-open={open || undefined}
-      onBlur={onDismiss ? (event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) onDismiss();
-      } : undefined}
-      onKeyDown={onDismiss ? (event) => {
-        if (event.key === "Escape" && open) {
-          event.stopPropagation();
-          onDismiss();
-          trigger.current?.focus({ preventScroll: true });
-        }
-      } : undefined}
-    >
-      <p className="bitpin-transfer-select__label">{label}</p>
-      <Trigger
-        ref={trigger}
-        className="bitpin-transfer-select__trigger bitpin-hover-surface"
-        {...(onSelect ? {
-          type: "button",
-          onClick: onToggle,
-          "aria-label": `${label}: ${selected.label}${source ? "، " + selected.value : ""}`,
-          "aria-expanded": open,
-          "aria-controls": open ? id : undefined,
-        } : {})}
-      >
-        <BankLogo bank={selected.bank} size={33} />
-        <bdi dir={source ? "ltr" : undefined}>{primary}</bdi>
-        <motion.span className="bitpin-transfer-select__caret" initial={false} animate={{ rotate: open ? 180 : 0 }} transition={{ duration: reduce ? 0 : 0.18 }}>
-          <CaretDown size={14} weight="bold" aria-hidden="true" />
-        </motion.span>
-      </Trigger>
-      <AnimatePresence>
-        {open && options ? (
-          <motion.ul
-            id={id}
-            className="bitpin-transfer-select__options"
-            aria-label={label}
-            initial={reduce ? false : { opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduce ? 0 : -3 }}
-            transition={{ duration: reduce ? 0 : 0.18, ease: UI_ENTER }}
-          >
-            {options.map((option) => (
-              <li key={option.bank}>
-                <button type="button" className="bitpin-transfer-select__option bitpin-choice-button" aria-pressed={option.bank === selected.bank} onClick={() => choose(option)}>
-                  <BankLogo bank={option.bank} size={30} />
-                  <span><strong>{option.label}</strong>{source ? <bdi dir="ltr">{option.value}</bdi> : null}</span>
-                  {option.bank === selected.bank ? <CheckCircle size={17} weight="fill" color={BP.greenText} aria-hidden="true" /> : null}
-                </button>
-              </li>
-            ))}
-          </motion.ul>
-        ) : null}
-      </AnimatePresence>
-    </div>
+    <Select.Root value={selected.bank} open={Boolean(open)} onOpenChange={(next) => { if (next && !open) onToggle(); else if (!next && open) onDismiss?.(); }} onValueChange={(bank) => { const option = options.find((item) => item.bank === bank); if (option) onSelect(option); }}>
+      <div ref={portalContainer} className="bitpin-transfer-select" data-open={open || undefined}>
+        <p className="bitpin-transfer-select__label">{label}</p>
+        <Select.Trigger className="bitpin-transfer-select__trigger bitpin-hover-surface" aria-label={`${label}: ${selected.label}${source ? "، " + selected.value : ""}`}>
+          <BankLogo bank={selected.bank} size={33} /><bdi dir={source ? "ltr" : undefined}>{primary}</bdi><motion.span className="bitpin-transfer-select__caret" animate={{ rotate: open ? 180 : 0 }}><CaretDown size={14} weight="bold" aria-hidden="true" /></motion.span>
+        </Select.Trigger>
+        <Select.Portal container={portalContainer}>
+          <Select.Positioner side="bottom" sideOffset={6} align="start" alignItemWithTrigger={false} className="bitpin-transfer-select__positioner">
+            <Select.Popup className="bitpin-transfer-select__popup">
+              <Select.List className="bitpin-transfer-select__list">
+                {options.map((option) => <Select.Item key={option.bank} value={option.bank} className="bitpin-transfer-select__option bitpin-choice-button"><BankLogo bank={option.bank} size={30} /><span><Select.ItemText><strong>{option.label}</strong></Select.ItemText>{source ? <bdi dir="ltr">{option.value}</bdi> : null}</span><Select.ItemIndicator><CheckCircle size={17} weight="fill" color={BP.greenText} aria-hidden="true" /></Select.ItemIndicator></Select.Item>)}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </div>
+    </Select.Root>
   );
 }
 
 export const shebaCopyPreviewInterval = 10_000;
 
-export function ShebaScreen({ dim = false, children, actionLabel = "کپی شماره شبا", transferAction = false, copyFeedback = false, play = true, onManualCopy, onTransfer, onInteraction, sourceAccount, onSourceAccountChange, revealKey = 0, revealOnMount = false, screenTitle = "واریز با شبا" }) {
+function ShebaToastStack() {
+  const { toasts } = Toast.useToastManager();
+  return <Toast.Viewport className="bitpin-sheba-toast-viewport">{toasts.map((toast) => <Toast.Root key={toast.id} toast={toast} className="bitpin-sheba-toast"><Toast.Content className="bitpin-sheba-toast__content"><CheckCircle size={17} weight="fill" color={BP.greenText} /><Toast.Title /></Toast.Content></Toast.Root>)}</Toast.Viewport>;
+}
+
+export function ShebaScreen(props) {
+  return <Toast.Provider timeout={2800} limit={3} progressBar={false}><ShebaScreenContent {...props} /></Toast.Provider>;
+}
+
+function ShebaScreenContent({ dim = false, children, actionLabel = "کپی شماره شبا", transferAction = false, copyFeedback = false, play = true, onManualCopy, onTransfer, onInteraction, sourceAccount, onSourceAccountChange, revealKey = 0, revealOnMount = false, screenTitle = "واریز با شبا" }) {
+  const toastManager = Toast.useToastManager();
   const [copyState, setCopyState] = useState("idle");
   const [localSource, setLocalSource] = useState(sourceAccounts[0]);
   const source = sourceAccount ?? localSource;
@@ -1054,7 +1024,7 @@ export function ShebaScreen({ dim = false, children, actionLabel = "کپی شم�
   const autoplay = copyFeedback && play && !reduce && !replaying;
   const copied = copyState === "preview" || copyState === "manual";
   const interactive = copyFeedback || Boolean(onTransfer);
-  const Action = interactive ? motion.button : motion.div;
+  const Action = interactive ? RippleButton : motion.div;
 
   const runCopy = useCallback((manual = false) => {
     window.clearTimeout(feedbackTimer.current);
@@ -1116,10 +1086,15 @@ export function ShebaScreen({ dim = false, children, actionLabel = "کپی شم�
     };
   }, [reduce, revealKey, revealMotion, screenTitle]);
 
-  function handleCopy() {
+  async function handleCopy() {
     onManualCopy?.();
-    runCopy(true);
     if (autoplay) schedulePreview();
+    try {
+      await navigator.clipboard.writeText(destination.value.replace(/\s/g, ""));
+      toastManager.add({ title: "شماره شبا کپی شد" });
+    } catch {
+      toastManager.add({ title: "کپی انجام نشد" });
+    }
   }
 
   return (
@@ -1175,6 +1150,7 @@ export function ShebaScreen({ dim = false, children, actionLabel = "کپی شم�
             className="bitpin-hover-action relative flex h-[52px] w-full overflow-hidden items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ background: BP.green }}
           >
+            {interactive ? <RippleButtonRipples color="currentColor" /> : null}
             {copyState === "tapped" && !reduce ? (
               <motion.span
                 key={press}
@@ -1192,6 +1168,7 @@ export function ShebaScreen({ dim = false, children, actionLabel = "کپی شم�
           </Action>
         </motion.div>
       </motion.div>
+      <ShebaToastStack />
       <AnimatePresence>
         {copied ? (
           <motion.div
@@ -1212,6 +1189,116 @@ export function ShebaScreen({ dim = false, children, actionLabel = "کپی شم�
 }
 
 /* ——— Explorations before the study ——— */
+
+const cardTransferBanks = {
+  source: [
+    { name: "سامان", logo: "saman", number: "۶۲۱۹ ۸۶۱۰ ۵۹۹۶ ۶۴۰۷", color: "slate" },
+    { name: "بلوبانک", logo: "blubank", number: "۶۲۱۹ ۸۶۱۰ ۰۰۰۰ ۳۲۱۸", color: "blue" },
+  ],
+  destination: [
+    { name: "گردشگری", logo: "gardeshgari", number: "۵۰۵۴ ۱۶۷۰ ۰۰۲۷ ۲۴۸۵", account: "۲۴۱۴ ۲۱۱۰ ۰۱", iban: "IR ۹۳ ۰۵۶۰ ۰۸۲۰ ۸۸۸۰ ۲۴۱۴ ۲۱۱۰ ۰۱", color: "red" },
+    { name: "بلوبانک", logo: "blubank", number: "۶۲۱۹ ۸۶۱۰ ۰۰۰۰ ۶۴۰۷", account: "۸۷۹۸ ۴۶۴۰ ۰۱", iban: "IR ۲۹ ۰۶۰۰ ۶۴۰۷ ۰۱۰۱ ۸۷۹۸ ۴۶۴۰ ۰۱", color: "blue" },
+  ],
+};
+
+export function CardTransferScreen({ stage, amount, setAmount, method, setMethod, directActive }) {
+  const reduce = useReducedMotion();
+  const cardTransferReveal = {
+    hidden: { opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 },
+    visible: { opacity: 1, y: 0, transition: { duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] } },
+  };
+  const [source, setSource] = useState(cardTransferBanks.source[0]);
+  const [destination, setDestination] = useState(cardTransferBanks.destination[0]);
+  const [chooser, setChooser] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const numericAmount = Number(amount);
+  const smallAmount = numericAmount > 0 && numericAmount <= 10_000_000;
+  const methods = [
+    { id: "direct", label: "واریز مستقیم", enabled: smallAmount && directActive },
+    { id: "card", label: "کارت به کارت", enabled: smallAmount },
+    { id: "sheba", label: "شبا", enabled: numericAmount > 10_000_000 },
+    { id: "account", label: "حساب به حساب", enabled: numericAmount > 10_000_000 },
+  ];
+  const destinationNumber = method === "card" ? destination.number : method === "account" ? destination.account : destination.iban;
+
+  function setAmountInput(value) {
+    const digits = value.replace(/[۰-۹٠-٩]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit) >= 0 ? "۰۱۲۳۴۵۶۷۸۹".indexOf(digit) : "٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/\D/g, "");
+    setAmount(digits.slice(0, 9));
+  }
+
+  function continueToTransfer() {
+    if (!numericAmount) return;
+    setMethod(smallAmount ? (directActive ? "direct" : "card") : "sheba");
+    setCopied(false);
+  }
+
+  async function copyNumber() {
+    try {
+      await navigator.clipboard.writeText(destinationNumber);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <ProductScreen>
+      <Header title="واریز بانکی" />
+      {stage === "amount" ? (
+        <div className="bitpin-card-amount">
+          <label htmlFor="bitpin-transfer-amount">مبلغ واریز را وارد کنید.</label>
+          <div className="bitpin-card-amount__input"><span>تومان</span><input id="bitpin-transfer-amount" inputMode="numeric" value={amount ? faNumber.format(numericAmount) : ""} onChange={(event) => setAmountInput(event.target.value)} placeholder="مثلاً ۵٬۰۰۰٬۰۰۰" /></div>
+          <div className="bitpin-card-amount__presets">{[2_000_000, 5_000_000, 15_000_000, 25_000_000].map((value) => <RippleButton type="button" key={value} onClick={() => setAmount(String(value))}>{faNumber.format(value / 1_000_000)} میلیون<RippleButtonRipples color="currentColor" /></RippleButton>)}</div>
+          <RippleButton type="button" className="bitpin-card-transfer__copy" disabled={!numericAmount} onClick={continueToTransfer}>ادامه<RippleButtonRipples color="currentColor" /></RippleButton>
+        </div>
+      ) : (
+      <div className="bitpin-card-transfer">
+        <div className="bitpin-card-transfer__amount"><span>{numericAmount ? `${faNumber.format(numericAmount)} تومان` : "مبلغ را در صفحه قبل وارد کنید"}</span></div>
+        <div className="bitpin-card-transfer__methods" role="group" aria-label="روش انتقال">
+          {methods.map((item) => <RippleButton type="button" key={item.id} disabled={!item.enabled} aria-pressed={method === item.id} onClick={() => { setMethod(item.id); setCopied(false); }}>{item.label}<RippleButtonRipples color="currentColor" /></RippleButton>)}
+        </div>
+        <motion.div key={method ?? "empty"} className="bitpin-card-transfer__content" initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: reduce ? 0 : 0.075 } } }}>
+        {!method ? (
+          <div className="bitpin-card-transfer__direct"><strong>روش واریز را ببینید</strong><p>با وارد کردن مبلغ، روش‌های مناسب نمایش داده می‌شوند.</p></div>
+        ) : method === "direct" ? (
+          <motion.div variants={cardTransferReveal} className="bitpin-card-transfer__direct"><Lightning size={28} /><strong>واریز مستقیم</strong><p>پرداخت از حساب بانکی متصل شما انجام می‌شود.</p></motion.div>
+        ) : (<>
+        <motion.p variants={cardTransferReveal} className="bitpin-card-transfer__intro">{method === "card" ? "از کارت خود به کارت بیت‌پین واریز کنید." : "از حساب خود به حساب بیت‌پین واریز کنید."}</motion.p>
+        <div className="bitpin-card-transfer__stack">
+          {[["source", method === "card" ? "کارت مبدأ" : "حساب مبدأ", source], ["destination", method === "card" ? "کارت بیت‌پین" : method === "account" ? "حساب بیت‌پین" : "شبای بیت‌پین", destination]].map(([type, label, bank]) => (
+            <motion.div variants={cardTransferReveal} key={type} className="bitpin-card-transfer__item">
+              <span className="bitpin-card-transfer__label">{label}</span>
+              <div className={`bitpin-physical-card bitpin-physical-card--${bank.color}`}>
+                <span className="bitpin-physical-card__top"><RippleButton type="button" className="bitpin-physical-card__select" onClick={() => setChooser(type)} aria-label={`${label}، ${bank.name}، تغییر کارت`}><BankLogo bank={bank.logo} size={29} /> {bank.name} <CaretDown size={14} /><RippleButtonRipples color="currentColor" /></RippleButton><span className="bitpin-physical-card__chip" /></span>
+                <span className="bitpin-physical-card__number-row"><bdi dir="ltr" className={`bitpin-physical-card__number${type === "destination" && method !== "card" ? " bitpin-physical-card__number--sheba" : ""}`}>{type === "destination" ? destinationNumber : bank.number}</bdi>{type === "destination" && <RippleButton type="button" className="bitpin-physical-card__copy" onClick={copyNumber} aria-label="کپی شماره مقصد"><Copy size={17} /><RippleButtonRipples color="currentColor" /></RippleButton>}</span>
+                <span className="bitpin-physical-card__owner">{type === "source" ? "کارت شما" : "بیت‌پین"}</span>
+              </div>
+              {type === "source" && <span className="bitpin-card-transfer__arrow" aria-hidden="true">↓</span>}
+            </motion.div>
+          ))}
+        </div>
+        <RippleButton variants={cardTransferReveal} type="button" className="bitpin-card-transfer__copy" onClick={copyNumber}><Copy size={18} /> {method === "card" ? "کپی شماره کارت" : method === "account" ? "کپی شماره حساب" : "کپی شماره شبا"}<RippleButtonRipples color="currentColor" /></RippleButton>
+        </>)}
+        </motion.div>
+      </div>
+      )}
+      <AnimatePresence>{chooser && (
+        <motion.div className="bitpin-card-transfer__overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.22 }} onClick={() => setChooser(null)}>
+          <motion.div initial={reduce ? false : { y: "100%" }} animate={{ y: 0 }} exit={reduce ? {} : { y: "100%" }} transition={{ duration: reduce ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }} className="bitpin-card-transfer__sheet" role="dialog" aria-modal="true" aria-label={chooser === "source" ? "انتخاب کارت مبدأ" : "انتخاب کارت مقصد"} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (event.key === "Escape") setChooser(null); }}>
+            <span className="bitpin-card-transfer__handle" />
+            <div className="bitpin-card-transfer__sheet-head"><strong>{chooser === "source" ? "انتخاب کارت مبدأ" : "انتخاب کارت مقصد"}</strong><RippleButton type="button" onClick={() => setChooser(null)} aria-label="بستن">×<RippleButtonRipples color="currentColor" /></RippleButton></div>
+            {cardTransferBanks[chooser].map((bank) => {
+              const selected = (chooser === "source" ? source : destination).name === bank.name;
+              return <RippleButton type="button" className="bitpin-card-transfer__option" aria-pressed={selected} key={bank.name} onClick={() => { (chooser === "source" ? setSource : setDestination)(bank); setChooser(null); }}><BankLogo bank={bank.logo} size={30} /><span><strong>{bank.name}</strong><bdi dir="ltr">•••• {bank.number.slice(-4)}</bdi></span>{selected && <CheckCircle size={21} weight="fill" />}<RippleButtonRipples color="currentColor" /></RippleButton>;
+            })}
+          </motion.div>
+        </motion.div>
+      )}</AnimatePresence>
+      <AnimatePresence>{copied && stage === "transfer" && <motion.div role="status" className="bitpin-card-transfer__toast" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: reduce ? 0 : 0.2 }}><CheckCircle size={18} weight="fill" /> شماره کپی شد</motion.div>}</AnimatePresence>
+    </ProductScreen>
+  );
+}
 
 function BankChoiceRow({ bank, name, ending, note, tone, selected = false }) {
   return (

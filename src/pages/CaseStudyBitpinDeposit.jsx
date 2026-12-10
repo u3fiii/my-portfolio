@@ -8,6 +8,7 @@ import BitpinParticipants from "../components/case-study/BitpinParticipants.jsx"
 import BitpinDepositScenarios from "../components/case-study/BitpinDepositScenarios.jsx";
 import {
   BitpinBridgeFigure,
+  BitpinCardTransferFigure,
   BitpinExpectationFigure,
   BitpinGatewayFigure,
   BitpinIterationsFigure,
@@ -85,6 +86,26 @@ export default function CaseStudyBitpinDeposit() {
           users understand why a crypto exchange was asking them to transfer
           money by hand at all?
         </P>
+      </Chapter>
+
+      <Chapter title="Making the transfer visible" nav="Transfer design">
+        <P>
+          We explored asking for the deposit amount first. For up to 10 million
+          tomans, the flow would suggest direct deposit when available, then
+          card-to-card. For larger amounts, it would offer SHEBA and account
+          transfer. The amount would determine which methods were available.
+        </P>
+        <P>
+          We reorganized the transfer screen around a simple question: where is
+          the money coming from, and where is it going? The source appears first,
+          followed by Bitpin’s destination and the details needed to transfer.
+        </P>
+        <P>
+          For card-to-card transfers, bank cards make that relationship visible.
+          For bank transfers, the same structure highlights the destination
+          details. Users can change either bank and copy those details.
+        </P>
+        <BitpinCardTransferFigure />
       </Chapter>
 
       <Chapter title="Bitpin's first usability study" nav="The study">

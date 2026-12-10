@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle } from "@phosphor-icons/react";
+import { CheckCircle, PaperPlaneTilt } from "@phosphor-icons/react";
+import { FlipButton, FlipButtonFront, FlipButtonBack } from "../ui/animate-ui/flip.tsx";
 import LottieIcon, { prefersReducedMotion } from "../ui/LottieIcon.jsx";
 import ThickCaret from "../ui/ThickCaret.jsx";
 import sendAnimation from "../../assets/lottie/Send message.json";
@@ -271,21 +272,24 @@ export default function ContactForm() {
                 </kbd>
                 {FORM.shortcut}
               </span>
-              <button
+              <FlipButton
                 type="submit"
                 disabled={isSubmitting}
+                aria-label={isSubmitting ? FORM.submitting : FORM.submit}
                 onMouseEnter={playSendIcon}
                 onFocus={playSendIcon}
                 onClick={playSendIcon}
-                className={`${FONT_UI} button-ready-bounce cta-pulse inline-flex cursor-pointer w-full items-center justify-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
+                className={`${FONT_UI} w-full cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
               >
-                {isSubmitting ? FORM.submitting : FORM.submit}
-                <LottieIcon
-                  animationData={sendAnimation}
-                  lottieRef={sendLottieRef}
-                  className="h-[1.125rem] w-[1.125rem]"
-                />
-              </button>
+                <FlipButtonFront className="w-full min-w-[155px] gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white">
+                  {isSubmitting ? FORM.submitting : FORM.submit}
+                  <LottieIcon animationData={sendAnimation} lottieRef={sendLottieRef} className="h-[1.125rem] w-[1.125rem]" />
+                </FlipButtonFront>
+                <FlipButtonBack className="w-full min-w-[155px] gap-2 rounded-full bg-zinc-700 px-5 py-2.5 text-sm font-semibold text-white">
+                  {isSubmitting ? FORM.submitting : "Let's talk"}
+                  <PaperPlaneTilt size={18} weight="bold" />
+                </FlipButtonBack>
+              </FlipButton>
             </div>
           </motion.form>
         )}
