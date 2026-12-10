@@ -1205,11 +1205,22 @@ const cardTransferBanks = {
   source: [
     { name: "سامان", logo: "saman", number: "۶۲۱۹ ۸۶۱۰ ۵۹۹۶ ۶۴۰۷", color: "slate" },
     { name: "بلوبانک", logo: "blubank", number: "۶۲۱۹ ۸۶۱۰ ۰۰۰۰ ۳۲۱۸", color: "blue" },
+    { name: "ملت", logo: "mellat", number: "۶۱۰۴ ۳۳۷۷ ۰۰۰۰ ۹۱۲۶", color: "red" },
+    { name: "ملی", logo: "melli", number: "۶۰۳۷ ۹۹۱۸ ۰۰۰۰ ۴۲۸۵", color: "teal" },
   ],
   destination: [
     { name: "گردشگری", logo: "gardeshgari", number: "۵۰۵۴ ۱۶۷۰ ۰۰۲۷ ۲۴۸۵", account: "۲۴۱۴ ۲۱۱۰ ۰۱", iban: "IR ۹۳ ۰۵۶۰ ۰۸۲۰ ۸۸۸۰ ۲۴۱۴ ۲۱۱۰ ۰۱", color: "red" },
-    { name: "بلوبانک", logo: "blubank", number: "۶۲۱۹ ۸۶۱۰ ۰۰۰۰ ۶۴۰۷", account: "۸۷۹۸ ۴۶۴۰ ۰۱", iban: "IR ۲۹ ۰۶۰۰ ۶۴۰۷ ۰۱۰۱ ۸۷۹۸ ۴۶۴۰ ۰۱", color: "blue" },
+    { name: "توسعه تعاون", logo: "tosee-taavon", number: "۵۰۲۹ ۰۸۷۰ ۰۰۱۴ ۵۳۸۴", account: "۱۴۰۸ ۰۷۰۰ ۰۱", iban: "IR ۵۸ ۰۲۲۰ ۰۷۰۰ ۰۱۴۰ ۸۰۷۰ ۰۱", color: "teal" },
+    { name: "تجارت", logo: "tejarat", number: "۶۲۷۳ ۵۳۸۰ ۰۰۰۰ ۲۷۱۴", account: "۰۷۰۰ ۲۷۱۴ ۰۱", iban: "IR ۲۲ ۰۱۸۰ ۰۰۰۰ ۰۷۰۰ ۲۷۱۴ ۰۱", color: "blue" },
+    { name: "سپه", logo: "sepah", number: "۵۸۹۲ ۱۰۱۲ ۴۵۶۷ ۸۹۰۱", account: "۱۲۳۴ ۵۶۷۸ ۰۱", iban: "IR ۴۴ ۰۱۵۰ ۰۰۰۰ ۱۲۳۴ ۵۶۷۸ ۰۱", color: "slate" },
   ],
+};
+
+const cardTransferBankDefaults = {
+  direct: { source: 2, destination: 3 },
+  card: { source: 1, destination: 0 },
+  sheba: { source: 0, destination: 1 },
+  account: { source: 3, destination: 2 },
 };
 
 function DepositInstructions({ method, reduce, bank }) {
@@ -1258,8 +1269,11 @@ function CardTransferScreenContent({ stage, amount, setAmount, method, setMethod
     hidden: { opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 },
     visible: (index = 0) => ({ opacity: 1, y: 0, transition: { duration: reduce ? 0 : 0.35, delay: reduce ? 0 : index * 0.09, ease: [0.22, 1, 0.36, 1] } }),
   };
-  const [source, setSource] = useState(cardTransferBanks.source[0]);
-  const [destination, setDestination] = useState(cardTransferBanks.destination[0]);
+  const [bankSelections, setBankSelections] = useState(() => Object.fromEntries(Object.entries(cardTransferBankDefaults).map(([methodId, pair]) => [methodId, { source: cardTransferBanks.source[pair.source], destination: cardTransferBanks.destination[pair.destination] }])));
+  const activeBankPair = bankSelections[method] ?? bankSelections.card;
+  const source = activeBankPair.source;
+  const destination = activeBankPair.destination;
+  const setSelectedBank = (slot, bank) => setBankSelections((current) => ({ ...current, [method]: { ...current[method], [slot]: bank } }));
   const [chooser, setChooser] = useState(null);
   const [directSubmitted, setDirectSubmitted] = useState(false);
   const directAmountId = useId();
@@ -1366,7 +1380,7 @@ function CardTransferScreenContent({ stage, amount, setAmount, method, setMethod
               <div className="bitpin-card-transfer__sheet-head"><Drawer.Title>{chooser === "source" ? "انتخاب کارت مبدأ" : "انتخاب کارت مقصد"}</Drawer.Title><Drawer.Close aria-label="بستن"><Cancel01 size={20} animateOnHover aria-hidden="true" /></Drawer.Close></div>
               {(cardTransferBanks[chooser] ?? []).map((bank) => {
                 const selected = (chooser === "source" ? source : destination).name === bank.name;
-                return <RippleButton type="button" className="bitpin-card-transfer__option" aria-pressed={selected} key={bank.name} onClick={() => { (chooser === "source" ? setSource : setDestination)(bank); setChooser(null); }}><BankLogo bank={bank.logo} size={30} /><span><strong>{bank.name}</strong><bdi dir="ltr">•••• {bank.number.slice(-4)}</bdi></span>{selected && <CheckmarkCircle02 size={21} aria-hidden="true" />}<RippleButtonRipples color="currentColor" /></RippleButton>;
+                return <RippleButton type="button" className="bitpin-card-transfer__option" aria-pressed={selected} key={bank.name} onClick={() => { setSelectedBank(chooser, bank); setChooser(null); }}><BankLogo bank={bank.logo} size={30} /><span><strong>{bank.name}</strong><bdi dir="ltr">•••• {bank.number.slice(-4)}</bdi></span>{selected && <CheckmarkCircle02 size={21} aria-hidden="true" />}<RippleButtonRipples color="currentColor" /></RippleButton>;
               })}
             </Drawer.Popup>
           </Drawer.Viewport>

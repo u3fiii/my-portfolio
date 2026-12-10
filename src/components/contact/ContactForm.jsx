@@ -286,7 +286,7 @@ export default function ContactForm() {
                 className={`${FONT_UI} w-full cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
               >
                 <FlipButtonFront className="w-full min-w-[155px] gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white">
-                  {isSubmitting ? FORM.submitting : FORM.submit}
+                  {isSubmitting ? FORM.submitting : "Let’s talk"}
                 </FlipButtonFront>
                 <FlipButtonBack className="w-full min-w-[155px] gap-2 rounded-full bg-zinc-700 px-5 py-2.5 text-sm font-semibold text-white">
                   {isSubmitting ? FORM.submitting : FORM.submit}

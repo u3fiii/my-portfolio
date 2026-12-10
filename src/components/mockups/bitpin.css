@@ -1149,7 +1149,7 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-card-transfer__direct svg { color:#00b982; }
 .bitpin-card-transfer__direct p { color:var(--bp-muted); font-size:13px; line-height:1.6; }
 .bitpin-card-transfer__intro { color:var(--bp-muted); font-size:14px; line-height:1.6; margin:0; }
-.bitpin-card-transfer__hint { display:flex; align-items:center; gap:6px; margin:8px 0 0; color:var(--bp-faint); font-size:11px; line-height:1.5; }
+.bitpin-card-transfer__hint { display:flex; align-items:center; gap:6px; margin:0; color:var(--bp-faint); font-size:11px; line-height:1.5; }
 .bitpin-card-transfer__hint svg { flex:none; opacity:.8; }
 .bitpin-card-transfer__stack { display:grid; gap:8px; }
 .bitpin-card-transfer__item { position:relative; display:grid; gap:7px; }
@@ -1158,6 +1158,7 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-physical-card::before { content:""; position:absolute; width:180px; height:180px; inset:-70px auto auto -55px; border:32px solid #ffffff0d; border-radius:50%; pointer-events:none; }
 .bitpin-physical-card--red { background:linear-gradient(125deg,#d14a51,#a42132 65%,#731728); }
 .bitpin-physical-card--blue { background:linear-gradient(125deg,#3975b7,#1a4385 65%,#142a5e); }
+.bitpin-physical-card--teal { background:linear-gradient(125deg,#388f8b,#155c59 65%,#103d3b); }
 .bitpin-physical-card__top { position:relative; display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:700; }
 .bitpin-physical-card__select { display:flex; align-items:center; gap:6px; border:0; padding:0; color:inherit; background:transparent; font:inherit; cursor:pointer; }
 .bitpin-physical-card__select:focus-visible, .bitpin-physical-card__copy:focus-visible { outline:2px solid #fff; outline-offset:3px; border-radius:4px; }
@@ -1248,4 +1249,4 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-steps-widget { padding-top:34px; padding-bottom:18px; }
 .bitpin-steps-nav { gap:21px; }
 .bitpin-card-transfer__stack { margin-top:auto; }
-.bitpin-card-transfer__copy-wrap { margin-top:0; padding-top:8px; }
+.bitpin-card-transfer__copy-wrap { margin-top:0; padding-top:16px; }
