@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle, PaperPlaneTilt } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react";
 import { FlipButton, FlipButtonFront, FlipButtonBack } from "../ui/animate-ui/flip.tsx";
 import LottieIcon, { prefersReducedMotion } from "../ui/LottieIcon.jsx";
 import ThickCaret from "../ui/ThickCaret.jsx";
@@ -37,10 +37,14 @@ export default function ContactForm() {
   const [status, setStatus] = useState("idle");
 
   const sendLottieRef = useRef(null);
+  const sendIconTimer = useRef(null);
   const emailRef = useRef(null);
   const messageRef = useRef(null);
   const playSendIcon = () => {
-    if (!prefersReducedMotion()) sendLottieRef.current?.goToAndPlay(0, true);
+    window.clearTimeout(sendIconTimer.current);
+    if (!prefersReducedMotion()) {
+      sendIconTimer.current = window.setTimeout(() => sendLottieRef.current?.goToAndPlay(0, true), 180);
+    }
   };
 
   const configured = isContactFormConfigured();
@@ -283,11 +287,10 @@ export default function ContactForm() {
               >
                 <FlipButtonFront className="w-full min-w-[155px] gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white">
                   {isSubmitting ? FORM.submitting : FORM.submit}
-                  <LottieIcon animationData={sendAnimation} lottieRef={sendLottieRef} className="h-[1.125rem] w-[1.125rem]" />
                 </FlipButtonFront>
                 <FlipButtonBack className="w-full min-w-[155px] gap-2 rounded-full bg-zinc-700 px-5 py-2.5 text-sm font-semibold text-white">
-                  {isSubmitting ? FORM.submitting : "Let's talk"}
-                  <PaperPlaneTilt size={18} weight="bold" />
+                  {isSubmitting ? FORM.submitting : FORM.submit}
+                  <LottieIcon animationData={sendAnimation} lottieRef={sendLottieRef} className="h-[1.125rem] w-[1.125rem]" />
                 </FlipButtonBack>
               </FlipButton>
             </div>
