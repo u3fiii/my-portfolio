@@ -11,7 +11,7 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .cs-project-team__avatar:hover .cs-project-team__portrait { transform: translateY(-7px) scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .cs-project-team__portrait { transition: none; } }
 .cs-project-team__tooltip { z-index: 300; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border: 1px solid var(--color-zinc-200); border-radius: 10px; background: var(--page-bg); color: var(--color-zinc-900); box-shadow: 0 8px 24px rgb(0 0 0 / 16%); font: 12px/1.4 var(--font-case-ui); white-space: nowrap; }
-.cs-project-team__tooltip span { color: var(--color-zinc-500); text-transform: uppercase; }
+.cs-project-team__tooltip span { color: var(--color-zinc-500); }
 .cs-project-team__arrow { width: 10px; height: 10px; fill: var(--page-bg); }
 .cs-facts:has(+ .cs-project-team) { gap: 0; border-bottom: 1px solid var(--color-zinc-200); }
 .cs-facts:has(+ .cs-project-team) .cs-fact-card { padding: 18px 16px 18px 0; border: 0; border-radius: 0; background: transparent; }
