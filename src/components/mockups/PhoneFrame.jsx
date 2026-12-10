@@ -36,7 +36,7 @@ export default function PhoneFrame({ expandable = false, ...props }) {
   return expandable ? <ExpandablePhoneFrame {...props} /> : <PhoneBezel {...props} />;
 }
 
-function ExpandablePhoneFrame({ width = 220, label, ...props }) {
+function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewOpen, children, ...props }) {
   const inline = useRef(null);
   const enlarged = useRef(null);
   const dialog = useRef(null);
@@ -45,6 +45,7 @@ function ExpandablePhoneFrame({ width = 220, label, ...props }) {
   const placeholder = useRef(null);
   const [host] = useState(() => document.createElement("div"));
   const [previewWidth, setPreviewWidth] = useState(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useLayoutEffect(() => {
     inline.current.append(host);
@@ -61,6 +62,8 @@ function ExpandablePhoneFrame({ width = 220, label, ...props }) {
   }
 
   function openPreview() {
+    onPreviewOpen?.();
+    setPreviewOpen(true);
     const start = host.getBoundingClientRect();
     const copy = host.cloneNode(true);
     copy.setAttribute("aria-hidden", "true");
@@ -81,6 +84,7 @@ function ExpandablePhoneFrame({ width = 220, label, ...props }) {
   }
 
   function closePreview() {
+    setPreviewOpen(false);
     dialog.current.close();
   }
 
@@ -113,7 +117,7 @@ function ExpandablePhoneFrame({ width = 220, label, ...props }) {
         </button>
         <div ref={enlarged} className="mockup-zoom__preview" />
       </dialog>
-      {createPortal(<PhoneBezel {...props} label={label} width={previewWidth ?? width} expanded={previewWidth !== null} />, host)}
+      {createPortal(<PhoneBezel {...props} label={label} width={previewWidth ?? width} expanded={previewWidth !== null}>{previewOpen && expandedChildren ? expandedChildren : children}</PhoneBezel>, host)}
     </div>
   );
 }

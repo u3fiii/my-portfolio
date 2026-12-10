@@ -1554,6 +1554,27 @@ input:-webkit-autofill:focus {
   color: var(--color-zinc-900);
 }
 
+.bitpin-gateway-carousel__root { position:relative; }
+.bitpin-gateway-carousel__viewport { width:min(100%, 460px); margin-inline:auto; overflow:visible; padding:16px 0 8px; touch-action:pan-y pinch-zoom; }
+.bitpin-gateway-carousel__track { display:flex; align-items:center; }
+.bitpin-gateway-carousel__slide { display:flex; flex:0 0 auto; justify-content:center; min-width:0; padding:10px 0; }
+.bitpin-gateway-carousel__tilt { width:232px; transition:filter 450ms ease, opacity 450ms ease; }
+.bitpin-gateway-carousel__slide:not([data-active="true"]) .bitpin-gateway-carousel__tilt { filter:grayscale(1); opacity:.62; }
+.bitpin-gateway-carousel__tilt-content { width:100%; }
+.bitpin-gateway-carousel__arrow { position:absolute; top:50%; z-index:5; display:grid; width:34px; height:34px; place-items:center; transform:translateY(-50%); border:1px solid var(--case-study-border, var(--color-zinc-300)); border-radius:999px; background:var(--case-study-surface, var(--color-white)); color:var(--color-zinc-700); font-size:22px; line-height:1; cursor:pointer; box-shadow:0 3px 12px rgb(0 0 0 / .12); }
+.bitpin-gateway-carousel__arrow--prev { left:2px; }
+.bitpin-gateway-carousel__arrow--next { right:2px; }
+.bitpin-gateway-carousel__arrow:focus-visible { outline:2px solid #00a86b; outline-offset:3px; }
+.bitpin-gateway-carousel__controls { position:relative; z-index:5; display:flex; flex-direction:column; align-items:center; gap:9px; margin-top:7px; color:var(--color-zinc-500); }
+.bitpin-gateway-carousel__dots { display:flex; align-items:center; justify-content:center; gap:8px; }
+.bitpin-gateway-carousel__dots button { width:7px; height:7px; padding:0; border:0; border-radius:999px; background:currentColor; opacity:.34; cursor:pointer; transition:width .25s ease, opacity .25s ease; }
+.bitpin-gateway-carousel__dots button[aria-current="step"] { width:19px; opacity:1; }
+.bitpin-gateway-carousel__current { font-size:12px; line-height:1.4; }
+
+@media (max-width:767px) {
+  .bitpin-gateway-carousel__root { display:none; }
+}
+
 .case-study-phone-sequence {
   display: grid;
   justify-items: center;
