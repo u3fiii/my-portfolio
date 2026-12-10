@@ -1,10 +1,12 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
   useTransform,
 } from "framer-motion";
+import Lottie from "lottie-react";
 import useDesktopScroll from "../../hooks/useDesktopScroll.js";
 import Button from "../ui/Button.jsx";
 import LottiePlayer from "../LottiePlayer.jsx";
@@ -13,6 +15,7 @@ import Section from "../layout/Section.jsx";
 import instagramAnimation from "../../assets/lottie/Instagram_.json";
 import { SOCIAL_ICONS } from "../ui/icons.js";
 import characterMotion from "../../assets/lottie/characterMotion.json";
+import scrollMouse from "../../assets/lottie/scroll-mouse.json";
 import { INTRO, SOCIAL_LINKS, TYPEWRITER_ROLES } from "../../content/me.js";
 
 /**
@@ -63,6 +66,79 @@ function useExitStyle(ref) {
   return desktopScroll && !reduceMotion ? { scale, y, opacity } : undefined;
 }
 
+const SCROLL_HINT_DISMISSED = "hero-scroll-hint-dismissed";
+let scrollHintDismissedInMemory = false;
+
+function wasScrollHintDismissed() {
+  try { return scrollHintDismissedInMemory || sessionStorage.getItem(SCROLL_HINT_DISMISSED) === "1"; }
+  catch { return scrollHintDismissedInMemory; }
+}
+
+function dismissScrollHint() {
+  scrollHintDismissedInMemory = true;
+  try { sessionStorage.setItem(SCROLL_HINT_DISMISSED, "1"); } catch { /* Storage may be unavailable. */ }
+}
+
+function ScrollHint() {
+  const desktop = useDesktopScroll();
+  const reduceMotion = useReducedMotion();
+  const [dismissed, setDismissed] = useState(wasScrollHintDismissed);
+  const [visible, setVisible] = useState(false);
+  const [played, setPlayed] = useState(false);
+
+  useEffect(() => {
+    if (!desktop || dismissed) return undefined;
+    const dismiss = () => {
+      dismissScrollHint();
+      setDismissed(true);
+      setVisible(false);
+    };
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.4) dismiss();
+    };
+    const onClick = (event) => {
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!link) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || (url.hash && url.hash !== "#me")) dismiss();
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("pagehide", dismiss);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("pagehide", dismiss);
+    };
+  }, [desktop, dismissed]);
+
+  useEffect(() => {
+    if (!desktop || reduceMotion || dismissed) {
+      setVisible(false);
+      return undefined;
+    }
+    if (visible) return undefined;
+    const timer = window.setTimeout(() => {
+      setPlayed(true);
+      setVisible(true);
+    }, played ? 5000 : 15000);
+    return () => window.clearTimeout(timer);
+  }, [desktop, reduceMotion, dismissed, visible, played]);
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2">
+      <AnimatePresence>
+        {visible && desktop && !dismissed && !reduceMotion && (
+          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="h-[34px] w-[34px] dark:invert">
+            <Lottie animationData={scrollMouse} loop={false} autoplay onComplete={() => setVisible(false)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export default function Me() {
   const contentRef = useRef(null);
   const exitStyle = useExitStyle(contentRef);
@@ -73,7 +149,7 @@ export default function Me() {
   const buttonsStartStep = 4;
 
   return (
-    <Section id="me" className="justify-center overflow-visible bg-transparent pt-20 pb-12 md:py-0">
+    <Section id="me" className="relative justify-center overflow-visible bg-transparent pt-20 pb-12 md:py-0">
       <motion.div
         ref={contentRef}
         style={exitStyle}
@@ -146,6 +222,7 @@ export default function Me() {
           </nav>
         </div>
       </motion.div>
+      <ScrollHint />
     </Section>
   );
 }

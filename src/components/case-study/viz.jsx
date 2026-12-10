@@ -126,7 +126,7 @@ export function StatCards({ items, title, kicker }) {
           return (
             <div
               key={label}
-              className="flex flex-col rounded-[20px] bg-white p-5 dark:bg-[var(--case-study-soft-card)]"
+              className="flex flex-col p-5"
             >
               <p className="text-[2.25rem] font-semibold leading-none tracking-[-0.03em]" style={{ color: SP.ink }}>
                 <CountUp value={value} active={inView} />

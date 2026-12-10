@@ -1,4 +1,5 @@
-import Lottie from "lottie-react";
+import { useEffect, useRef } from "react";
+import lottie from "lottie-web";
 
 /**
  * @param {object} props
@@ -10,6 +11,21 @@ export default function LottiePlayer({
   className = "",
   ariaLabel,
 }) {
+  const containerRef = useRef(null);
+  useEffect(() => {
+    if (!animationData || !containerRef.current) return undefined;
+    // Lottie modifies its input while preparing paths; each player needs a fresh copy.
+    const player = lottie.loadAnimation({
+      container: containerRef.current,
+      renderer: "svg",
+      loop: true,
+      autoplay: true,
+      animationData: structuredClone(animationData),
+      rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
+    });
+    return () => player.destroy();
+  }, [animationData]);
+
   if (!animationData) return null;
 
   const width = animationData.w ?? 1;
@@ -23,14 +39,7 @@ export default function LottiePlayer({
         ? { role: "img", "aria-label": ariaLabel }
         : { "aria-hidden": true })}
     >
-      <Lottie
-        animationData={animationData}
-        loop
-        autoplay
-        className="h-full w-full"
-        style={{ width: "100%", height: "100%" }}
-        rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
-      />
+      <div ref={containerRef} className="h-full w-full" />
     </div>
   );
 }
