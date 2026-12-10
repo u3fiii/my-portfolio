@@ -94,7 +94,7 @@ function ExpandablePhoneFrame({ width = 220, label, ...props }) {
   }
 
   return (
-    <div className="mockup-zoom" style={{ width, height: (width - bezel * 2) * SCREEN_H / SCREEN_W + bezel * 2 }}>
+    <div className="mockup-zoom" onPointerUp={(event) => event.stopPropagation()} style={{ width, height: (width - bezel * 2) * SCREEN_H / SCREEN_W + bezel * 2 }}>
       <div ref={inline} />
       <button ref={trigger} className="mockup-zoom__trigger" type="button" aria-label={`Enlarge ${label || "screen"}`} aria-haspopup="dialog" onClick={openPreview}>
         <ArrowsOut size={14} weight="light" aria-hidden="true" />
@@ -125,6 +125,7 @@ function PhoneBezel({ width = 220, children, screenClassName = "bg-white", label
   return (
     <div
       className="mockup-phone__bezel relative shrink-0 bg-[var(--mockup-phone-bezel)]"
+      onPointerUp={(event) => event.stopPropagation()}
       style={{
         width,
         height: screenH + bezel * 2,

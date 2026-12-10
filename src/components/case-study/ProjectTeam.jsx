@@ -37,8 +37,7 @@ export default function ProjectTeam({ id }) {
     <div className="cs-project-team">
       <div className="cs-project-team__copy">
         <p className="cs-project-team__label">Project team</p>
-        <p className="cs-project-team__roles">{[...new Set(people.map((person) => person.role))].join(" · ")}</p>
-        <p className="cs-project-team__note">Illustrative portraits</p>
+        <p className="cs-project-team__heading">The people behind the project</p>
       </div>
       <AvatarGroup className="cs-project-team__avatars" invertOverlap translate="-12%" sideOffset={28}>
         {people.map((person) => (
