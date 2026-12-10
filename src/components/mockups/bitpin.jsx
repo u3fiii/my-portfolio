@@ -1214,10 +1214,10 @@ export function CardTransferScreen({ stage, amount, setAmount, method, setMethod
   const numericAmount = Number(amount);
   const smallAmount = numericAmount > 0 && numericAmount <= 10_000_000;
   const methods = [
-    { id: "direct", label: "واریز مستقیم", enabled: smallAmount && directActive },
-    { id: "card", label: "کارت به کارت", enabled: smallAmount },
-    { id: "sheba", label: "شبا", enabled: numericAmount > 10_000_000 },
-    { id: "account", label: "حساب به حساب", enabled: numericAmount > 10_000_000 },
+    { id: "direct", label: "واریز مستقیم" },
+    { id: "card", label: "کارت به کارت" },
+    { id: "sheba", label: "شبا" },
+    { id: "account", label: "حساب به حساب" },
   ];
   const destinationNumber = method === "card" ? destination.number : method === "account" ? destination.account : destination.iban;
 
@@ -1256,7 +1256,7 @@ export function CardTransferScreen({ stage, amount, setAmount, method, setMethod
       <div className="bitpin-card-transfer">
         <div className="bitpin-card-transfer__amount"><span>{numericAmount ? `${faNumber.format(numericAmount)} تومان` : "مبلغ را در صفحه قبل وارد کنید"}</span></div>
         <div className="bitpin-card-transfer__methods" role="group" aria-label="روش انتقال">
-          {methods.map((item) => <RippleButton type="button" key={item.id} disabled={!item.enabled} aria-pressed={method === item.id} onClick={() => { setMethod(item.id); setCopied(false); }}>{item.label}<RippleButtonRipples color="currentColor" /></RippleButton>)}
+          {methods.map((item) => <RippleButton type="button" key={item.id} aria-pressed={method === item.id} onClick={() => { setMethod(item.id); setCopied(false); }}>{item.label}<RippleButtonRipples color="currentColor" /></RippleButton>)}
         </div>
         <motion.div key={method ?? "empty"} className="bitpin-card-transfer__content" initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: reduce ? 0 : 0.075 } } }}>
         {!method ? (
