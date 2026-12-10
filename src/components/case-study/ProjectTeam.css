@@ -3,15 +3,15 @@
 .cs-project-team__label { color: var(--color-zinc-500); font: 600 11px/1.3 var(--font-case-ui); letter-spacing: .08em; text-transform: uppercase; }
 .cs-project-team__heading { margin-top: 9px; color: var(--color-zinc-900); font: 500 18px/1.35 var(--font-case-ui); }
 .cs-project-team__avatars { display: flex; align-items: center; flex: none; padding: 10px 0; }
-.cs-project-team__avatars > div + div { margin-left: -12px; }
-.cs-project-team__avatar { position: relative; width: 48px; height: 48px; border: 3px solid var(--page-bg); border-radius: 50%; background: var(--avatar-color); outline: none; cursor: default; }
+.cs-project-team__avatars > div + div { margin-left: -10px; }
+.cs-project-team__avatar { position: relative; width: 41px; height: 41px; border: 2.5px solid var(--page-bg); border-radius: 50%; background: var(--avatar-color); outline: none; cursor: default; }
 .cs-project-team__avatar:focus-visible { outline: 2px solid var(--color-zinc-700); outline-offset: 3px; }
-.cs-project-team__crop { position: absolute; inset: -16px 0 0; overflow: hidden; clip-path: path("M 0 0 H 42 V 37 A 21 21 0 0 1 0 37 Z"); }
-.cs-project-team__portrait { position: absolute; top: 13px; left: 50%; display: block; width: 58px; height: 58px; margin-left: -29px; background-size: 300% 200%; background-repeat: no-repeat; transform-origin: 50% 100%; transition: transform 300ms cubic-bezier(.2, 1.4, .4, 1); }
+.cs-project-team__crop { position: absolute; inset: -14px 0 0; overflow: hidden; clip-path: path("M 0 0 H 36 V 32 A 18 18 0 0 1 0 32 Z"); }
+.cs-project-team__portrait { position: absolute; top: 11px; left: 50%; display: block; width: 49px; height: 49px; margin-left: -24.5px; background-size: 300% 200%; background-repeat: no-repeat; transform-origin: 50% 100%; transition: transform 300ms cubic-bezier(.2, 1.4, .4, 1); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .cs-project-team__avatar:hover .cs-project-team__portrait { transform: translateY(-7px) scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .cs-project-team__portrait { transition: none; } }
 .cs-project-team__tooltip { z-index: 300; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border: 1px solid var(--color-zinc-200); border-radius: 10px; background: var(--page-bg); color: var(--color-zinc-900); box-shadow: 0 8px 24px rgb(0 0 0 / 16%); font: 12px/1.4 var(--font-case-ui); white-space: nowrap; }
-.cs-project-team__tooltip span { color: var(--color-zinc-500); }
+.cs-project-team__tooltip span { color: var(--color-zinc-500); text-transform: uppercase; }
 .cs-project-team__arrow { width: 10px; height: 10px; fill: var(--page-bg); }
 .cs-facts:has(+ .cs-project-team) { gap: 0; border-bottom: 1px solid var(--color-zinc-200); }
 .cs-facts:has(+ .cs-project-team) .cs-fact-card { padding: 18px 16px 18px 0; border: 0; border-radius: 0; background: transparent; }

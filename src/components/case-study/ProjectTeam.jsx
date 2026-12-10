@@ -1,30 +1,34 @@
 import { AvatarGroup, AvatarGroupTooltip, AvatarGroupTooltipArrow } from "@animate-ui/react/primitives/avatar-group";
 import portraits from "../../assets/illustrations/team-persian.png";
 import bitpinPortraits from "../../assets/illustrations/bitpin-team-adjusted.png";
-import kouroshPortrait from "../../assets/illustrations/kourosh.png";
+import aliPortrait from "../../assets/illustrations/ali.png";
+import kouroshPortrait from "../../assets/illustrations/kourosh-front.png";
 import mohammadrezaPortrait from "../../assets/illustrations/mohammadreza.png";
-import soroushPortrait from "../../assets/illustrations/soroush.png";
-import dalaramPortrait from "../../assets/illustrations/dalaram.png";
-import mojtabaPortrait from "../../assets/illustrations/mojtaba.png";
+import soroushPortrait from "../../assets/illustrations/soroush-front.png";
+import dalaramPortrait from "../../assets/illustrations/dalaram-front.png";
+import noushinPortrait from "../../assets/illustrations/noushin.png";
+import nioushaPortrait from "../../assets/illustrations/niousha-front.png";
+import siavashPortrait from "../../assets/illustrations/siavash-front.png";
+import samyarPortrait from "../../assets/illustrations/samyar-front.png";
 import "./ProjectTeam.css";
 
 const teams = {
   "pindo-secure-purchase": [
-    { name: "Ali", role: "Product designer", portrait: 0, bitpinPortrait: true },
-    { name: "Mohammadreza", role: "Product designer", portrait: 1, image: mohammadrezaPortrait },
-    { name: "Mojtaba", role: "Backend developer", portrait: 3, image: mojtabaPortrait },
+    { name: "Ali", role: "Designer", portrait: 0, image: aliPortrait },
+    { name: "Mohammadreza", role: "Designer", portrait: 1, image: mohammadrezaPortrait },
+    { name: "Noushin", role: "Designer", portrait: 3, image: noushinPortrait },
   ],
   "price-signal": [
-    { name: "Ali", role: "Designer", portrait: 0, bitpinPortrait: true },
+    { name: "Ali", role: "Designer", portrait: 0, image: aliPortrait },
     { name: "Kourosh", role: "Product manager", portrait: 1, image: kouroshPortrait },
-    { name: "Soroush", role: "Designer", portrait: 2, image: soroushPortrait, imageSize: "200% 100%", imagePosition: "left center" },
+    { name: "Soroush", role: "Designer", portrait: 2, image: soroushPortrait },
     { name: "Dalaram", role: "Head of product", portrait: 4, image: dalaramPortrait },
   ],
   "bitpin-deposit": [
-    { name: "Ali", role: "Designer", portrait: 0 },
-    { name: "Niousha", role: "Designer", portrait: 1 },
-    { name: "Siavash", role: "Designer", portrait: 2 },
-    { name: "Samyar", role: "Designer", portrait: 3 },
+    { name: "Ali", role: "Designer", portrait: 0, image: aliPortrait },
+    { name: "Niousha", role: "Designer", portrait: 1, image: nioushaPortrait },
+    { name: "Siavash", role: "Designer", portrait: 2, image: siavashPortrait },
+    { name: "Samyar", role: "Designer", portrait: 3, image: samyarPortrait },
   ],
 };
 
