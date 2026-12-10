@@ -1138,14 +1138,10 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-card-transfer { display:flex; flex:1; min-height:0; flex-direction:column; padding: 12px 20px 24px; gap:10px; }
 .bitpin-card-transfer__amount { display:flex; justify-content:space-between; align-items:center; color:var(--bp-muted); font-size:12px; }
 .bitpin-card-transfer__amount button { border:0; background:transparent; color:var(--bp-green-ink); cursor:pointer; }
-.bitpin-card-transfer__methods { display:flex; gap:8px; overflow-x:auto; margin-inline:-20px; padding:2px 20px; scrollbar-width:none; }
-.bitpin-card-transfer__methods::-webkit-scrollbar { display:none; }
-.bitpin-card-transfer__methods button { flex:none; padding:9px 14px; border:1px solid var(--bp-line); border-radius:999px; color:var(--bp-muted); background:var(--bp-surface); font-size:12px; font-weight:600; white-space:nowrap; cursor:pointer; }
-.bitpin-card-transfer__methods button:disabled { opacity:.3; cursor:not-allowed; }
-.bitpin-card-transfer__methods button[aria-pressed="true"] { color:var(--bp-ink); background:var(--bp-raised); }
-.bitpin-card-transfer__methods button { transition:background-color .2s ease, border-color .2s ease, color .2s ease; }
-@media (hover:hover) { .bitpin-card-transfer__methods button:not(:disabled):hover { background:var(--bp-raised); border-color:var(--bp-muted); color:var(--bp-ink); } }
-.bitpin-card-transfer__methods button:focus-visible { outline:2px solid #00c985; outline-offset:2px; }
+ .bitpin-card-transfer__methods { display:flex; align-items:stretch; gap:0; width:100%; height:46px; overflow:hidden; padding:3px; border:1px solid var(--bp-line); border-radius:12px; background:var(--bp-surface); }
+.bitpin-card-transfer__methods button { display:flex; align-items:center; justify-content:center; text-align:center; flex:1 1 0; min-width:0; padding:0 3px; border:0; border-radius:9px; color:var(--bp-muted); background:transparent; font-size:13px; line-height:1; font-weight:600; white-space:nowrap; cursor:pointer; }
+.bitpin-card-transfer__methods button[aria-selected="true"] { color:var(--bp-ink); }
+.bitpin-card-transfer__methods button:focus-visible { outline:2px solid #00c985; outline-offset:-2px; }
 .bitpin-card-transfer__content { display:flex; flex:1; min-height:0; flex-direction:column; gap:10px; }
 .bitpin-card-transfer__toast { position:absolute; z-index:25; bottom:94px; left:0; right:0; margin-inline:auto; display:flex; align-items:center; gap:8px; width:max-content; max-width:90%; padding:10px 15px; border:1px solid var(--bp-line); border-radius:12px; background:var(--bp-raised); color:var(--bp-ink); font-size:13px; box-shadow:0 6px 24px #0003; }
 .bitpin-card-transfer__toast svg { color:#00b982; }
@@ -1153,7 +1149,9 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-card-transfer__direct svg { color:#00b982; }
 .bitpin-card-transfer__direct p { color:var(--bp-muted); font-size:13px; line-height:1.6; }
 .bitpin-card-transfer__intro { color:var(--bp-muted); font-size:14px; line-height:1.6; margin:0; }
-.bitpin-card-transfer__stack { display:grid; gap:22px; }
+.bitpin-card-transfer__hint { display:flex; align-items:center; gap:6px; margin:8px 0 0; color:var(--bp-faint); font-size:11px; line-height:1.5; }
+.bitpin-card-transfer__hint svg { flex:none; opacity:.8; }
+.bitpin-card-transfer__stack { display:grid; gap:8px; }
 .bitpin-card-transfer__item { position:relative; display:grid; gap:7px; }
 .bitpin-card-transfer__label { color:var(--bp-muted); font-size:12px; font-weight:600; }
 .bitpin-physical-card { position:relative; overflow:hidden; width:100%; min-height:155px; border:1px solid rgba(255,255,255,.2); border-radius:15px; padding:16px; text-align:right; color:#fff; cursor:pointer; box-shadow:0 10px 24px #0002,inset 0 1px 0 #ffffff30; background:linear-gradient(125deg,#434750,#181a1f 65%,#343944); }
@@ -1169,7 +1167,7 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-physical-card__copy { display:grid; place-items:center; flex:none; padding:3px; border:0; color:inherit; background:transparent; cursor:pointer; }
 .bitpin-physical-card__number--sheba { font-size:12px; letter-spacing:0; }
 .bitpin-physical-card__owner { position:relative; display:block; margin-top:7px; font-size:11px; opacity:.8; }
-.bitpin-card-transfer__arrow { position:absolute; bottom:-23px; left:50%; transform:translateX(-50%); z-index:2; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; color:var(--bp-ink); background:var(--bp-bg); border:1px solid var(--bp-line); font-size:20px; }
+.bitpin-card-transfer__arrow { position:absolute; bottom:-19px; left:50%; transform:translateX(-50%); z-index:2; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; color:var(--bp-ink); background:var(--bp-bg); border:1px solid var(--bp-line); font-size:20px; }
 .bitpin-card-transfer__copy { display:flex; justify-content:center; align-items:center; gap:8px; width:100%; min-height:52px; margin-top:auto; border:0; border-radius:12px; background:#00c985; color:#071a14; font-weight:700; cursor:pointer; }
 .bitpin-card-transfer__overlay { position:absolute; inset:0; z-index:20; display:flex; align-items:flex-end; background:#0009; }
 .bitpin-card-transfer__sheet { width:100%; padding:12px 20px 28px; border-radius:24px 24px 0 0; background:var(--bp-sheet); color:var(--bp-ink); box-shadow:0 -8px 32px #0003; }
@@ -1189,3 +1187,65 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-sheba-toast__content h2 { margin:0; font:inherit; }
 .bitpin-sheba-toast__content[data-behind] { opacity:0; }
 .bitpin-sheba-toast__content[data-expanded] { opacity:1; }
+
+.bitpin-card-transfer__tabs { display:flex; flex:1; min-height:0; flex-direction:column; gap:10px; }
+.bitpin-card-transfer__panels { flex:1; min-height:0; }
+.bitpin-card-transfer__highlight { inset:0; border:1px solid var(--bp-line); border-radius:9px; background:var(--bp-raised); pointer-events:none; }
+.bitpin-card-transfer__methods button { position:relative; isolation:isolate; background:transparent; border-color:transparent; z-index:1; }
+
+.bitpin-direct-field { display:grid; gap:8px; }
+.bitpin-direct-select { display:flex; align-items:center; gap:10px; width:100%; min-height:58px; padding:10px 12px; border:1px solid var(--bp-line); border-radius:12px; background:var(--bp-raised); color:var(--bp-ink); text-align:right; cursor:pointer; }
+.bitpin-direct-select > span:nth-child(2) { display:grid; flex:1; gap:2px; }
+.bitpin-direct-select bdi { color:var(--bp-muted); font-size:12px; }
+.bitpin-direct-action { margin-top:auto; padding-top:24px; }
+.bitpin-direct-action button:disabled { opacity:.4; cursor:not-allowed; }
+.bitpin-direct-feedback { color:var(--bp-muted); font-size:12px; text-align:center; margin-bottom:10px; }
+
+/* The connector sits in a matching circular cutout on both cards. */
+.bitpin-card-transfer__item + .bitpin-card-transfer__item > .bitpin-card-transfer__label { display:none; }
+.bitpin-card-transfer__item:first-child .bitpin-physical-card { -webkit-mask-image:radial-gradient(circle 22px at 50% calc(100% + 4px), transparent 98%, #000 100%); mask-image:radial-gradient(circle 22px at 50% calc(100% + 4px), transparent 98%, #000 100%); }
+.bitpin-card-transfer__item + .bitpin-card-transfer__item .bitpin-physical-card { -webkit-mask-image:radial-gradient(circle 22px at 50% -4px, transparent 98%, #000 100%); mask-image:radial-gradient(circle 22px at 50% -4px, transparent 98%, #000 100%); }
+
+.bitpin-card-transfer__backdrop { position:absolute; inset:0; z-index:20; background:#0009; }
+.bitpin-card-transfer__drawer-viewport { position:absolute; inset:0; z-index:21; display:flex; align-items:flex-end; pointer-events:none; }
+.bitpin-card-transfer__drawer-viewport .bitpin-card-transfer__sheet { pointer-events:auto; touch-action:none; }
+
+.bitpin-deposit-steps { position:relative; display:grid; gap:11px; margin:0; padding:10px 0 14px; list-style:none; }
+.bitpin-deposit-steps li { position:relative; display:flex; align-items:flex-start; gap:9px; color:var(--bp-muted); font-size:11px; line-height:1.55; }
+.bitpin-deposit-steps__line { display:none; }
+.bitpin-deposit-steps__dot { position:relative; flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:7px; background:var(--bp-raised); color:var(--bp-ink); font-size:12px; font-weight:600; }
+
+.bitpin-deposit-steps__text { display:grid; gap:2px; min-width:0; }
+.bitpin-deposit-steps__text strong { color:var(--bp-ink); font-size:13px; font-weight:600; }
+.bitpin-deposit-steps__text small { color:var(--bp-muted); font-size:11px; line-height:1.5; }
+
+.bitpin-deposit-steps li { align-items:center; gap:11px; }
+.bitpin-deposit-steps__text strong { font-size:13px; }
+
+.bitpin-steps-widget { padding:10px 6px 14px 0; }
+.bitpin-steps-nav { display:flex; flex-direction:column; gap:11px; width:100%; }
+.bitpin-steps-item { display:block; flex:none; width:100%; }
+.bitpin-steps-trigger { display:flex; width:100%; gap:19px; text-align:right; align-items:center; border:0; background:transparent; color:var(--bp-ink); cursor:pointer; padding:0; }
+.bitpin-steps-indicator { width:28px; height:28px; background:var(--bp-raised); color:var(--bp-ink); border-radius:7px; box-shadow:none; }
+.bitpin-steps-indicator[data-state=active] { background:var(--bp-ink); color:var(--bp-bg); outline:2px solid var(--bp-muted); outline-offset:3px; }
+.bitpin-steps-indicator[data-state=completed] { background:var(--bp-raised); color:var(--bp-ink); }
+.bitpin-steps-copy { display:grid; flex:1; gap:2px; min-width:0; }
+.bitpin-steps-copy h3 { margin:0; color:var(--bp-ink); font-size:13px; font-weight:500; }
+.bitpin-steps-copy [data-slot=stepper-description] { color:var(--bp-muted); font-size:11px; font-weight:400; line-height:1.5; }
+
+.bitpin-steps-item:not([data-state="active"]) .bitpin-steps-copy h3 { color:var(--bp-muted); }
+.bitpin-steps-item[data-state="active"] .bitpin-steps-copy h3 { color:var(--bp-ink); }
+.bitpin-steps-item[data-state="active"] .bitpin-steps-copy [data-slot="stepper-description"] { color:var(--bp-ink); opacity:.8; }
+
+.bitpin-direct-amount-words { color:var(--bp-muted); font-size:12px; line-height:1.5; padding-inline-start:8px; }
+
+.bitpin-direct-note { margin:4px 0 10px; padding:12px; border-radius:12px; background:var(--bp-surface); color:var(--bp-muted); font-size:12px; line-height:1.7; }
+.bitpin-card-transfer__panels { display:flex; flex-direction:column; }
+.bitpin-card-transfer__panels > [data-slot="tabs-content"][data-state="active"] { display:flex; flex:1; min-height:0; flex-direction:column; overflow:visible !important; }
+.bitpin-card-transfer__panels > [data-slot="tabs-content"][data-state="inactive"] { display:none; }
+.bitpin-card-transfer__content { flex:1; }
+.bitpin-card-transfer__copy-wrap { margin-top:auto; padding-top:14px; }
+.bitpin-steps-widget { padding-top:34px; padding-bottom:18px; }
+.bitpin-steps-nav { gap:21px; }
+.bitpin-card-transfer__stack { margin-top:auto; }
+.bitpin-card-transfer__copy-wrap { margin-top:0; padding-top:8px; }

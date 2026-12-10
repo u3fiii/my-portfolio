@@ -61,16 +61,18 @@ export function BitpinCardTransferFigure() {
   const [method, setMethod] = useState("card");
   const directActive = false;
 
-  useEffect(() => {
-    const value = Number(amount);
+  function setInitialAmount(nextAmount) {
+    setAmount(nextAmount);
+    const value = Number(nextAmount);
     setMethod(value > 0 ? (value <= 10_000_000 ? (directActive ? "direct" : "card") : "sheba") : null);
-  }, [amount, directActive]);
+  }
 
   return (
     <figure className="case-study-block case-study__ui case-study-phones">
       <p className="case-study-phones__title">Choose an amount and explore the transfer</p>
       <div className="case-study-phones__row case-study-phones__row--labeled">
-        <Column label="Enter an amount" phone={<PhoneFrame expandable width={240} label="Deposit amount" interactive><CardTransferScreen stage="amount" amount={amount} setAmount={setAmount} method={method} setMethod={setMethod} directActive={directActive} /></PhoneFrame>} />
+        <Column label="Wallet" phone={<PhoneFrame expandable width={240} label="Wallet"><WalletScreen /></PhoneFrame>} />
+        <Column label="Enter an amount" phone={<PhoneFrame expandable width={240} label="Deposit amount" interactive><CardTransferScreen stage="amount" amount={amount} setAmount={setInitialAmount} method={method} setMethod={setMethod} directActive={directActive} /></PhoneFrame>} />
         <Column label="Choose a method" phone={<PhoneFrame expandable width={240} label="Deposit methods" interactive><CardTransferScreen stage="transfer" amount={amount} setAmount={setAmount} method={method} setMethod={setMethod} directActive={directActive} /></PhoneFrame>} />
       </div>
     </figure>
