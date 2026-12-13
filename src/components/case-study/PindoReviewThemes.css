@@ -1,0 +1,358 @@
+.pindo-review-themes { width:100%; overflow:hidden; padding:24px 12px 30px; }
+.pindo-review-themes__pile { position:relative; width:min(100%, 900px); min-height:430px; margin:auto; }
+.pindo-review-themes__card { position:absolute; width:39%; min-width:240px; padding:18px 20px; border:1px solid color-mix(in srgb, var(--color-zinc-900) 11%, transparent); border-radius:14px; color:var(--color-zinc-900); background:var(--color-zinc-100); box-shadow:0 12px 35px rgba(0,0,0,.14); transform-origin:center; }
+html.dark .pindo-review-themes__card { background:#1b1b1e; border-color:rgba(255,255,255,.09); box-shadow:0 16px 38px rgba(0,0,0,.3); }
+.pindo-review-themes__card--1 { top:3%; left:5%; z-index:1; }
+.pindo-review-themes__card--2 { top:7%; right:6%; z-index:2; }
+.pindo-review-themes__card--3 { top:35%; left:30%; z-index:3; }
+.pindo-review-themes__card--4 { top:58%; left:4%; z-index:4; }
+.pindo-review-themes__card--5 { top:64%; right:3%; z-index:5; }
+.pindo-review-themes__identity { display:flex; align-items:center; gap:10px; }
+.pindo-review-themes__identity > div { display:grid; gap:1px; }
+.pindo-review-themes__identity strong { font-size:12px; font-weight:600; }
+.pindo-review-themes__identity div span { color:var(--color-zinc-500); font-size:10px; }
+.pindo-review-themes__avatar { display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:50%; font-size:13px; font-weight:600; color:#5b587e; background:#e4e0f3; }
+.pindo-review-themes__card--2 .pindo-review-themes__avatar,.pindo-review-themes__card--5 .pindo-review-themes__avatar { color:#74583b; background:#f0e2d0; }
+.pindo-review-themes__card--3 .pindo-review-themes__avatar { color:#406a65; background:#d5ebe5; }
+.pindo-review-themes__copy { margin-top:14px; }
+.pindo-review-themes__copy > span { color:var(--color-zinc-500); font-size:11px; }
+.pindo-review-themes__copy p { margin:5px 0 0; font-size:13px; line-height:1.55; }
+@media (max-width:640px) {
+ .pindo-review-themes { padding-inline:0; }
+ .pindo-review-themes__pile { min-height:680px; }
+ .pindo-review-themes__card { width:81%; min-width:0; padding:14px 16px; }
+ .pindo-review-themes__card--1 { top:0; left:3%; }
+ .pindo-review-themes__card--2 { top:18%; right:2%; }
+ .pindo-review-themes__card--3 { top:37%; left:3%; }
+ .pindo-review-themes__card--4 { top:56%; right:2%; left:auto; }
+ .pindo-review-themes__card--5 { top:76%; left:3%; right:auto; }
+}
+
+.pindo-review-themes__pile { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:stretch; min-height:0; padding:24px 12px; }
+.pindo-review-themes__card { position:relative; inset:auto; width:auto; min-width:0; z-index:auto; transform-origin:center bottom; }
+.pindo-review-themes__card:nth-child(3n+2) { margin-top:14px; margin-bottom:-14px; }
+.pindo-review-themes__card:nth-child(3n) { margin-top:5px; margin-bottom:-5px; }
+@media (max-width:640px) {
+ .pindo-review-themes__pile { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:18px 4px; min-height:0; }
+ .pindo-review-themes__card { inset:auto; width:auto; min-width:0; padding:14px 12px; }
+ .pindo-review-themes__card:nth-child(n) { margin:0; }
+ .pindo-review-themes__card:nth-child(even) { margin-top:10px; margin-bottom:-10px; }
+}
+@media (max-width:380px) { .pindo-review-themes__pile { grid-template-columns:1fr; } .pindo-review-themes__card:nth-child(n) { margin:0; } }
+
+/* Cards settle in overlapping tiers, widest at the base. */
+.pindo-review-themes__pile { display:block; position:relative; height:780px; padding:0; }
+.pindo-review-themes__card { position:absolute; width:30%; min-width:0; margin:0 !important; inset:auto; }
+.pindo-review-themes__card:nth-child(1) { left:2%; bottom:0; z-index:1; }
+.pindo-review-themes__card:nth-child(2) { left:24%; bottom:3px; z-index:2; }
+.pindo-review-themes__card:nth-child(3) { left:47%; bottom:0; z-index:3; }
+.pindo-review-themes__card:nth-child(4) { left:69%; bottom:4px; z-index:4; }
+.pindo-review-themes__card:nth-child(5) { left:8%; bottom:125px; z-index:5; }
+.pindo-review-themes__card:nth-child(6) { left:30%; bottom:132px; z-index:6; }
+.pindo-review-themes__card:nth-child(7) { left:52%; bottom:127px; z-index:7; }
+.pindo-review-themes__card:nth-child(8) { left:64%; bottom:260px; z-index:8; }
+.pindo-review-themes__card:nth-child(9) { left:16%; bottom:260px; z-index:9; }
+.pindo-review-themes__card:nth-child(10) { left:39%; bottom:266px; z-index:10; }
+.pindo-review-themes__card:nth-child(11) { left:25%; bottom:395px; z-index:11; }
+.pindo-review-themes__card:nth-child(12) { left:46%; bottom:410px; z-index:12; }
+@media (max-width:640px) {
+ .pindo-review-themes__pile { display:block; height:1100px; padding:0; }
+ .pindo-review-themes__card { position:absolute; width:57%; min-width:0; margin:0 !important; }
+ .pindo-review-themes__card:nth-child(1) { left:0; bottom:0; }
+ .pindo-review-themes__card:nth-child(2) { left:42%; bottom:5px; }
+ .pindo-review-themes__card:nth-child(3) { left:4%; bottom:142px; }
+ .pindo-review-themes__card:nth-child(4) { left:38%; bottom:147px; }
+ .pindo-review-themes__card:nth-child(5) { left:1%; bottom:284px; }
+ .pindo-review-themes__card:nth-child(6) { left:41%; bottom:289px; }
+ .pindo-review-themes__card:nth-child(7) { left:4%; bottom:426px; }
+ .pindo-review-themes__card:nth-child(8) { left:38%; bottom:431px; }
+ .pindo-review-themes__card:nth-child(9) { left:3%; bottom:568px; }
+ .pindo-review-themes__card:nth-child(10) { left:39%; bottom:573px; }
+ .pindo-review-themes__card:nth-child(11) { left:10%; bottom:710px; }
+ .pindo-review-themes__card:nth-child(12) { left:32%; bottom:755px; }
+}
+/* Wide, compact cards form a loose overlapping mound. */
+.pindo-review-themes__pile { width:min(100%, 1050px); height:590px; }
+.pindo-review-themes__card { width:35%; padding:12px 15px; border-radius:10px; }
+.pindo-review-themes__identity { gap:8px; }
+.pindo-review-themes__avatar { width:27px; height:27px; font-size:11px; }
+.pindo-review-themes__identity strong { font-size:11px; }
+.pindo-review-themes__identity div span { font-size:9px; }
+.pindo-review-themes__copy { margin-top:8px; }
+.pindo-review-themes__copy > span { font-size:10px; }
+.pindo-review-themes__copy p { margin-top:3px; font-size:12px; line-height:1.4; }
+.pindo-review-themes__card:nth-child(1) { left:0; bottom:0; }
+.pindo-review-themes__card:nth-child(2) { left:30%; bottom:0; }
+.pindo-review-themes__card:nth-child(3) { left:63%; bottom:0; }
+.pindo-review-themes__card:nth-child(4) { left:5%; bottom:83px; }
+.pindo-review-themes__card:nth-child(5) { left:38%; bottom:90px; }
+.pindo-review-themes__card:nth-child(6) { left:64%; bottom:87px; }
+.pindo-review-themes__card:nth-child(7) { left:1%; bottom:175px; }
+.pindo-review-themes__card:nth-child(8) { left:29%; bottom:170px; }
+.pindo-review-themes__card:nth-child(9) { left:60%; bottom:180px; }
+.pindo-review-themes__card:nth-child(10) { left:7%; bottom:265px; }
+.pindo-review-themes__card:nth-child(11) { left:38%; bottom:275px; }
+.pindo-review-themes__card:nth-child(12) { left:24%; bottom:355px; }
+@media (max-width:640px) {
+ .pindo-review-themes__pile { height:750px; }
+ .pindo-review-themes__card { width:69%; padding:11px 12px; }
+ .pindo-review-themes__card:nth-child(1) { left:0; bottom:0; }
+ .pindo-review-themes__card:nth-child(2) { left:30%; bottom:3px; }
+ .pindo-review-themes__card:nth-child(3) { left:2%; bottom:85px; }
+ .pindo-review-themes__card:nth-child(4) { left:29%; bottom:90px; }
+ .pindo-review-themes__card:nth-child(5) { left:0; bottom:170px; }
+ .pindo-review-themes__card:nth-child(6) { left:31%; bottom:175px; }
+ .pindo-review-themes__card:nth-child(7) { left:3%; bottom:255px; }
+ .pindo-review-themes__card:nth-child(8) { left:28%; bottom:260px; }
+ .pindo-review-themes__card:nth-child(9) { left:1%; bottom:340px; }
+ .pindo-review-themes__card:nth-child(10) { left:30%; bottom:345px; }
+ .pindo-review-themes__card:nth-child(11) { left:5%; bottom:430px; }
+ .pindo-review-themes__card:nth-child(12) { left:27%; bottom:475px; }
+}
+
+/* A wider, lower pile: three loose tiers. */
+.pindo-review-themes__pile { height:360px; }
+.pindo-review-themes__card:nth-child(n) { width:32%; }
+.pindo-review-themes__card:nth-child(1) { left:0; bottom:0; }
+.pindo-review-themes__card:nth-child(2) { left:34%; bottom:2px; }
+.pindo-review-themes__card:nth-child(3) { left:68%; bottom:0; }
+.pindo-review-themes__card:nth-child(4) { left:6%; bottom:91px; }
+.pindo-review-themes__card:nth-child(5) { left:38%; bottom:94px; }
+.pindo-review-themes__card:nth-child(6) { left:66%; bottom:92px; }
+.pindo-review-themes__card:nth-child(7) { left:18%; bottom:183px; }
+.pindo-review-themes__card:nth-child(8) { left:51%; bottom:181px; }
+@media (max-width:640px) {
+ .pindo-review-themes__pile { height:440px; }
+ .pindo-review-themes__card:nth-child(n) { width:49%; }
+ .pindo-review-themes__card:nth-child(1) { left:0; bottom:0; }
+ .pindo-review-themes__card:nth-child(2) { left:27%; bottom:5px; }
+ .pindo-review-themes__card:nth-child(3) { left:51%; bottom:0; }
+ .pindo-review-themes__card:nth-child(4) { left:2%; bottom:115px; }
+ .pindo-review-themes__card:nth-child(5) { left:27%; bottom:120px; }
+ .pindo-review-themes__card:nth-child(6) { left:50%; bottom:115px; }
+ .pindo-review-themes__card:nth-child(7) { left:12%; bottom:235px; }
+ .pindo-review-themes__card:nth-child(8) { left:40%; bottom:238px; }
+}
+
+/* Extra overlapping cards keep the three-tier silhouette while breaking the grid. */
+.pindo-review-themes__card:nth-child(9) { width:29%; left:2%; bottom:40px; z-index:9; }
+.pindo-review-themes__card:nth-child(10) { width:31%; left:42%; bottom:47px; z-index:10; }
+.pindo-review-themes__card:nth-child(11) { width:29%; left:4%; bottom:145px; z-index:11; }
+.pindo-review-themes__card:nth-child(12) { width:30%; left:58%; bottom:149px; z-index:12; }
+@media (max-width:640px) {
+ .pindo-review-themes__card:nth-child(9) { width:49%; left:0; bottom:54px; }
+ .pindo-review-themes__card:nth-child(10) { width:49%; left:48%; bottom:58px; }
+ .pindo-review-themes__card:nth-child(11) { width:49%; left:3%; bottom:174px; }
+ .pindo-review-themes__card:nth-child(12) { width:49%; left:46%; bottom:179px; }
+}
+
+/* Loose, asymmetrical three-tier composition. */
+.pindo-review-themes__card:nth-child(1) { left:0; bottom:5px; }
+.pindo-review-themes__card:nth-child(2) { left:29%; bottom:0; }
+.pindo-review-themes__card:nth-child(3) { left:67%; bottom:4px; }
+.pindo-review-themes__card:nth-child(4) { left:5%; bottom:95px; }
+.pindo-review-themes__card:nth-child(5) { left:38%; bottom:91px; }
+.pindo-review-themes__card:nth-child(6) { left:66%; bottom:88px; }
+.pindo-review-themes__card:nth-child(7) { left:17%; bottom:181px; }
+.pindo-review-themes__card:nth-child(8) { left:48%; bottom:190px; }
+.pindo-review-themes__card:nth-child(9) { width:29%; left:1%; bottom:52px; }
+.pindo-review-themes__card:nth-child(10) { width:30%; left:60%; bottom:46px; }
+@media (max-width:640px) {
+ .pindo-review-themes__card:nth-child(1) { left:0; bottom:3px; }
+ .pindo-review-themes__card:nth-child(2) { left:26%; bottom:0; }
+ .pindo-review-themes__card:nth-child(3) { left:51%; bottom:4px; }
+ .pindo-review-themes__card:nth-child(4) { left:3%; bottom:116px; }
+ .pindo-review-themes__card:nth-child(5) { left:27%; bottom:121px; }
+ .pindo-review-themes__card:nth-child(6) { left:50%; bottom:112px; }
+ .pindo-review-themes__card:nth-child(7) { left:10%; bottom:234px; }
+ .pindo-review-themes__card:nth-child(8) { left:40%; bottom:241px; }
+ .pindo-review-themes__card:nth-child(9) { left:0; bottom:55px; }
+ .pindo-review-themes__card:nth-child(10) { left:48%; bottom:57px; }
+}
+
+@font-face { font-family:"Pindo Review IRANSans"; src:url("../wallgold-demo/source/fonts/IRANSansXFaNum-Regular.woff2") format("woff2"); font-weight:400; font-display:swap; }
+@font-face { font-family:"Pindo Review IRANSans"; src:url("../wallgold-demo/source/fonts/IRANSansXFaNum-DemiBold.woff2") format("woff2"); font-weight:600; font-display:swap; }
+.pindo-review-themes__card { font-family:"Pindo Review IRANSans",Tahoma,sans-serif; text-align:right; }
+.pindo-review-themes__stars { display:flex; justify-content:flex-end; gap:2px; margin-top:5px; font-size:12px; line-height:1; color:color-mix(in srgb, var(--color-zinc-900) 18%, transparent); }
+.pindo-review-themes__stars [data-filled] { color:#efad29; }
+
+.pindo-review-themes__identity .pindo-review-themes__stars { margin-top:3px; justify-content:flex-end; gap:1px; font-size:6px; }
+.pindo-review-themes__identity .pindo-review-themes__stars span { font-size:inherit; }
+
+.pindo-review-themes__identity strong { font-size:10px; }
+.pindo-review-themes__identity .pindo-review-themes__stars { font-size:8px; }
+.pindo-review-themes__copy p { font-size:10px; line-height:1.75; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.pindo-review-themes__tag { display:inline-block; padding:2px 6px; border-radius:5px; font-size:9px !important; color:#4e82bf !important; background:rgba(78,143,214,.12); }
+.pindo-review-themes__tag--1 { color:#b66854 !important; background:rgba(218,117,91,.12); }
+.pindo-review-themes__tag--2 { color:#a17a30 !important; background:rgba(214,165,65,.14); }
+.pindo-review-themes__tag--3 { color:#5f9b82 !important; background:rgba(95,165,130,.13); }
+.pindo-review-themes__tag--4 { color:#9877bb !important; background:rgba(150,112,190,.13); }
+
+/* High-contrast topic labels remain readable in both themes. */
+.pindo-review-themes__tag { font-weight:700; padding:3px 8px; color:#fff !important; background:#316dcc; }
+.pindo-review-themes__tag--1 { color:#fff !important; background:#c84c38; }
+.pindo-review-themes__tag--2 { color:#302000 !important; background:#ffc34a; }
+.pindo-review-themes__tag--3 { color:#fff !important; background:#167b60; }
+.pindo-review-themes__tag--4 { color:#fff !important; background:#8150ad; }
+
+/* The portrait is a separate layer so it can react to the card landing. */
+.pindo-review-themes__avatar { position:relative; display:block; overflow:visible; background:#dbe7f3; }
+.pindo-review-themes__card:nth-child(3n + 2) .pindo-review-themes__avatar { background:#eee2d8; }
+.pindo-review-themes__card:nth-child(3n) .pindo-review-themes__avatar { background:#daeae2; }
+.pindo-review-themes__avatar-portrait { position:absolute; width:120%; height:120%; left:-10%; bottom:0; background-repeat:no-repeat; background-size:500% 200%; transform-origin:50% 90%; pointer-events:none; }
+/* Keep the lower half inside the circular silhouette while allowing hair above it. */
+.pindo-review-themes__avatar { clip-path:polygon(0 -70%, 100% -70%, 100% 50%, 98% 60%, 96% 69%, 91% 78%, 85% 85%, 78% 91%, 69% 96%, 60% 98%, 50% 100%, 40% 98%, 31% 96%, 22% 91%, 15% 85%, 9% 78%, 4% 69%, 2% 60%, 0 50%); }
+.pindo-review-themes__identity > .pindo-review-themes__tag { margin-inline-start:auto; flex:none; }
+.pindo-review-themes__copy { margin-top:7px; }
+.pindo-review-themes__copy p { margin:0; }
+/* Let the soft card shadows fade beyond the pile instead of clipping. */
+.pindo-review-themes { overflow:visible; }
+.pindo-review-themes__tag { font-size:7.2px !important; padding:2px 6px; }
+.pindo-review-themes__copy p { font-size:8px; line-height:1.75; min-height:4.2em; }
+.pindo-review-themes__card { cursor:grab; touch-action:pan-y; user-select:none; }
+@media (prefers-reduced-motion: reduce) { .pindo-review-themes__card { cursor:default; } }
+/* The falling layer owns the entrance; interaction moves only its inner surface. */
+.pindo-review-themes__card, html.dark .pindo-review-themes__card { padding:0; border:0; background:transparent; box-shadow:none; cursor:default; }
+.pindo-review-themes__surface { padding:12px 15px; border:1px solid color-mix(in srgb, var(--color-zinc-900) 11%, transparent); border-radius:10px; background:var(--color-zinc-100); box-shadow:0 12px 35px rgba(0,0,0,.14); cursor:grab; touch-action:pan-y; }
+html.dark .pindo-review-themes__surface { background:#1b1b1e; border-color:rgba(255,255,255,.09); box-shadow:0 16px 38px rgba(0,0,0,.3); }
+@media (max-width:640px) { .pindo-review-themes__surface { padding:11px 12px; } }
+@media (prefers-reduced-motion: reduce) { .pindo-review-themes__surface { cursor:default; } }
+/* Hold the active card above every hover layer until the drag ends. */
+.pindo-review-themes__card[data-dragging] { z-index:40 !important; }
+.pindo-review-themes__surface { transition:box-shadow 240ms ease; }
+.pindo-review-themes__surface:hover, .pindo-review-themes__card[data-dragging] .pindo-review-themes__surface { box-shadow:0 18px 42px rgba(0,0,0,.2); }
+html.dark .pindo-review-themes__surface:hover, html.dark .pindo-review-themes__card[data-dragging] .pindo-review-themes__surface { box-shadow:0 20px 46px rgba(0,0,0,.38); }
+.pindo-review-themes { position:relative; isolation:isolate; }
+.pindo-review-themes__store-art { position:absolute; z-index:-1; pointer-events:none; user-select:none; width:min(100%, 1120px); height:350px; object-fit:contain; left:50%; top:8px; transform:translateX(-50%); opacity:.24; filter:saturate(.8) blur(1px); }
+html.dark .pindo-review-themes__store-art { opacity:.32; filter:saturate(.85) brightness(.9) blur(1px); }
+@media (max-width:640px) { .pindo-review-themes__store-art { width:115%; height:280px; top:60px; opacity:.2; } }
+/* Leave room for the store icons to peek above the review pile. */
+.pindo-review-themes { padding-top:120px; }
+.pindo-review-themes__store-art { top:0; height:310px; opacity:.52; filter:saturate(.85) blur(.4px); }
+html.dark .pindo-review-themes__store-art { opacity:.58; filter:saturate(.85) brightness(.95) blur(.4px); }
+@media (max-width:640px) {
+ .pindo-review-themes { padding-top:90px; }
+ .pindo-review-themes__store-art { top:0; height:225px; opacity:.48; }
+}
+.pindo-review-themes__store-scene { position:absolute; z-index:-1; pointer-events:none; inset:0 0 auto; height:200px; }
+.pindo-review-themes__store-icon { position:absolute; top:-22px; left:calc(50% - 165px); width:210px; height:210px; background-repeat:no-repeat; background-size:200% 100%; background-position:left center; opacity:.65; filter:saturate(.85); }
+.pindo-review-themes__store-icon--myket { left:calc(50% - 2px); top:0; width:175px; height:175px; background-position:right center; }
+html.dark .pindo-review-themes__store-icon { filter:saturate(.9) brightness(.9); }
+@media (max-width:640px) {
+ .pindo-review-themes__store-icon { left:calc(50% - 120px); width:150px; height:150px; top:-12px; }
+ .pindo-review-themes__store-icon--myket { left:calc(50% - 2px); width:125px; height:125px; top:5px; }
+}
+/* Softer, slightly larger marks overlap and tuck behind the reviews. */
+.pindo-review-themes__store-scene { opacity:.5; }
+html.dark .pindo-review-themes__store-scene { opacity:.58; }
+.pindo-review-themes__store-icon { width:231px; height:231px; top:-8px; left:calc(50% - 165px); }
+.pindo-review-themes__store-icon--myket { width:193px; height:193px; top:14px; left:calc(50% - 40px); }
+@media (max-width:640px) {
+ .pindo-review-themes__store-icon { width:165px; height:165px; top:0; left:calc(50% - 120px); }
+ .pindo-review-themes__store-icon--myket { width:138px; height:138px; top:17px; left:calc(50% - 30px); }
+}
+.pindo-review-themes__store-icon { top:4px; }
+.pindo-review-themes__store-icon--myket { top:26px; }
+@media (max-width:640px) {
+ .pindo-review-themes__store-icon { top:12px; }
+ .pindo-review-themes__store-icon--myket { top:29px; }
+}
+.pindo-review-themes__store-scene, html.dark .pindo-review-themes__store-scene { opacity:1; }
+.pindo-review-themes__store-icon, html.dark .pindo-review-themes__store-icon { filter:none; }
+.pindo-review-themes__avatar-reaction { position:absolute; inset:0; display:block; }
+.pindo-review-themes__avatar-portrait { display:block; transition:transform 300ms cubic-bezier(.2, 1.4, .4, 1); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .pindo-review-themes__surface:hover .pindo-review-themes__avatar-portrait { transform:translateY(-5px) scale(1.02); }
+}
+/* Extra portrait below the circular crop keeps the avatar filled during a jump. */
+.pindo-review-themes__avatar-portrait { width:145%; height:145%; left:-22.5%; bottom:-23%; transition:none; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .pindo-review-themes__surface:hover .pindo-review-themes__avatar-portrait { transform:none; animation:pindo-review-avatar-jump 520ms cubic-bezier(.2,.8,.25,1) both; }
+}
+@keyframes pindo-review-avatar-jump {
+ 0%, 100% { transform:translateY(0) scale(1); }
+ 38% { transform:translateY(-5px) scale(1.02); }
+ 68% { transform:translateY(1px) scale(.99); }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .pindo-review-themes__surface:hover .pindo-review-themes__avatar-portrait { animation:pindo-review-avatar-gentle-jump 760ms ease-in-out both; }
+}
+@keyframes pindo-review-avatar-gentle-jump {
+ 0%, 100% { transform:translateY(0); }
+ 45% { transform:translateY(-3px); }
+}
+/* A short takeoff, a soft apex and a gravity-led landing. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .pindo-review-themes__surface:hover .pindo-review-themes__avatar-portrait { animation:pindo-review-avatar-natural-jump 680ms both; }
+}
+@keyframes pindo-review-avatar-natural-jump {
+ 0% { transform:translateY(0); animation-timing-function:ease-in; }
+ 10% { transform:translateY(.5px); animation-timing-function:cubic-bezier(.18,.68,.3,1); }
+ 50% { transform:translateY(-3.5px); animation-timing-function:cubic-bezier(.55,0,.8,.55); }
+ 86% { transform:translateY(0); animation-timing-function:ease-out; }
+ 93% { transform:translateY(.4px); animation-timing-function:ease-out; }
+ 100% { transform:translateY(0); }
+}
+/* One staggered pulse per hover; only the earned stars emit a warm glow. */
+.pindo-review-themes__stars span { display:inline-block; transform-origin:center; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .pindo-review-themes__surface:hover .pindo-review-themes__stars span { animation:pindo-review-star-pop 560ms cubic-bezier(.2,.8,.25,1) both; }
+ .pindo-review-themes__surface:hover .pindo-review-themes__stars span[data-filled] { animation-name:pindo-review-star-glow; }
+ .pindo-review-themes__surface:hover .pindo-review-themes__stars span:nth-child(2) { animation-delay:40ms; }
+ .pindo-review-themes__surface:hover .pindo-review-themes__stars span:nth-child(3) { animation-delay:80ms; }
+ .pindo-review-themes__surface:hover .pindo-review-themes__stars span:nth-child(4) { animation-delay:120ms; }
+ .pindo-review-themes__surface:hover .pindo-review-themes__stars span:nth-child(5) { animation-delay:160ms; }
+}
+@keyframes pindo-review-star-pop {
+ 0%, 100% { transform:scale(1); }
+ 38% { transform:scale(1.38); }
+ 70% { transform:scale(.94); }
+}
+@keyframes pindo-review-star-glow {
+ 0%, 100% { transform:scale(1); text-shadow:0 0 0 transparent; }
+ 38% { transform:scale(1.42); text-shadow:0 0 4px rgba(255,179,35,.42), 0 0 8px rgba(255,179,35,.16); }
+ 70% { transform:scale(.94); text-shadow:0 0 3px rgba(255,179,35,.16); }
+}
+/* Store avatars sit beside the section heading, like the project team. */
+.pindo-reviews-figure > header { display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.pindo-reviews-figure .cs-viz__heading { min-width:0; }
+.pindo-review-themes { padding-top:24px; }
+.pindo-review-themes__store-avatars { display:flex; flex:none; align-items:center; padding:4px; }
+.pindo-review-themes__store-avatar { display:block; width:48px; height:48px; border:2.5px solid var(--page-bg); border-radius:50%; background-color:#e9f4e9; background-repeat:no-repeat; background-size:200% 100%; background-position:left center; }
+.pindo-review-themes__store-avatar--myket { margin-left:-11px; position:relative; background-color:#e7f0ff; background-position:right center; }
+@media (max-width:640px) {
+ .pindo-reviews-figure > header { gap:12px; }
+ .pindo-review-themes { padding-top:24px; }
+ .pindo-review-themes__store-avatar { width:40px; height:40px; }
+}
+.pindo-reviews-figure > header { justify-content:flex-start; }
+.pindo-review-themes__store-avatars { order:-1; }
+.pindo-review-themes__store-avatar { position:relative; cursor:default; transition:transform 300ms cubic-bezier(.2,1.3,.4,1), box-shadow 220ms ease; }
+.pindo-review-themes__store-avatar:hover, .pindo-review-themes__store-avatar:focus-visible { z-index:2; transform:translateY(-3px) scale(1.1); box-shadow:0 6px 16px rgba(0,0,0,.18); outline:none; }
+.pindo-review-themes__store-avatar:focus-visible { outline:2px solid var(--color-zinc-700); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { .pindo-review-themes__store-avatar { transition:none; } .pindo-review-themes__store-avatar:hover, .pindo-review-themes__store-avatar:focus-visible { transform:none; } }
+.pindo-review-themes__store-avatar { display:grid; place-items:center; background:#0ea960; }
+.pindo-review-themes__store-avatar--myket { background:#0091ea; }
+.pindo-review-themes__store-avatar img { width:62%; height:62%; object-fit:contain; transition:transform 300ms cubic-bezier(.2,1.3,.4,1); }
+.pindo-review-themes__store-avatar:hover img, .pindo-review-themes__store-avatar:focus-visible img { transform:scale(1.1) rotate(-5deg); }
+@media (prefers-reduced-motion:reduce) { .pindo-review-themes__store-avatar img { transition:none; } .pindo-review-themes__store-avatar:hover img, .pindo-review-themes__store-avatar:focus-visible img { transform:none; } }
+/* Preserve the official marks and balance their visual weight. */
+.pindo-review-themes__store-avatar--bazaar { background:linear-gradient(145deg,#087a49,#034f34); box-shadow:0 0 12px rgba(32,175,109,.22); }
+.pindo-review-themes__store-avatar--myket { background:linear-gradient(145deg,#20adff,#0076dc); box-shadow:0 0 12px rgba(0,145,234,.22); }
+.pindo-review-themes__store-avatar--bazaar img { width:73%; height:73%; filter:drop-shadow(0 1px 3px rgba(132,234,64,.28)); }
+.pindo-review-themes__store-avatar--myket img { width:67%; height:67%; filter:drop-shadow(0 1px 3px rgba(255,255,255,.25)); }
+.pindo-review-themes__store-avatar { width:42px; height:42px; }
+@media (max-width:640px) { .pindo-review-themes__store-avatar { width:36px; height:36px; } }
+.pindo-review-themes__store-avatar { width:48px; height:48px; }
+.pindo-review-themes__store-avatar--bazaar img { width:65%; height:65%; }
+.pindo-review-themes__store-avatar--myket img { width:59%; height:59%; }
+@media (max-width:640px) { .pindo-review-themes__store-avatar { width:40px; height:40px; } }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .pindo-review-themes__store-avatar:hover img, .pindo-review-themes__store-avatar:focus-visible img { transform:none; animation:pindo-store-mark-bounce 550ms cubic-bezier(.2,.8,.25,1) both; }
+}
+@keyframes pindo-store-mark-bounce {
+ 0%, 100% { transform:translateY(0) scale(1); }
+ 40% { transform:translateY(-3px) scale(1.08); }
+ 72% { transform:translateY(.5px) scale(.99); }
+}
+.pindo-review-themes__store-avatar:hover img, .pindo-review-themes__store-avatar:focus-visible img { animation:none; transform:none; }

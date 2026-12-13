@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { ArrowsOut, BatteryFull, CellSignalFull, WifiHigh, X } from "@phosphor-icons/react";
 import "./PhoneFrame.css";
 import { playUiSound } from "../../lib/uiSounds.js";
+import { useLenis } from "../../hooks/useLenis.jsx";
 
 /** Logical size the mockup screens are designed at (iPhone points). */
 export const SCREEN_W = 375;
@@ -31,10 +32,13 @@ export function StatusBar({ tone = "light", time = "9:41", color = tone === "dar
  * A light phone bezel around a screen built at 375×812pt, scaled to `width`.
  * Children render inside the screen; layout them as a flex column.
  */
+const PhoneExpandedContext = createContext(false);
+export function usePhoneExpanded() { return useContext(PhoneExpandedContext); }
+
 const bezel = 6;
 let zoomObserverCount = 0;
 function updateNearestZoom(event) {
-  if (event.pointerType === "touch") return;
+  if (event.pointerType === "touch" || document.querySelector(".mockup-zoom__overlay[open]")) return;
   let nearest = null;
   let best = Infinity;
   const frames = document.querySelectorAll(".mockup-zoom");
@@ -56,7 +60,7 @@ export default function PhoneFrame({ expandable = false, ...props }) {
   return expandable ? <ExpandablePhoneFrame {...props} /> : <PhoneBezel {...props} />;
 }
 
-function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewOpen, children, ...props }) {
+function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewOpen, onPreviewClose, children, ...props }) {
   const inline = useRef(null);
   const enlarged = useRef(null);
   const dialog = useRef(null);
@@ -66,6 +70,13 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
   const [host] = useState(() => document.createElement("div"));
   const [previewWidth, setPreviewWidth] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const lenis = useLenis();
+  useEffect(() => {
+    if (!previewOpen || !lenis) return undefined;
+    const wasStopped = lenis.isStopped;
+    if (!wasStopped) lenis.stop();
+    return () => { if (!wasStopped) lenis.start(); };
+  }, [previewOpen, lenis]);
 
   useEffect(() => {
     if (zoomObserverCount++ === 0) document.addEventListener("pointermove", updateNearestZoom, { passive: true });
@@ -89,7 +100,6 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
   }
 
   function openPreview() {
-    playUiSound("glide");
     onPreviewOpen?.();
     setPreviewOpen(true);
     const start = host.getBoundingClientRect();
@@ -124,19 +134,24 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
     inline.current.append(host);
     setPreviewWidth(null);
     trigger.current.focus({ preventScroll: true });
+    onPreviewClose?.();
   }
 
   return (
-    <div className="mockup-zoom" onPointerUp={(event) => event.stopPropagation()} style={{ width, height: (width - bezel * 2) * SCREEN_H / SCREEN_W + bezel * 2 }}>
+    <div className="mockup-zoom" onPointerUp={(event) => { if (previewOpen) event.stopPropagation(); }} style={{ width, height: (width - bezel * 2) * SCREEN_H / SCREEN_W + bezel * 2 }}>
       <div ref={inline} />
       <button ref={trigger} className="mockup-zoom__trigger" type="button" aria-label={`Enlarge ${label || "screen"}`} aria-haspopup="dialog" onClick={openPreview}>
         <ArrowsOut size={14} weight="light" aria-hidden="true" />
       </button>
-      <dialog
+      {createPortal(<dialog
         ref={dialog}
         className="mockup-zoom__overlay"
         aria-label={`Enlarged preview: ${label || "screen"}`}
         onClose={restorePreview}
+        onPointerDown={(event) => event.stopPropagation()}
+        onPointerMove={(event) => event.stopPropagation()}
+        onPointerUp={(event) => event.stopPropagation()}
+        onWheel={(event) => event.stopPropagation()}
         onCancel={(event) => { event.preventDefault(); closePreview(); }}
         onClick={(event) => { if (event.target === event.currentTarget) closePreview(); }}
         data-lenis-prevent
@@ -145,8 +160,8 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
           <X size={17} aria-hidden="true" />
         </button>
         <div ref={enlarged} className="mockup-zoom__preview" />
-      </dialog>
-      {createPortal(<PhoneBezel {...props} label={label} width={previewWidth ?? width} expanded={previewWidth !== null}>{previewOpen && expandedChildren ? expandedChildren : children}</PhoneBezel>, host)}
+      </dialog>, document.body)}
+      {createPortal(<PhoneExpandedContext.Provider value={previewOpen}><PhoneBezel {...props} label={label} width={previewWidth ?? width} expanded={previewWidth !== null}>{previewOpen && expandedChildren ? expandedChildren : children}</PhoneBezel></PhoneExpandedContext.Provider>, host)}
     </div>
   );
 }
@@ -158,7 +173,10 @@ function PhoneBezel({ width = 220, children, screenClassName = "bg-white", label
   return (
     <div
       className="mockup-phone__bezel relative shrink-0 bg-[var(--mockup-phone-bezel)]"
-      onPointerUp={(event) => event.stopPropagation()}
+      onPointerDown={(event) => { if (expanded) event.stopPropagation(); }}
+      onPointerMove={(event) => { if (expanded) event.stopPropagation(); }}
+      onPointerUp={(event) => { if (expanded) event.stopPropagation(); }}
+      onWheel={(event) => { if (expanded) event.stopPropagation(); }}
       style={{
         width,
         height: screenH + bezel * 2,

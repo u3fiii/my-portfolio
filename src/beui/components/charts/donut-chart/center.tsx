@@ -53,7 +53,7 @@ export function DonutChartCenter({ children, totalLabel, formatCaption, classNam
     return (
       <div aria-live="polite" className={cn("relative max-w-[70%]", className)}>
         <div className="flex flex-col items-center">
-          <span className="pindo-donut-value text-2xl font-medium tracking-tight tabular-nums"
+          <span className="pindo-donut-value text-2xl font-medium tracking-tight tabular-nums" data-highlight={segment ? "true" : undefined}
             style={{ color: segment?.color, textShadow: segment ? `0 0 14px ${segment.color}70` : "none" }}>
             {reduce ? formatValue(value) : <span className="grid items-center justify-items-center">
               <AnimatePresence initial={false} mode="sync">

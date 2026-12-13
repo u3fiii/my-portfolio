@@ -8,8 +8,8 @@
  * pointer and toggles itself. Reduced motion: the ring appears in place and
  * emphasis changes without easing. */
 
-import { motion, useInView } from "framer-motion";
-import { type ReactNode, useRef, useState } from "react";
+import { motion, useInView, useMotionValue } from "framer-motion";
+import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { EASE_OUT, SPRING_LAYOUT } from "../../../lib/ease";
 import { cn } from "../../../lib/utils";
 import { useDonutChart } from "./context";
@@ -34,9 +34,61 @@ export function DonutChartPlot({ children, className, focusEffect = false }: Don
     useDonutChart();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
+  const visible = useInView(ref, { amount: 0.1 });
   const shown = reduce || inView;
   // Stagger segments only for the first sweep, not when emphasis clears.
   const [entered, setEntered] = useState(false);
+  const rotation = useMotionValue(0);
+  const velocity = useRef(360 / 90000);
+  const drag = useRef<{ pointerId: number; angle: number; time: number; target: number } | null>(null);
+
+  useEffect(() => {
+    if (!focusEffect || reduce || !visible || !shown) return undefined;
+    let frame = 0;
+    let previous = 0;
+    const tick = (time: number) => {
+      const dt = previous ? Math.min(time - previous, 40) : 0;
+      previous = time;
+      const held = drag.current;
+      const target = held ? (time - held.time > 120 ? 0 : held.target) : 360 / 90000;
+      const smoothing = held ? 150 : 1800;
+      velocity.current += (target - velocity.current) * Math.min(dt / smoothing, 1);
+      rotation.set(rotation.get() + velocity.current * dt);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [focusEffect, reduce, rotation, shown, visible]);
+
+  const pointerAngle = (event: ReactPointerEvent<SVGPathElement>) => {
+    const box = event.currentTarget.ownerSVGElement?.getBoundingClientRect();
+    if (!box) return 0;
+    return Math.atan2(event.clientY - (box.top + box.height / 2), event.clientX - (box.left + box.width / 2)) * 180 / Math.PI;
+  };
+  const startDrag = (event: ReactPointerEvent<SVGPathElement>, id: string) => {
+    if (!focusEffect || reduce || (event.pointerType === "mouse" && event.button !== 0)) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { pointerId: event.pointerId, angle: pointerAngle(event), time: performance.now(), target: 0 };
+    setActive(id);
+  };
+  const moveDrag = (event: ReactPointerEvent<SVGPathElement>) => {
+    const held = drag.current;
+    if (!held || held.pointerId !== event.pointerId) return;
+    const angle = pointerAngle(event);
+    const delta = ((angle - held.angle + 540) % 360) - 180;
+    const now = performance.now();
+    const speed = Math.max(-.08, Math.min(.08, delta / Math.max(12, now - held.time)));
+    held.target = held.target * .55 + speed * .45;
+    held.angle = angle;
+    held.time = now;
+  };
+  const endDrag = (event: ReactPointerEvent<SVGPathElement>) => {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    drag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (event.pointerType !== "mouse") setActive(null);
+  };
 
   return (
     <div ref={ref} className={cn("relative mx-auto aspect-square w-full max-w-64", className)}>
@@ -55,11 +107,7 @@ export function DonutChartPlot({ children, className, focusEffect = false }: Don
           className="stroke-muted"
           opacity={0.6}
         />
-        <motion.g
-          style={RING_ORIGIN}
-          animate={focusEffect && !reduce && shown ? { rotate: 360 } : { rotate: 0 }}
-          transition={focusEffect && !reduce && shown ? { duration: 90, ease: "linear", repeat: Infinity } : { duration: 0 }}
-        >
+        <motion.g style={{ ...RING_ORIGIN, rotate: focusEffect ? rotation : 0 }}>
         <motion.g
           style={RING_ORIGIN}
           initial={reduce ? false : { rotate: -90, scale: 0.88, opacity: 0 }}
@@ -79,7 +127,7 @@ export function DonutChartPlot({ children, className, focusEffect = false }: Don
                 initial={reduce ? false : { opacity: 0 }}
                 animate={
                   shown
-                    ? { opacity: dimmed ? (focusEffect ? 0.4 : 0.3) : 1, scale: focused && !focusEffect ? 1.05 : 1 }
+                    ? { opacity: dimmed ? (focusEffect ? 0.12 : 0.3) : 1, scale: focused && !focusEffect ? 1.05 : 1 }
                     : undefined
                 }
                 transition={
@@ -97,7 +145,7 @@ export function DonutChartPlot({ children, className, focusEffect = false }: Don
                 pointerEvents="none"
                 aria-hidden="true"
               >
-                {focusEffect && !reduce && <path className="pindo-donut-glow" data-focused={focused || undefined}
+                {focusEffect && !reduce && <path className="pindo-donut-glow" data-focused={focused || active === null || undefined}
                   d={segment.path} fill="none" stroke={segment.color} strokeWidth={thickness}
                   strokeLinecap="round" />}
                 <path d={segment.path} fill="none" stroke={segment.color}
@@ -119,9 +167,14 @@ export function DonutChartPlot({ children, className, focusEffect = false }: Don
               strokeWidth={thickness + 8}
               strokeLinecap="round"
               pointerEvents={shown ? "stroke" : "none"}
-              className="cursor-pointer"
-              onPointerEnter={canHover ? () => setActive(segment.id) : undefined}
-              onPointerLeave={canHover ? () => setActive(null) : undefined}
+              className={focusEffect && !reduce ? "pindo-donut-hit" : "cursor-pointer"}
+              onPointerDown={(event) => startDrag(event, segment.id)}
+              onPointerMove={moveDrag}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onLostPointerCapture={endDrag}
+              onPointerEnter={canHover ? () => { if (!drag.current) setActive(segment.id); } : undefined}
+              onPointerLeave={canHover ? () => { if (!drag.current) setActive(null); } : undefined}
             />
           ))}
         </g>

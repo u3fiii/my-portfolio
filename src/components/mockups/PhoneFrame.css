@@ -86,7 +86,7 @@
   height: 36px;
 }
 
-html:has(.mockup-zoom__overlay[open]) { overflow: hidden; }
+html:has(.mockup-zoom__overlay[open]), body:has(.mockup-zoom__overlay[open]) { overflow: hidden; overscroll-behavior: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .mockup-zoom__trigger,

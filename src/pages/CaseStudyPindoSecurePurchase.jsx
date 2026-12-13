@@ -1,9 +1,9 @@
 import CaseStudyLayout, { Chapter, Interlude, P, PullQuote } from "../components/case-study/CaseStudyLayout.jsx";
 import {
   PindoCheckoutFigure,
-  PindoDiscoveryFigure,
   PindoNotificationsFigure,
-  PindoOriginalJourneyFigure,
+  PindoPurchaseJourneyFigure,
+  PindoAddressJourneyFigure,
   PindoReturnFigure,
   PindoReviewsFigure,
   PindoShippingFigure,
@@ -17,6 +17,7 @@ import PindoPurchaseFunnel from "../components/case-study/PindoPurchaseFunnel.js
 import PindoCartSurvey from "../components/case-study/PindoCartSurvey.jsx";
 import PindoCategoryRadar from "../components/case-study/PindoCategoryRadar.jsx";
 import PindoSupportTopics from "../components/case-study/PindoSupportTopics.jsx";
+import PindoReviewThemes from "../components/case-study/PindoReviewThemes.jsx";
 
 const purchaseStages = [
   { label: "Cart created", before: 100, after: 100 },
@@ -32,8 +33,29 @@ const checkoutStages = [
   { label: "Paid", before: 7.6 },
 ];
 
+function handlePindoButtonFeedback(event) {
+  const button = event.target.closest?.("button");
+  if (!button || button.disabled || button.getAttribute("aria-disabled") === "true" || button.closest(".pindo-metric-chips__item, .pindo-quantity__button")) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rect = button.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const style = window.getComputedStyle(button);
+  const overlay = document.createElement("span");
+  const ripple = document.createElement("span");
+  Object.assign(overlay.style, { position: "fixed", left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`, borderRadius: style.borderRadius, overflow: "hidden", pointerEvents: "none", zIndex: "2147483647" });
+  const diameter = Math.hypot(rect.width, rect.height) * 2;
+  const x = event.detail === 0 ? rect.width / 2 : event.clientX - rect.left;
+  const y = event.detail === 0 ? rect.height / 2 : event.clientY - rect.top;
+  Object.assign(ripple.style, { position: "absolute", left: `${x - diameter / 2}px`, top: `${y - diameter / 2}px`, width: `${diameter}px`, height: `${diameter}px`, borderRadius: "50%", background: style.color, opacity: "0" });
+  overlay.appendChild(ripple);
+  document.body.appendChild(overlay);
+  ripple.animate([{ transform: "scale(0)", opacity: .16 }, { transform: "scale(1)", opacity: 0 }], { duration: 540, easing: "cubic-bezier(.22, 1, .36, 1)" }).finished.then(() => overlay.remove(), () => overlay.remove());
+  button.animate([{ scale: "1" }, { scale: ".96", offset: .28 }, { scale: "1.015", offset: .72 }, { scale: "1" }], { duration: 380, easing: "cubic-bezier(.22, 1, .36, 1)" });
+}
+
 export default function CaseStudyPindoSecurePurchase() {
   return (
+    <div className="pindo-case-study" onClickCapture={handlePindoButtonFeedback}>
     <CaseStudyLayout
       id="pindo-secure-purchase"
       eyebrow="Case Study · Pindo · 2023"
@@ -55,24 +77,25 @@ export default function CaseStudyPindoSecurePurchase() {
     >
       <Interlude>
         <P>
-          We wanted people to feel safe buying from a seller they trusted. Pindo held the money until the order was resolved. This is called escrow. I placed an order myself, then worked with engineers and support to improve checkout, delivery updates, and returns.
+          Secure Purchase let buyers order from sellers on Pindo, with payment held until the order was resolved. We followed the journey from browsing to payment, then investigated where buyers dropped off and what happened after an order was placed.
         </P>
-        <HeadlineStat
-          kicker="Successful Secure Purchases"
-          before="10%"
-          after="23%"
-          label="Percentage of carts where the buyer later confirmed the item was OK."
-        />
       </Interlude>
 
-      <Chapter title="I ordered a power strip" nav="The problem">
+      <Chapter title="From browsing to payment" nav="Purchase journey">
         <P>
-          I ordered a power strip on Pindo. The seller was in Tehran, so I expected it to come by courier. It arrived by post several days later. I knew my payment had gone through. I didn’t know how the seller would send the package or when it would arrive.
+          A buyer browses listings, chooses an item, adds it to the cart, enters a delivery address and pays through the payment gateway. Here is the journey up to a successful payment.
         </P>
+        <PindoPurchaseJourneyFigure />
         <P>
-          While I was still waiting, the app asked me to rate my purchase. Once the package arrived, I had no way to report a problem in the app. I tried to return a second order. Support had to call the seller, arrange the refund, and explain who would pay for return shipping.
+          I placed an order to experience what came next. Although payment succeeded, I didn’t know how or when the seller would send it. The app asked me to rate the purchase before delivery, and reporting a problem or arranging a return required help from support.
         </P>
-        <PindoOriginalJourneyFigure />
+      </Chapter>
+
+      <Chapter title="Choose a delivery address" nav="Adding an address">
+        <P>
+          From checkout, a buyer can add a new address by choosing a province, city and neighborhood, then pinpointing the location on a map. The example follows an address in Tehran from the first selection to the map.
+        </P>
+        <PindoAddressJourneyFigure />
       </Chapter>
 
       <Chapter title="How we measured a successful purchase" nav="Measurement">
@@ -117,11 +140,14 @@ export default function CaseStudyPindoSecurePurchase() {
         <PindoSupportTopics />
       </Chapter>
 
-      <Chapter title="Show delivery details before payment" nav="Address & checkout">
+      <Chapter title="Look at app store feedback" nav="App store reviews">
         <P>
-          Before checkout, buyers browse listings, open a product and add it to their cart. This example shows that entry point to the purchase journey.
+          We also looked at comments on Myket and Café Bazaar to understand how people talked about their experience with Pindo. Alongside the funnel and support conversations, app-store feedback offered another perspective on questions to investigate before designing solutions.
         </P>
-        <PindoDiscoveryFigure />
+        <PindoReviewThemes />
+      </Chapter>
+
+      <Chapter title="Show delivery details before payment" nav="Address & checkout">
         <P>
           The checkout funnel showed its largest drop at shipping: 16.2% of cart viewers continued from that step, and 7.6% paid. A lightweight heuristic review suggested possible causes, including an unclear checkout and no clear delivery expectation. These were hypotheses, not confirmed reasons for abandonment. The old checkout asked for an address, then sent buyers to pay. In the new checkout, we used the buyer’s city to show the shipping cost and when the order might arrive. Buyers could see who would send the order, check the total, and fix their address before paying.
         </P>
@@ -174,6 +200,12 @@ export default function CaseStudyPindoSecurePurchase() {
         <P>
           After the redesign, the share of carts where the buyer confirmed the item was OK rose from 10% to 23%. Support reported a substantial workload around problem orders, though its informal estimate was not a precise before-and-after measure. We released several changes together, so we can’t tell how much each change helped.
         </P>
+        <HeadlineStat
+          kicker="Successful Secure Purchases"
+          before="10%"
+          after="23%"
+          label="Percentage of carts where the buyer later confirmed the item was OK."
+        />
         <FunnelBars
           kicker="Before and after · percentage of carts"
           title="More buyers paid, got their order, and said the item was OK."
@@ -188,5 +220,6 @@ export default function CaseStudyPindoSecurePurchase() {
         </P>
       </Chapter>
     </CaseStudyLayout>
+    </div>
   );
 }

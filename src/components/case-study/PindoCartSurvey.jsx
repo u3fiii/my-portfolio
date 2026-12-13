@@ -84,7 +84,9 @@ function SurveyContent() {
   return <div ref={ref} className="pindo-survey__layout"
         onPointerEnter={(event) => { if (event.pointerType === "mouse") { interacted.current = true; setHovering(true); setActive(null); } }}
         onPointerLeave={(event) => { if (event.pointerType === "mouse") { setHovering(false); if (!focused) { setSelected(null); setActive(null); } } }}
-        onPointerDown={() => { interacted.current = true; }}
+        onPointerDown={(event) => { interacted.current = true; if (event.pointerType !== "mouse") setHovering(true); }}
+        onPointerUp={(event) => { if (event.pointerType !== "mouse") setHovering(false); }}
+        onPointerCancel={(event) => { if (event.pointerType !== "mouse") setHovering(false); }}
         onFocusCapture={(event) => { if (event.target.matches(":focus-visible")) { interacted.current = true; setFocused(true); } }}
         onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
         <DonutChartPlot className="pindo-survey__plot" focusEffect><DonutChartCenter softTransition totalLabel="All responses" formatCaption={(segment) => segment.short} /></DonutChartPlot>
@@ -93,7 +95,7 @@ function SurveyContent() {
 }
 
 export default function PindoCartSurvey() {
-  return <VizFrame kicker="Cart abandonment survey" title="Why did buyers leave items in their carts?" caption="The responses cover delivery expectations, trust, product quality and price.">
+  return <VizFrame kicker="Cart abandonment survey" title="Why did buyers leave items in their carts?" caption="The responses cover delivery expectations, trust, product quality and price. Drag the ring to change its rotation.">
     <DonutChart segments={reasons} thickness={7.5} label="Reasons for not completing a purchase" className="bitpin-participants pindo-cart-survey" formatValue={(value) => `${value}%`}>
       <SurveyContent />
     </DonutChart>

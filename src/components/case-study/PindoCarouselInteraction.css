@@ -1,0 +1,4 @@
+/* Inline phones are demonstrations; the carousel owns pointer gestures.
+   Expanded phones are portaled outside the carousel and stay interactive. */
+.pindo-journey-carousel .mockup-phone__screen { pointer-events: none; }
+.pindo-journey-carousel .bitpin-gateway-carousel__viewport { touch-action: pan-y pinch-zoom; }

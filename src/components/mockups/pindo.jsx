@@ -7,6 +7,8 @@ import {
   Clock,
   Lightbulb,
   MapPin,
+  MagnifyingGlass,
+  SlidersHorizontal,
   ChatCircleText,
   Minus,
   PlugsConnected,
@@ -22,9 +24,23 @@ import {
   Truck,
   User,
 } from "@phosphor-icons/react";
-import { StatusBar } from "./PhoneFrame.jsx";
-import { useState } from "react";
+import { StatusBar, usePhoneExpanded } from "./PhoneFrame.jsx";
+import { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import Lottie from "lottie-react";
+import paymentSuccessAnimation from "../../assets/lottie/iconly/payment-success.json";
+import { RippleButton, RippleButtonRipples } from "@animate-ui/react/primitives/buttons/ripple";
 import { Screen } from "./interaction.jsx";
+import addressMapSvg from "../../assets/pindo-address-map.svg?raw";
+import retroConsole from "../../assets/pindo-products/retro-console.jpg";
+import retroCassette from "../../assets/pindo-products/retro-cassette.jpg";
+import retroCamera from "../../assets/pindo-products/retro-camera.png";
+import retroCameraFront from "../../assets/pindo-products/retro-camera-wide-front.png";
+import retroCameraSide from "../../assets/pindo-products/retro-camera-wide-side.png";
+import retroCameraBack from "../../assets/pindo-products/retro-camera-wide-back.png";
+import retroRadio from "../../assets/pindo-products/retro-radio.png";
+import retroTv from "../../assets/pindo-products/retro-tv.png";
+import retroPlayer from "../../assets/pindo-products/retro-player.png";
 import "./pindo.css";
 
 export const PINDO = {
@@ -35,23 +51,23 @@ export const PINDO = {
   bg: "var(--pindo-bg)",
 };
 
-function PindoScreen({ children }) {
+function PindoScreen({ children, mapOverlay = false, listOverlay = false }) {
   return (
-    <div className="pindo-screen h-full" dir="rtl" lang="fa">
+    <div className={`pindo-screen h-full${mapOverlay ? " pindo-screen--map" : ""}${listOverlay ? " pindo-screen--address-list" : ""}`} dir="rtl" lang="fa">
       <Screen ripple={false} className="flex h-full flex-col" style={{ background: PINDO.bg }}>
-        <div className="shrink-0 bg-[var(--pindo-surface)]"><StatusBar color={PINDO.ink} background="var(--pindo-surface)" /></div>
+        <div className="pindo-screen__status shrink-0 bg-[var(--pindo-surface)]"><StatusBar color={PINDO.ink} background={mapOverlay || listOverlay ? "transparent" : "var(--pindo-surface)"} /></div>
         {children}
       </Screen>
     </div>
   );
 }
 
-function Header({ title, step }) {
+function Header({ title, step, emphasizeTitle = false }) {
   return (
     <div className="flex items-center justify-between border-b bg-[var(--pindo-surface)] px-4 pb-3.5 pt-2" style={{ borderColor: PINDO.line }}>
       <span className="flex items-center gap-3 text-[17px] font-semibold" style={{ color: PINDO.ink }}>
         <ArrowRight size={20} weight="bold" />
-        {title}
+        {emphasizeTitle ? <span key={title} className="pindo-address-flow__header-title">{title}</span> : title}
       </span>
       {step ? (
         <span className="text-[11px] font-semibold rounded-full bg-[var(--pindo-gold-tint)] px-2.5 py-1" style={{ color: PINDO.muted }}>
@@ -80,19 +96,28 @@ function Thumb({ tone = "var(--pindo-thumb)", icon: Icon = Package }) {
   );
 }
 
-function ItemRow({ name, price, tone, icon }) {
+function ItemRow({ name, price, tone, icon, image, interactiveQuantity = false, quantity: controlledQuantity, onQuantityChange, demoAction }) {
+  const [localQuantity, setLocalQuantity] = useState(1);
+  const quantity = controlledQuantity ?? localQuantity;
+  const changeQuantity = (delta) => { const next = Math.max(1, Math.min(99, quantity + delta)); if (onQuantityChange) onQuantityChange(next); else setLocalQuantity(next); };
+  const [direction, setDirection] = useState(1);
+  const reduce = useReducedMotion();
   return (
     <div className="flex items-center gap-3 py-1.5">
-      <Thumb tone={tone} icon={icon} />
+      {image ? <img className="pindo-checkout-product-image" src={image} alt="" /> : <Thumb tone={tone} icon={icon} />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13.5px] font-semibold" style={{ color: PINDO.ink }}>{name}</span>
         <span className="mt-0.5 block text-[12px]" style={{ color: PINDO.muted }}>{price} تومان</span>
       </span>
-      <span className="flex items-center gap-2 rounded-full px-2 py-1" style={{ background: PINDO.bg }}>
+      {interactiveQuantity ? <div className="pindo-quantity" role="group" aria-label="تعداد کالا">
+        <RippleButton type="button" className="pindo-quantity__button" data-demo-pressed={demoAction === "increase" || undefined} aria-label="افزایش تعداد" whileTap={reduce ? undefined : { scale: .86 }} onClick={() => { setDirection(1); changeQuantity(1); }}><Plus size={14} weight="bold" />{!reduce && <RippleButtonRipples color="currentColor" />}</RippleButton>
+        <span className="pindo-quantity__value" aria-live="polite" aria-atomic="true"><AnimatePresence mode="popLayout" initial={false}><motion.span key={quantity} initial={reduce ? false : { opacity: 0, y: direction * 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: direction * -7 }} transition={{ duration: reduce ? 0 : .22, ease: [0.22, 1, 0.36, 1] }}>{quantity.toLocaleString("fa-IR")}</motion.span></AnimatePresence></span>
+        <RippleButton type="button" className="pindo-quantity__button" data-demo-pressed={demoAction === "decrease" || undefined} aria-label="کاهش تعداد" disabled={quantity <= 1} whileTap={reduce ? undefined : { scale: .86 }} onClick={() => { setDirection(-1); changeQuantity(-1); }}><Minus size={14} weight="bold" />{!reduce && <RippleButtonRipples color="currentColor" />}</RippleButton>
+      </div> : <span className="flex items-center gap-2 rounded-full px-2 py-1" style={{ background: PINDO.bg }}>
         <Minus size={12} weight="bold" color={PINDO.muted} />
         <span className="text-[12px] font-semibold" style={{ color: PINDO.ink }}>۱</span>
         <Plus size={12} weight="bold" color={PINDO.ink} />
-      </span>
+      </span>}
     </div>
   );
 }
@@ -106,53 +131,308 @@ function SummaryRow({ label, value, strong }) {
   );
 }
 
-function PayBar({ total = "۳۰۰٬۰۰۰", label = "پرداخت" }) {
+function PayBar({ total = "۳۰۰٬۰۰۰", label = "پرداخت", onPress }) {
   return (
-    <div className="mt-auto shrink-0 flex items-center justify-between gap-4 border-t bg-[var(--pindo-surface)] p-3" style={{ borderColor: PINDO.line }}>
+    <div className="pindo-paybar mt-auto shrink-0 flex items-center justify-between gap-4 border-t bg-[var(--pindo-surface)] p-3" style={{ borderColor: PINDO.line }}>
       {total ? (
         <span>
           <span className="block text-[11.5px]" style={{ color: PINDO.muted }}>مبلغ نهایی</span>
           <span className="block text-[16px] font-semibold" style={{ color: PINDO.ink }}>{total} <span className="text-[11.5px] font-normal">تومان</span></span>
         </span>
       ) : null}
-      <span className="flex h-[50px] flex-1 items-center justify-center rounded-[10px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>
-        {label}
-      </span>
+      {onPress ? <button type="button" className="flex h-[50px] flex-1 items-center justify-center rounded-[10px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }} onClick={onPress}>{label}</button> : <span className="flex h-[50px] flex-1 items-center justify-center rounded-[10px] text-[15px] font-semibold" style={{ background: PINDO.yellow, color: "#141414" }}>{label}</span>}
     </div>
   );
 }
 
 const listingProducts = [
-  { title: "هدفون بی‌سیم مشکی", price: "۲٬۴۵۰٬۰۰۰", image: "https://images.unsplash.com/photo-1613629758552-443027994609?auto=format&fit=crop&w=700&q=80", description: "صدای باکیفیت و طراحی راحت برای استفاده روزمره", color: "مشکی" },
-  { title: "هدفون بی‌سیم سفید", price: "۲٬۷۰۰٬۰۰۰", image: "https://images.unsplash.com/photo-1742783637429-2452a4caee8c?auto=format&fit=crop&w=700&q=80", description: "هدفون سبک با اتصال بی‌سیم و طراحی مینیمال", color: "سفید" },
+  { title: "کنسول بازی دستی رترو", price: "۲٬۴۵۰٬۰۰۰", image: retroConsole, description: "کنسول بازی دستی با طراحی رنگارنگ و الهام‌گرفته از بازی‌های کلاسیک", color: "کرم" },
+  { title: "پخش‌کننده کاست رترو", price: "۲٬۷۰۰٬۰۰۰", image: retroCassette, description: "کاست‌پلیر رنگی با صدایی دلنشین، مناسب علاقه‌مندان به موسیقی و حال‌وهوای نوستالژیک", color: "نارنجی" },
+  { title: "دوربین چاپ فوری رترو", price: "۳٬۲۰۰٬۰۰۰", image: retroCamera, description: "دوربین چاپ فوری با طراحی رنگارنگ، برای ثبت لحظه‌های دوست‌داشتنی و خاطره‌انگیز", color: "سبز" },
+  { title: "رادیو قابل حمل رترو", price: "۱٬۸۵۰٬۰۰۰", image: retroRadio, description: "رادیوی خوش‌دست با دکمه‌های رنگی و طراحی الهام‌گرفته از گجت‌های قدیمی", color: "آبی" },
+  { title: "تلویزیون رومیزی رترو", price: "۳٬۸۰۰٬۰۰۰", image: retroTv, description: "نمایشگر کوچک با طراحی کلاسیک", color: "زرد" },
+  { title: "پخش‌کننده موسیقی رترو", price: "۲٬۱۵۰٬۰۰۰", image: retroPlayer, description: "موزیک‌پلیر کوچک و خوش‌رنگ برای همراهی در سفر و گوش دادن به آهنگ‌های محبوب", color: "صورتی" },
+  { title: "کنسول دستی کلاسیک", price: "۲٬۳۰۰٬۰۰۰", image: retroConsole, description: "کنسول بازی دستی با طراحی کلاسیک", color: "کرم" },
+  { title: "کاست‌پلیر رنگی", price: "۲٬۵۰۰٬۰۰۰", image: retroCassette, description: "پخش‌کننده کاست با طراحی رترو", color: "نارنجی" },
+  { title: "دوربین فوری رنگین‌کمان", price: "۳٬۲۰۰٬۰۰۰", image: retroCamera, description: "دوربین چاپ فوری با طراحی رنگارنگ", color: "سبز" },
+  { title: "رادیوی رومیزی کلاسیک", price: "۱٬۹۰۰٬۰۰۰", image: retroRadio, description: "رادیوی قابل حمل با دکمه‌های رنگی", color: "آبی" },
+  { title: "تلویزیون کوچک کلاسیک", price: "۳٬۶۵۰٬۰۰۰", image: retroTv, description: "نمایشگر کوچک با طراحی کلاسیک", color: "زرد" },
+  { title: "موزیک‌پلیر جیبی رترو", price: "۲٬۱۰۰٬۰۰۰", image: retroPlayer, description: "پخش‌کننده موسیقی با طراحی رترو", color: "صورتی" },
 ];
 
-function ShopHeader({ count, onCart, onBack, title = "لوازم جانبی دیجیتال" }) {
-  return <div className="pindo-shop-header"><button type="button" aria-label="بازگشت" onClick={onBack}><ArrowRight size={21} /></button><strong>{title}</strong><button type="button" className={`pindo-shop-cart${count ? " pindo-shop-cart--added" : ""}`} aria-label={count ? "سبد خرید، یک کالا" : "سبد خرید"} onClick={onCart}><ShoppingCart size={23} />{count > 0 && <span>۱</span>}</button></div>;
+function ShopHeader({ count, onCart, onBack, title = "گجت‌های رترو" }) {
+  return <div className="pindo-shop-header"><button type="button" aria-label="بازگشت" onClick={onBack}><ArrowRight size={21} /></button><strong><motion.span key={title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .2 }}>{title}</motion.span></strong><button type="button" className={`pindo-shop-cart${count ? " pindo-shop-cart--added" : ""}`} aria-label={count ? "سبد خرید، یک کالا" : "سبد خرید"} onClick={onCart}><ShoppingCart size={23} />{count > 0 && <span>{count.toLocaleString("fa-IR")}</span>}</button></div>;
 }
 
-export function PindoListingScreen({ onSelect, onCart, count = 0 }) {
-  return <PindoScreen><ShopHeader count={count} onCart={onCart} /><div className="pindo-shop-list">
-    <div className="pindo-shop-search"><span>⌕</span> جستجو در لوازم جانبی دیجیتال</div>
-    <div className="pindo-shop-filters"><span>فیلترها ☷</span><span>جدیدترین</span><span>هدفون</span><span>محدوده قیمت</span></div>
-    <div className="pindo-shop-list-heading"><strong>لوازم جانبی دیجیتال</strong><span>آگهی‌های پیشنهادی</span></div>
-    <div className="pindo-shop-grid">{listingProducts.map((product, index) => <button type="button" key={product.title} className="pindo-shop-item" onClick={() => onSelect?.(index)}><img src={product.image} alt="" /><span><strong>{product.title}</strong><small>تهران · نو</small><b>{product.price} تومان</b></span></button>)}</div>
+function SecureListingBadge({ showLabel = false }) {
+  const clipId = useId();
+  return <span className="pindo-secure-badge" aria-label="پرداخت امن">
+    <svg className="pindo-secure-badge__icon" viewBox="0 0 100 110" aria-hidden="true">
+      <defs><filter id={`${clipId}-liquid`} x="-80%" y="-80%" width="260%" height="260%" colorInterpolationFilters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blur" /><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" /></filter><clipPath id={clipId}><path d="M22 4H78C89 4 96 11 96 22V54C96 81 77 103 50 106C23 103 4 81 4 54V22C4 11 11 4 22 4Z" /></clipPath></defs>
+      <g className="pindo-secure-badge__splash" fill="#54aafa" filter={`url(#${clipId}-liquid)`}><ellipse className="pindo-secure-badge__liquid-core" cx="50" cy="55" rx="41" ry="46" /><path className="pindo-secure-badge__drop pindo-secure-badge__drop--one" d="M11 27C5 23 3 19 6 16C9 13 13 17 14 23Z" /><path className="pindo-secure-badge__drop pindo-secure-badge__drop--two" d="M88 26C92 19 96 17 98 20C100 23 96 27 91 29Z" /><path className="pindo-secure-badge__drop pindo-secure-badge__drop--three" d="M21 88C14 89 10 92 12 95C14 98 19 95 23 91Z" /><path className="pindo-secure-badge__drop pindo-secure-badge__drop--four" d="M79 88C86 90 89 93 87 96C85 98 81 95 77 91Z" /></g>
+      <g className="pindo-secure-badge__shield"><path fill="#1766bc" d="M4 23C4 12 11 5 22 5H78C89 5 96 12 96 23V56C96 83 77 105 50 108C23 105 4 83 4 56Z" /><path fill="#65b9ff" d="M22 4H78C89 4 96 11 96 22V53C96 80 77 101 50 104C23 101 4 80 4 53V22C4 11 11 4 22 4Z" /><path fill="#2185ea" d="M26 14H74C82 14 87 19 87 27V53C87 74 72 91 50 94C28 91 13 74 13 53V27C13 19 18 14 26 14Z" /><path clipPath={`url(#${clipId})`} fill="#fff" opacity=".15" d="M68 -12H94L23 104H-3Z" /></g>
+      <g className="pindo-secure-badge__check"><path fill="#b9defa" d="M22 55L33 44L45 56L69 31L79 41V47L45 82L22 61Z" /><path fill="#ffffff" d="M22 52L33 41L45 53L69 28L79 38L45 74Z" /></g>
+    </svg>{showLabel && <span>پرداخت امن</span>}
+  </span>;
+}
+
+export function PindoListingScreen({ onSelect, onCart, count = 0, journeyPhase, onTargetPosition, autoplay = true }) {
+  const listRef = useRef(null);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("همه");
+  const filterDrag = useRef(null);
+  const categories = ["همه", "کنسول", "دوربین", "کاست", "رادیو", "تلویزیون", "موسیقی", "نو", "پرداخت امن"];
+  const journey = journeyPhase !== undefined;
+  const expandedList = usePhoneExpanded();
+  const drag = useRef(null);
+  const startDrag = (event) => {
+    if (!expandedList || event.pointerType !== "mouse" || event.button !== 0 || event.target.closest(".pindo-shop-filters, .pindo-shop-search")) return;
+    drag.current = { y: event.clientY, scrollTop: event.currentTarget.scrollTop, moved: false };
+  };
+  const moveDrag = (event) => {
+    if (!drag.current || !expandedList) return;
+    const delta = event.clientY - drag.current.y;
+    if (!drag.current.moved && Math.abs(delta) < 6) return;
+    drag.current.moved = true;
+    const list = event.currentTarget;
+    if (!list.hasPointerCapture(event.pointerId)) list.setPointerCapture(event.pointerId);
+    const scale = list.getBoundingClientRect().width / list.offsetWidth || 1;
+    list.scrollTop = drag.current.scrollTop - delta / scale;
+    event.preventDefault();
+  };
+  const endDrag = () => { if (drag.current && !drag.current.moved) drag.current = null; };
+  const preventDragClick = (event) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); drag.current = null; } };
+  useEffect(() => {
+    if (journey && autoplay && journeyPhase === 1) {
+      const list = listRef.current;
+      const target = list?.querySelector('[data-demo-secure-target]');
+      if (list && target) list.scrollTo({ top: Math.max(0, target.offsetTop - list.clientHeight * .5), behavior: "smooth" });
+    }
+  }, [journey, journeyPhase, autoplay]);
+  useEffect(() => {
+    if (!journey || !autoplay || journeyPhase !== 1 || !onTargetPosition) return undefined;
+    const timer = window.setTimeout(() => {
+      const target = listRef.current?.querySelector('[data-demo-secure-target]');
+      const container = listRef.current?.closest('.pindo-journey-demo');
+      if (!target || !container) return;
+      const box = target.getBoundingClientRect();
+      const parent = container.getBoundingClientRect();
+      onTargetPosition({ left: `${(box.left + box.width * .55 - parent.left) / parent.width * 100}%`, top: `${(box.top + box.height * .5 - parent.top) / parent.height * 100}%` });
+    }, 1150);
+    return () => window.clearTimeout(timer);
+  }, [journey, journeyPhase, onTargetPosition, autoplay]);
+  const products = listingProducts.map((product, index) => ({ ...product, originalIndex: index })).filter((product) => {
+    const matchesQuery = product.title.includes(query.trim()) || product.description.includes(query.trim());
+    const matchesFilter = filter === "همه" || filter === "نو" || (filter === "پرداخت امن" ? product.originalIndex % 2 === 0 : product.title.includes(filter));
+    return matchesQuery && matchesFilter;
+  });
+  return <PindoScreen><ShopHeader count={count} onCart={onCart} /><div className={journey ? "pindo-shop-scroll-wrap" : "contents"}><div className={`pindo-shop-list${journey ? " pindo-shop-list--journey" : ""}`} ref={listRef} data-lenis-prevent onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={() => { drag.current = null; }} onClickCapture={preventDragClick}>
+    <label className="pindo-shop-search"><MagnifyingGlass size={19} aria-hidden="true" /><input aria-label="جستجو در گجت‌های رترو" placeholder="جستجو در گجت‌های رترو" value={query} onChange={(event) => setQuery(event.target.value)} />{query && <button type="button" className="pindo-shop-search__clear" aria-label="پاک کردن جستجو" onClick={() => setQuery("")}>×</button>}</label>
+    <div className="pindo-shop-filters" aria-label="فیلتر آگهی‌ها" data-lenis-prevent onPointerDown={(event) => { if (!expandedList || event.pointerType !== "mouse" || event.button !== 0) return; filterDrag.current = { x: event.clientX, left: event.currentTarget.scrollLeft, moved: false }; event.stopPropagation(); }} onPointerMove={(event) => { const dragState = filterDrag.current; if (!dragState) return; const delta = event.clientX - dragState.x; if (!dragState.moved && Math.abs(delta) < 6) return; dragState.moved = true; if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId); const scale = event.currentTarget.getBoundingClientRect().width / event.currentTarget.offsetWidth || 1; event.currentTarget.scrollLeft = dragState.left - delta / scale; event.preventDefault(); event.stopPropagation(); }} onPointerUp={(event) => { if (filterDrag.current && !filterDrag.current.moved) filterDrag.current = null; event.stopPropagation(); }} onPointerCancel={() => { filterDrag.current = null; }} onClickCapture={(event) => { if (filterDrag.current?.moved) { event.preventDefault(); event.stopPropagation(); filterDrag.current = null; } }}><span className="pindo-shop-filters__icon" aria-hidden="true"><SlidersHorizontal size={16} /></span>{categories.map((category) => <RippleButton key={category} type="button" className="pindo-shop-filter" aria-pressed={filter === category} onClick={() => setFilter(category)}>{category}<RippleButtonRipples color="currentColor" /></RippleButton>)}</div>
+    <div className="pindo-shop-list-heading"><strong>گجت‌های رترو</strong><span>آگهی‌های پیشنهادی</span></div>
+    <div className={`pindo-shop-grid${journey ? " pindo-shop-grid--journey" : ""}`}>{products.map((product, index) => <button type="button" key={`${product.title}-${index}`} className="pindo-shop-item" data-demo-secure-target={product.originalIndex === 8 || undefined} onClick={() => onSelect?.(product.originalIndex)}><img src={product.image} alt="" /><span><span className="pindo-shop-item__title"><strong>{product.title}</strong>{product.originalIndex % 2 === 0 && <SecureListingBadge />}</span><small>تهران · نو</small><span className="pindo-shop-item__price"><b>{product.price} تومان</b></span></span></button>)}</div>
+    {products.length === 0 && <p className="pindo-shop-empty">آگهی‌ای پیدا نشد.</p>}
     <p className="pindo-shop-caption">عکس‌ها و اطلاعات کالا نمونه‌اند.</p>
-  </div></PindoScreen>;
+  </div></div></PindoScreen>;
 }
 
-export function PindoProductScreen({ productIndex = 0, count = 0, onAdd, onCart, onBack }) {
+export function PindoProductScreen({ productIndex = 0, count = 0, onAdd, onCart, onBack, demoPhase, onProductSelect, onQuantityChange }) {
+  const reduceMotion = useReducedMotion();
   const [photo, setPhoto] = useState(0);
+  const contentRef = useRef(null);
+  const dragRef = useRef(null);
+  const pageDragRef = useRef(null);
+  const relatedDragRef = useRef(null);
+  const [dragOffset, setDragOffset] = useState(0);
+  const expanded = usePhoneExpanded();
   const product = listingProducts[productIndex] ?? listingProducts[0];
-  return <PindoScreen><ShopHeader title="جزئیات آگهی" count={count} onCart={onCart} onBack={onBack} /><div className="pindo-product-content">
-    <div className="pindo-product-photo"><img src={product.image} alt={product.title} style={{ objectPosition: photo ? "65% center" : "center", transform: photo ? "scale(1.16)" : "scale(1)" }} /><div className="pindo-product-dots" aria-label="تصاویر کالا">{[0,1].map((n) => <button key={n} type="button" aria-label={`نمای ${n + 1}`} aria-pressed={photo === n} onClick={() => setPhoto(n)} />)}</div></div>
-    <div className="pindo-product-copy"><span className="pindo-product-tag">نو · تهران</span><h2>{product.title}</h2><p>{product.description}</p><strong className="pindo-product-price">{product.price} <small>تومان</small></strong><div className="pindo-product-rule" /><h3>مشخصات کالا</h3><dl><div><dt>وضعیت</dt><dd>نو</dd></div><div><dt>نوع اتصال</dt><dd>بلوتوث</dd></div><div><dt>رنگ</dt><dd>{product.color}</dd></div></dl><div className="pindo-product-seller"><Storefront size={21}/><span><strong>دنیای دیجیتال</strong><small>فروشنده</small></span><CaretLeft size={16}/></div></div>
-  </div><div className="pindo-product-action"><button type="button" onClick={onAdd}>{count ? "به سبد اضافه شد ✓" : "افزودن به سبد خرید"}</button></div></PindoScreen>;
+  const photos = product.image === retroCamera ? [retroCameraFront, retroCameraBack, retroCameraSide] : [product.image];
+  useEffect(() => { setPhoto(0); }, [productIndex]);
+  useEffect(() => {
+    if (demoPhase !== 3) return undefined;
+    const timers = [window.setTimeout(() => setPhoto(1), 900), window.setTimeout(() => setPhoto(2), 1900), window.setTimeout(() => contentRef.current?.scrollTo({ top: 340, behavior: "smooth" }), 2800), window.setTimeout(() => contentRef.current?.scrollTo({ top: 0, behavior: "smooth" }), 3900)];
+    return () => timers.forEach(window.clearTimeout);
+  }, [demoPhase]);
+  return <PindoScreen><ShopHeader title="جزئیات آگهی" count={count} onCart={onCart} onBack={onBack} /><div className="pindo-product-content" ref={contentRef} data-lenis-prevent onPointerDown={(event) => { if (!expanded || event.pointerType !== "mouse" || event.button !== 0 || event.target.closest(".pindo-product-photo, .pindo-product-dots, .pindo-product-related__list, button, input")) return; pageDragRef.current = { y: event.clientY, scrollTop: event.currentTarget.scrollTop, moved: false }; }} onPointerMove={(event) => { const drag = pageDragRef.current; if (!drag) return; const delta = event.clientY - drag.y; if (!drag.moved && Math.abs(delta) < 6) return; drag.moved = true; const container = event.currentTarget; if (!container.hasPointerCapture(event.pointerId)) container.setPointerCapture(event.pointerId); const scale = container.getBoundingClientRect().width / container.offsetWidth || 1; container.scrollTop = drag.scrollTop - delta / scale; event.preventDefault(); }} onPointerUp={() => { pageDragRef.current = null; }} onPointerCancel={() => { pageDragRef.current = null; }}>
+    <div className="pindo-product-gallery"><div className="pindo-product-photo" onPointerDown={(event) => { if (!expanded || photos.length < 2 || event.button !== 0) return; dragRef.current = { x: event.clientX, moved: false }; }} onPointerMove={(event) => { if (!dragRef.current) return; const delta = event.clientX - dragRef.current.x; if (!dragRef.current.moved && Math.abs(delta) < 6) return; dragRef.current.moved = true; if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId); const scale = event.currentTarget.getBoundingClientRect().width / event.currentTarget.offsetWidth || 1; setDragOffset(delta / scale); }} onPointerUp={(event) => { const drag = dragRef.current; if (!drag) return; const delta = event.clientX - drag.x; if (Math.abs(delta) > 40) setPhoto((current) => Math.max(0, Math.min(photos.length - 1, current + (delta < 0 ? 1 : -1)))); dragRef.current = null; setDragOffset(0); }} onPointerCancel={() => { dragRef.current = null; setDragOffset(0); }}><div className="pindo-product-photo__track" data-dragging={dragOffset !== 0 || undefined} style={{ transform: `translateX(calc(${-photo * 100}% + ${dragOffset}px))` }}>{photos.map((src, index) => <div key={src} className="pindo-product-photo__frame"><img src={src} alt={index === photo ? product.title : ""} data-active={index === photo || undefined} /></div>)}</div></div><div className="pindo-product-dots" aria-label="تصاویر کالا">{photos.map((_, n) => <button key={n} type="button" aria-label={`نمای ${n + 1}`} aria-pressed={photo === n} onClick={() => setPhoto(n)} />)}</div></div>
+    <div className="pindo-product-copy">
+      <span className="pindo-product-tag">نو · تهران</span><h2>{product.title}</h2><p>{product.description}</p>
+      <strong className="pindo-product-price">{product.price} <small>تومان</small></strong>
+      <SecureListingBadge showLabel />
+      <div className="pindo-product-seller"><Storefront size={21}/><span><strong>دنیای دیجیتال</strong><small>فروشنده</small></span><CaretLeft size={16}/></div>
+      <section className="pindo-product-section"><h3>مشخصات کالا</h3><dl><div><dt>وضعیت</dt><dd>نو</dd></div><div><dt>رنگ</dt><dd>{product.color}</dd></div><div><dt>دسته‌بندی</dt><dd>گجت‌های رترو</dd></div><div><dt>اقلام همراه</dt><dd>بند و دفترچه راهنما</dd></div><div><dt>ارسال از</dt><dd>تهران</dd></div></dl></section>
+      <section className="pindo-product-section"><h3>توضیحات آگهی</h3><p>{product.description} این محصول با طراحی دوست‌داشتنی و جزئیات رنگارنگ، انتخابی جذاب برای استفاده روزمره یا هدیه دادن است. کالا در وضعیت نو ارائه می‌شود و پیش از ارسال با دقت بسته‌بندی خواهد شد. برای پرسیدن جزئیات بیشتر می‌توانید با فروشنده در ارتباط باشید.</p></section>
+      <section className="pindo-product-section pindo-product-related"><div className="pindo-product-related__heading"><h3>آگهی‌های مشابه</h3><span>پیشنهادهایی برای شما</span></div><div className="pindo-product-related__list" data-lenis-prevent onPointerDown={(event) => { if (!expanded || event.pointerType !== "mouse" || event.button !== 0) return; relatedDragRef.current = { x: event.clientX, left: event.currentTarget.scrollLeft, moved: false }; event.stopPropagation(); }} onPointerMove={(event) => { const drag = relatedDragRef.current; if (!drag) return; const delta = event.clientX - drag.x; if (!drag.moved && Math.abs(delta) < 6) return; drag.moved = true; const list = event.currentTarget; if (!list.hasPointerCapture(event.pointerId)) list.setPointerCapture(event.pointerId); const scale = list.getBoundingClientRect().width / list.offsetWidth || 1; list.scrollLeft = drag.left - delta / scale; event.preventDefault(); event.stopPropagation(); }} onPointerUp={(event) => { if (relatedDragRef.current && !relatedDragRef.current.moved) relatedDragRef.current = null; event.stopPropagation(); }} onPointerCancel={() => { relatedDragRef.current = null; }} onClickCapture={(event) => { if (relatedDragRef.current?.moved) { event.preventDefault(); event.stopPropagation(); relatedDragRef.current = null; } }}>{listingProducts.slice(0, 6).filter((item) => item.image !== product.image).map((item) => <button type="button" className="pindo-product-related__card" key={item.title} onClick={() => { onProductSelect?.(listingProducts.indexOf(item)); contentRef.current?.scrollTo({ top: 0, behavior: "smooth" }); }}><img src={item.image} alt="" /><span><strong>{item.title}</strong><small>تهران · نو</small><b>{item.price} تومان</b></span></button>)}</div></section>
+    </div>
+  </div><div className="pindo-product-action"><motion.div layout className="pindo-product-action__row" transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 30 }}><motion.button layout type="button" className="pindo-product-action__primary" data-demo-pressed={demoPhase === 4 || undefined} onClick={count ? onCart : onAdd} transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 30 }}><AnimatePresence mode="wait" initial={false}><motion.span key={count ? "cart" : "add"} initial={reduceMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: reduceMotion ? 0 : .16 }}>{count ? "مشاهده سبد" : "افزودن به سبد خرید"}</motion.span></AnimatePresence></motion.button><AnimatePresence initial={false}>{count > 0 && <motion.div layout className="pindo-product-action__quantity" role="group" aria-label="تعداد کالا" initial={reduceMotion ? false : { width: 0, opacity: 0, scale: .94 }} animate={{ width: 112, opacity: 1, scale: 1 }} exit={{ width: 0, opacity: 0, scale: .94 }} transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 330, damping: 28 }}>
+        {[{ key: "minus", label: "کاهش تعداد", icon: Minus, change: -1 }, { key: "value" }, { key: "plus", label: "افزایش تعداد", icon: Plus, change: 1 }].map((item, index) => <motion.span key={item.key} className="pindo-product-action__quantity-item" initial={reduceMotion ? false : { opacity: 0, y: 5, scale: .85 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: reduceMotion ? 0 : .28, delay: reduceMotion ? 0 : .12 + index * .07, ease: [0.22, 1, 0.36, 1] }}>{item.key === "value" ? <span className="pindo-product-action__quantity-value" aria-live="polite">{count.toLocaleString("fa-IR")}</span> : <RippleButton type="button" className="pindo-product-action__quantity-button" aria-label={item.label} onClick={() => onQuantityChange?.(Math.max(0, Math.min(99, count + item.change)))}><item.icon size={16} weight="bold" />{!reduceMotion && <RippleButtonRipples color="currentColor" />}</RippleButton>}</motion.span>)}
+      </motion.div>}</AnimatePresence></motion.div></div></PindoScreen>;
 }
 
-export function PindoExampleCartScreen({ productIndex = 0, onBack }) {
+export function PindoExampleCartScreen({ productIndex = 0, onBack, onContinue }) {
   const product = listingProducts[productIndex] ?? listingProducts[0];
-  return <PindoScreen><ShopHeader title="سبد خرید" onBack={onBack} /><div className="pindo-review-body"><div className="pindo-review-order"><img className="pindo-cart-thumb" src={product.image} alt="" /><div><strong>{product.title}</strong><span>دنیای دیجیتال · تعداد ۱</span></div></div><Card title="جزئیات سفارش"><SummaryRow label="قیمت کالا" value={`${product.price} تومان`} /><SummaryRow label="هزینه ارسال" value="در مرحله بعد مشخص می‌شود" /></Card><div className="pindo-review-help">در مرحلهٔ بعد نشانی و جزئیات ارسال را بررسی می‌کنی.</div><button type="button" className="pindo-review-primary">ادامه و ثبت نشانی</button></div></PindoScreen>;
+  return <PindoScreen><ShopHeader title="سبد خرید" onBack={onBack} /><div className="pindo-review-body"><div className="pindo-review-order"><img className="pindo-cart-thumb" src={product.image} alt="" /><div><strong>{product.title}</strong><span>دنیای دیجیتال · تعداد ۱</span></div></div><Card title="جزئیات سفارش"><SummaryRow label="قیمت کالا" value={`${product.price} تومان`} /><SummaryRow label="هزینه ارسال" value="در مرحله بعد مشخص می‌شود" /></Card><div className="pindo-review-help">در مرحلهٔ بعد نشانی و جزئیات ارسال را بررسی می‌کنی.</div><button type="button" className="pindo-review-primary" onClick={onContinue}>ادامه و ثبت نشانی</button></div></PindoScreen>;
+}
+
+export function PindoJourneyScreen({ stage, onContinue, productIndex = 0, cue = 0 }) {
+  const reduce = useReducedMotion();
+  const expanded = usePhoneExpanded();
+  const product = listingProducts[productIndex] ?? listingProducts[0];
+  if (stage === "address") return <PindoScreen><Header title="نشانی تحویل" /><div className="pindo-stack pindo-story-scroll"><p className="pindo-story-lead">سفارش را کجا تحویل بدهیم؟</p><dl className="pindo-address-fields">{[["استان", "تهران"], ["شهر", "تهران"], ["خیابان و کوچه", "خیابان پیروزی، کوچه نیلوفر"], ["پلاک", "۱۲"], ["واحد", "۲"], ["نام گیرنده", "سارا ک."], ["شماره تماس", "۰۹۱۲ ••• ۷۶۵۴"]].map(([label, value]) => <div className="pindo-address-field" data-wide={label === "خیابان و کوچه" || label === "نام گیرنده" || label === "شماره تماس" || undefined} key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div><div className="pindo-review-body"><button type="button" className="pindo-review-primary" onClick={onContinue}>ذخیره و ادامه</button></div></PindoScreen>;
+  if (stage === "checkout") return <PindoScreen><Header title="سبد خرید" /><div className="pindo-stack pindo-story-scroll"><Card title="نشانی تحویل"><p className="text-[12px] leading-6">تهران، خیابان پیروزی، کوچه نیلوفر، پلاک ۱۲</p></Card><Card title="کالا"><div className="pindo-review-order"><img className="pindo-cart-thumb" src={product.image} alt="" /><div><strong>{product.title}</strong><span>دنیای دیجیتال · تعداد ۱</span></div></div></Card><Card title="جزئیات پرداخت"><SummaryRow label="مبلغ کالا" value={`${product.price} تومان`} /><SummaryRow label="مبلغ قابل پرداخت" value={`${product.price} تومان`} strong /></Card></div><div className="pindo-review-body"><button type="button" className="pindo-review-primary" onClick={onContinue}>خرید و پرداخت</button></div></PindoScreen>;
+  if (stage === "gateway") return <PindoScreen><Header title="درگاه پرداخت اینترنتی" /><div className="pindo-stack pindo-story-scroll"><Card title="اطلاعات خرید"><SummaryRow label="پذیرنده" value="پیندو" /><SummaryRow label="مبلغ" value={`${product.price} تومان`} strong /></Card><Card title="اطلاعات کارت"><div className="pindo-gateway-fields"><span>شماره کارت <bdi dir="ltr">۶۲۱۹ ···· ···· ۴۵۶۷</bdi></span><span>تاریخ انقضا <bdi dir="ltr">۰۴ / ۰۷</bdi></span><span>کد امنیتی CVV2 ···</span><span>رمز پویا ······</span></div></Card><p className="pindo-story-note">اطلاعات پرداخت به صورت نمونه نمایش داده شده است.</p></div><div className="pindo-review-body"><button type="button" className="pindo-review-primary" onClick={onContinue}>پرداخت</button></div></PindoScreen>;
+  return <PindoScreen><Header title="نتیجه پرداخت" /><div className="pindo-journey-success"><span>{reduce || expanded ? <Check size={27} weight="bold" /> : <Lottie animationData={paymentSuccessAnimation} loop={false} style={{ width: 46, height: 46 }} />}</span><strong>پرداخت با موفقیت انجام شد</strong><p>سفارش شما ثبت شد و جزئیات آن در دسترس است.</p><button type="button" className="pindo-journey-success__return" data-demo-pressed={cue === 9 || undefined} onClick={() => window.setTimeout(() => onContinue?.(), reduce ? 0 : 350)}>بازگشت به پیندو</button></div></PindoScreen>;
+}
+
+function PindoAddressMap({ active, cue, playing, reduce }) {
+  const mapRef = useRef(null);
+  const [manualZoom, setManualZoom] = useState(.85);
+  const expanded = usePhoneExpanded();
+  const manual = active && !playing && expanded;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !manual) return undefined;
+    const zoomWithWheel = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setManualZoom((value) => Math.max(.7, Math.min(2.5, value * Math.exp(-event.deltaY * .0015))));
+    };
+    map.addEventListener("wheel", zoomWithWheel, { passive: false });
+    return () => map.removeEventListener("wheel", zoomWithWheel);
+  }, [manual]);
+  const animateJourney = active && playing && !reduce;
+  const finalView = { x: "14%", y: "-12%", scale: manual ? manualZoom : .85, rotate: 0, filter: "blur(0px)" };
+  const startView = { x: "3%", y: "-3%", scale: .55, rotate: 0, filter: "blur(0px)" };
+  const view = !active ? startView : !animateJourney || cue >= 2 ? finalView : cue === 1
+    ? { x: ["3%", "-3%", "-3%", "-6%", "-6%", "-4%", "14%", "14%", "16%", "14%"], y: ["-3%", "1%", "1%", "4%", "4%", "3%", "-12%", "-12%", "-10%", "-12%"], scale: [.55, .55, .8, .8, .8, .58, .58, .85, .85, .85], rotate: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], filter: ["blur(0px)", "blur(0px)", "blur(.3px)", "blur(0px)", "blur(0px)", "blur(.3px)", "blur(0px)", "blur(.3px)", "blur(0px)", "blur(0px)"] }
+    : startView;
+  const landed = !animateJourney || cue >= 2;
+  return <div ref={mapRef} className="pindo-address-map" data-manual={manual || undefined} data-lenis-prevent aria-label="نمای نقشه برای انتخاب موقعیت">
+    <motion.div className="pindo-address-map__canvas" drag={manual} dragConstraints={{ left: -220, right: 220, top: -300, bottom: 300 }} dragElastic={.08} dragMomentum={false} onPointerDown={(event) => { if (manual) event.stopPropagation(); }} initial={false} animate={view} transition={reduce || cue === 0 ? { duration: 0 } : cue === 1 ? { duration: 2.45, times: [.22, .31, .40, .49, .55, .65, .77, .87, .94, 1], ease: [0.22, 1, 0.36, 1] } : { duration: .45, ease: [0.22, 1, 0.36, 1] }}><div className="pindo-address-map__art" dangerouslySetInnerHTML={{ __html: addressMapSvg }} /></motion.div>
+    {active && playing && !reduce && <div className="pindo-address-map__street-wave" aria-hidden="true"><motion.div className="pindo-address-map__canvas" initial={false} animate={view} transition={cue === 1 ? { duration: 2.45, times: [.22, .31, .40, .49, .55, .65, .77, .87, .94, 1], ease: [0.22, 1, 0.36, 1] } : { duration: .45, ease: [0.22, 1, 0.36, 1] }}><div className="pindo-address-map__art pindo-address-map__art--wave" dangerouslySetInnerHTML={{ __html: addressMapSvg }} /></motion.div></div>}
+    {active && playing && landed && <motion.div className="pindo-address-map__street-focus" aria-hidden="true" initial={reduce ? false : { opacity: 0 }} animate={animateJourney ? { opacity: [0, .9, .5, .15] } : { opacity: .15 }} transition={reduce ? { duration: 0 } : animateJourney ? { duration: 1.2, delay: .23, times: [0, .25, .6, 1], ease: "easeOut" } : { duration: .3 }}><motion.div className="pindo-address-map__canvas" initial={false} animate={view} transition={reduce ? { duration: 0 } : { duration: .45, ease: [0.22, 1, 0.36, 1] }}><div className="pindo-address-map__art pindo-address-map__art--focus" dangerouslySetInnerHTML={{ __html: addressMapSvg }} /></motion.div></motion.div>}
+    {active && !reduce && <div className="pindo-address-map__shadow-wave" aria-hidden="true" />}
+    {active && playing && landed && !reduce && <div className="pindo-address-map__pin-street-wave" aria-hidden="true"><motion.div className="pindo-address-map__canvas" initial={false} animate={view} transition={{ duration: .45, ease: [0.22, 1, 0.36, 1] }}><div className="pindo-address-map__art pindo-address-map__art--pin-wave" dangerouslySetInnerHTML={{ __html: addressMapSvg }} /></motion.div></div>}
+    <div className="pindo-address-map__pin" aria-hidden="true">{landed && <>{animateJourney && <span className="pindo-address-map__splash"><span className="pindo-address-map__pulse" />{[0, 1, 2, 3, 4, 5].map((index) => <i key={index} style={{ "--splash-angle": `${index * 60 - 75}deg` }} />)}</span>}<motion.div key={animateJourney ? "landing" : "still"} className="pindo-address-map__pin-inner" data-glow={animateJourney || undefined} initial={animateJourney ? { opacity: 0, y: -35 } : false} animate={animateJourney ? { opacity: [0, 1, 1, 1, 1, 1], y: [-35, 0, -9, 0, -3, 0], scaleX: [.86, 1.25, .94, 1.12, .98, 1], scaleY: [1.12, .72, 1.1, .9, 1.03, 1] } : { opacity: 1, y: 0, scaleX: 1, scaleY: 1 }} transition={animateJourney ? { duration: .76, delay: .12, times: [0, .3, .48, .65, .8, 1], ease: "easeOut" } : { duration: 0 }}><MapPin size={50} weight="fill" /></motion.div></>}</div>
+    {manual && <div className="pindo-address-map__zoom" aria-label="کنترل بزرگ‌نمایی نقشه"><button type="button" aria-label="بزرگ‌نمایی نقشه" disabled={manualZoom >= 2.5} onClick={() => setManualZoom((value) => Math.min(2.5, value * 1.2))}><Plus size={18} /></button><button type="button" aria-label="کوچک‌نمایی نقشه" disabled={manualZoom <= .7} onClick={() => setManualZoom((value) => Math.max(.7, value / 1.2))}><Minus size={18} /></button></div>}
+    <div className="pindo-address-map__hint">{animateJourney && cue === 1 ? <span className="pindo-map-search" aria-hidden="true"><span className="pindo-map-search__icon">⌕</span><span className="pindo-map-search__query">خیابان پیروزی</span><span className="pindo-map-search__caret" /></span> : "موقعیت دقیق را روی نقشه مشخص کنید"}</div>
+  </div>;
+}
+
+export function PindoAddressConfirmScreen({ addressChoices, form, setForm, onEditMap, onSave, active, playing, cue }) {
+  const reduce = useReducedMotion();
+  const generatedAddress = addressChoices.filter((value, index) => index === 0 || value !== addressChoices[index - 1]).join("، ") + "، خیابان پیروزی، کوچه نیلوفر";
+  useEffect(() => {
+    if (!active || !playing || reduce) return undefined;
+    const fields = { 2: ["title", "خانه"], 4: ["building", "۱۲"], 6: ["postalCode", "۱۲۳۴۵۶۷۸۹۰"] };
+    const target = fields[cue];
+    if (!target) return undefined;
+    const [field, value] = target;
+    let index = 0;
+    setForm((current) => ({ ...current, [field]: "" }));
+    const timer = window.setInterval(() => {
+      index += 1;
+      setForm((current) => ({ ...current, [field]: value.slice(0, index) }));
+      if (index >= value.length) window.clearInterval(timer);
+    }, field === "postalCode" ? 55 : 90);
+    return () => window.clearInterval(timer);
+  }, [active, playing, reduce, cue, setForm]);
+  const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+  const demoFocus = active && playing && !reduce ? (cue >= 2 && cue <= 3 ? "title" : cue >= 4 && cue <= 5 ? "building" : cue >= 6 && cue <= 7 ? "postalCode" : null) : null;
+  const textInput = (field, placeholder, numeric = false) => <span className="pindo-address-confirm__input-wrap" data-demo-focus={demoFocus === field || undefined}><input data-demo-target={field} inputMode={numeric ? "numeric" : undefined} value={form[field]} onChange={update(field)} placeholder={placeholder} />{demoFocus === field && <span className="pindo-address-confirm__demo-caret" dir="rtl" aria-hidden="true"><span>{form[field]}</span><i /></span>}</span>;
+  return <PindoScreen><Header title="تأیید نشانی" /><div className="pindo-address-confirm__body" data-lenis-prevent>
+    <div className="pindo-address-confirm__map"><div className="pindo-address-confirm__map-art" dangerouslySetInnerHTML={{ __html: addressMapSvg }} /><MapPin className="pindo-address-confirm__map-pin" size={28} weight="fill" /><button type="button" className="pindo-address-confirm__edit" onClick={onEditMap}><PencilSimple size={15} /> ویرایش نقشه</button></div>
+    <label className="pindo-address-confirm__field"><span>آدرس پستی</span><textarea rows={2} value={form.address ?? generatedAddress} onChange={update("address")} /></label>
+    <label className="pindo-address-confirm__field"><span>عنوان آدرس</span>{textInput("title", "مثلاً خانه")}</label>
+    <div className="pindo-address-confirm__row"><label className="pindo-address-confirm__field"><span>پلاک</span>{textInput("building", "پلاک", true)}</label><label className="pindo-address-confirm__field"><span>کد پستی</span>{textInput("postalCode", "کد پستی", true)}</label></div>
+    <fieldset className="pindo-address-confirm__recipient"><legend>گیرنده سفارش</legend><label><input type="radio" name="pindo-recipient" checked={form.recipient === "self"} onChange={() => setForm((current) => ({ ...current, recipient: "self" }))} /> خودم هستم</label><label><input type="radio" name="pindo-recipient" checked={form.recipient === "other"} onChange={() => setForm((current) => ({ ...current, recipient: "other" }))} /> شخص دیگری است</label></fieldset>
+    {form.recipient === "other" && <div className="pindo-address-confirm__row"><label className="pindo-address-confirm__field"><span>نام گیرنده</span><input value={form.recipientName} onChange={update("recipientName")} /></label><label className="pindo-address-confirm__field"><span>شماره تماس</span><input inputMode="tel" value={form.recipientPhone} onChange={update("recipientPhone")} /></label></div>}
+  </div><div className="pindo-address-confirm__footer"><button type="button" data-demo-target="save" data-demo-pressed={active && playing && cue === 8 || undefined} onClick={onSave}>ثبت آدرس</button></div></PindoScreen>;
+}
+
+export function PindoAddressFlowScreen({ stage, onContinue, cue = 0, onTargetPosition, active = false, playing = false, addressChoices = ["تهران", "تهران", "پیروزی"], savedAddress = null, onPay }) {
+  const listRef = useRef(null);
+  const targetRef = useRef(null);
+  const listDrag = useRef(null);
+  const expandedList = usePhoneExpanded();
+  const [mapConfirmed, setMapConfirmed] = useState(false);
+  const [cartQuantities, setCartQuantities] = useState([1, 1]);
+  const checkoutProducts = [
+    { title: "کنسول بازی دستی رترو", price: "۲٬۴۵۰٬۰۰۰", image: retroConsole },
+    { title: "پخش‌کننده کاست رترو", price: "۲٬۷۰۰٬۰۰۰", image: retroCassette },
+  ];
+  useEffect(() => {
+    if (stage !== "checkout") return;
+    if (cue === 2) setCartQuantities((current) => [2, current[1]]);
+    if (cue === 4) setCartQuantities((current) => [1, current[1]]);
+  }, [stage, cue]);
+  const deliveryFee = 85000;
+  const subtotal = 2450000 * cartQuantities[0] + 2700000 * cartQuantities[1];
+  const cartTotal = (subtotal + deliveryFee).toLocaleString("fa-IR");
+  const [selectedPlace, setSelectedPlace] = useState(null);
+  const selectionTimer = useRef(null);
+  useEffect(() => { setSelectedPlace(null); return () => clearTimeout(selectionTimer.current); }, [stage]);
+  const confirmTimer = useRef(null);
+  const reduce = useReducedMotion();
+  useEffect(() => { setMapConfirmed(false); return () => clearTimeout(confirmTimer.current); }, [stage, active]);
+  useEffect(() => {
+    const list = listRef.current;
+    const target = targetRef.current;
+    if (!list || !target || ![2, 4, 5].includes(cue)) return;
+    const listRect = list.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const scale = listRect.height / Math.max(1, list.clientHeight);
+    if (cue === 2 || cue === 4) {
+      const targetTop = list.scrollTop + (targetRect.top - listRect.top) / scale;
+      const destination = Math.max(0, targetTop - list.clientHeight * .42);
+      const end = cue === 2 ? destination * (.42 + Math.random() * .12) : destination;
+      if (reduce) { list.scrollTop = end; return; }
+      const start = list.scrollTop;
+      let frame = 0;
+      let started;
+      const move = (time) => {
+        started ??= time;
+        const progress = Math.min(1, (time - started) / 350);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        list.scrollTop = start + (end - start) * eased;
+        if (progress < 1) frame = requestAnimationFrame(move);
+      };
+      frame = requestAnimationFrame(move);
+      return () => cancelAnimationFrame(frame);
+    } else {
+      const parentRect = list.closest(".pindo-journey-demo")?.getBoundingClientRect();
+      if (parentRect) onTargetPosition?.({ left: `${((targetRect.left + targetRect.width * .76 - parentRect.left) / parentRect.width) * 100}%`, top: `${((targetRect.top + targetRect.height / 2 - parentRect.top) / parentRect.height) * 100}%` });
+    }
+  }, [stage, cue, reduce]);
+  const startListDrag = (event) => {
+    if (!expandedList || event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("input")) return;
+    listDrag.current = { startY: event.clientY, scrollTop: event.currentTarget.scrollTop, moved: false };
+  };
+  const moveListDrag = (event) => {
+    const drag = listDrag.current;
+    if (!drag || !expandedList) return;
+    const delta = event.clientY - drag.startY;
+    if (!drag.moved && Math.abs(delta) < 6) return;
+    drag.moved = true;
+    const list = event.currentTarget;
+    if (!list.hasPointerCapture(event.pointerId)) list.setPointerCapture(event.pointerId);
+    const scale = list.getBoundingClientRect().width / list.offsetWidth || 1;
+    list.scrollTop = drag.scrollTop - delta / scale;
+    event.preventDefault();
+  };
+  const endListDrag = () => { if (listDrag.current && !listDrag.current.moved) listDrag.current = null; };
+  const preventDragClick = (event) => { if (listDrag.current?.moved) { event.preventDefault(); event.stopPropagation(); listDrag.current = null; } };
+  if (stage === "checkout") return <PindoScreen><Header title="سبد خرید" /><div className="pindo-stack pindo-story-scroll"><Card title="نشانی تحویل"><div className="pindo-address-flow__selected"><span className="pindo-address-flow__selected-icon"><MapPin size={19} /></span><span className="pindo-address-flow__selected-copy"><strong>{savedAddress?.title || "خانه"}</strong><span>{savedAddress ? `${savedAddress.address}${savedAddress.building ? `، پلاک ${savedAddress.building}` : ""}` : "تهران، خیابان پیروزی، کوچه نیلوفر، پلاک ۱۲"}</span></span></div><button type="button" className="pindo-address-flow__add" data-demo-pressed={cue === 6 && !onPay || undefined} onClick={onContinue}><Plus size={17} /> افزودن نشانی جدید</button></Card><Card title="کالا"><div className="pindo-checkout-products">{checkoutProducts.map((product, index) => <ItemRow key={product.title} name={product.title} price={product.price} image={product.image} interactiveQuantity demoAction={index === 0 ? cue === 2 ? "increase" : cue === 4 ? "decrease" : undefined : undefined} quantity={cartQuantities[index]} onQuantityChange={(value) => setCartQuantities((current) => current.map((count, itemIndex) => itemIndex === index ? value : count))} />)}</div></Card><Card title="جزئیات پرداخت"><SummaryRow label="مبلغ کالاها" value={`${subtotal.toLocaleString("fa-IR")} تومان`} /><SummaryRow label="روش ارسال" value="پیک" /><SummaryRow label="هزینه پیک" value={`${deliveryFee.toLocaleString("fa-IR")} تومان`} /><div className="pindo-checkout-total"><SummaryRow label="مبلغ نهایی" value={`${cartTotal} تومان`} strong /></div></Card></div><PayBar total={cartTotal} label="ادامه خرید" onPress={onPay} /></PindoScreen>;
+  if (stage === "map") return <PindoScreen mapOverlay><PindoAddressMap active={active} cue={cue} playing={playing} reduce={reduce} /><div className="pindo-address-map__header"><Header title="انتخاب موقعیت روی نقشه" /></div><div className="pindo-address-flow__footer"><AnimatePresence>{!mapConfirmed && cue !== 5 && (cue >= 3 || active && (!playing || reduce)) && <motion.div className="pindo-address-map__result" initial={reduce || !playing ? false : { opacity: 0, y: 14, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: .98, transition: { duration: reduce ? 0 : .3, ease: "easeInOut" } }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 310, damping: 22 }}><span className="pindo-address-map__result-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5103 10.7105a2.50005 2.50005 0 1 1-5.0001 0 2.50005 2.50005 0 0 1 5.0001 0Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M11.9995 21C9.10148 21 4.5 15.9587 4.5 10.5986 4.5 6.40246 7.8571 3 11.9995 3c4.1424 0 7.5005 3.40246 7.5005 7.5986C19.5 15.9587 14.8985 21 11.9995 21Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span><span className="pindo-address-map__result-copy"><strong>موقعیت انتخاب‌شده</strong><span>{addressChoices.filter((value, index) => index === 0 || value !== addressChoices[index - 1]).join("، ")}</span></span></motion.div>}</AnimatePresence><button type="button" data-demo-pressed={active && playing && cue === 5 || undefined} onClick={() => { setMapConfirmed(true); confirmTimer.current = window.setTimeout(onContinue, reduce ? 0 : 320); }}><span className="pindo-address-flow__confirm-label">تأیید موقعیت</span></button></div></PindoScreen>;
+  const config = {
+    province: { title: "انتخاب استان", description: "استان خود را انتخاب کنید", target: "تهران", items: ["البرز", "اصفهان", "فارس", "خراسان رضوی", "گیلان", "مازندران", "آذربایجان شرقی", "کرمان", "خوزستان", "قم", "تهران", "مرکزی", "همدان", "قزوین", "یزد", "کردستان", "اردبیل", "زنجان", "بوشهر", "سمنان", "گلستان", "هرمزگان", "لرستان", "کرمانشاه", "ایلام", "چهارمحال و بختیاری", "کهگیلویه و بویراحمد", "آذربایجان غربی", "سیستان و بلوچستان", "خراسان شمالی", "خراسان جنوبی"] },
+    city: { title: "انتخاب شهر", description: "شهر خود را در استان تهران انتخاب کنید", target: "تهران", items: ["اسلامشهر", "شهریار", "ملارد", "قدس", "بهارستان", "رباط کریم", "قرچک", "پاکدشت", "ورامین", "تهران", "ری", "پردیس", "دماوند", "فیروزکوه", "شمیرانات", "پیشوا"] },
+    neighborhood: { title: "انتخاب محله", description: "محله خود را در شهر تهران انتخاب کنید", target: "پیروزی", items: ["تهرانپارس", "نارمک", "ونک", "صادقیه", "یوسف‌آباد", "نیروی هوایی", "تهران‌نو", "حکیمیه", "میدان خراسان", "پیروزی", "افسریه", "مجیدیه", "جنت‌آباد", "ستارخان", "پونک"] },
+  }[stage];
+  if (stage === "city" && addressChoices[0] !== "تهران") { config.description = `شهر خود را در استان ${addressChoices[0]} انتخاب کنید`; config.items = [addressChoices[0]]; }
+  if (stage === "neighborhood" && (addressChoices[0] !== "تهران" || addressChoices[1] !== "تهران")) { config.description = `محله خود را در شهر ${addressChoices[1]} انتخاب کنید`; config.items = ["مرکز شهر"]; }
+  return <PindoScreen listOverlay><div className="pindo-address-flow__header"><Header title={config.title} emphasizeTitle /></div><div className="pindo-address-flow__list" ref={listRef} data-lenis-prevent data-drag-scroll={expandedList || undefined} onPointerDown={startListDrag} onPointerMove={moveListDrag} onPointerUp={endListDrag} onPointerCancel={() => { listDrag.current = null; }} onClickCapture={preventDragClick}>{config.items.map((item, index) => <motion.button key={item} ref={item === config.target ? targetRef : undefined} type="button" className="pindo-address-flow__option" data-selected={item === selectedPlace || item === config.target && cue === 6 || undefined} onClick={() => { if (selectedPlace !== null) return; setSelectedPlace(item); selectionTimer.current = window.setTimeout(() => onContinue?.(item), reduce ? 0 : 360); }}
+    initial={reduce ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -5 }} transition={{ duration: reduce ? 0 : .3, delay: reduce ? 0 : .18 + index * .035, ease: [0.22, 1, 0.36, 1] }}><span>{item}</span><CaretLeft size={16} />{(item === selectedPlace || item === config.target && cue === 6) && <span className="pindo-address-flow__ripple" aria-hidden="true" />}</motion.button>)}</div></PindoScreen>;
 }
 
 const reviewOutcomes = ["دریافت کردم", "به دستم نرسید", "مرجوع کردم"];

@@ -18,6 +18,8 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
   const [hovered, setHovered] = useState(null);
   const [selected, setSelected] = useState(null);
   const insightRef = useRef(null);
+  const hoverTimer = useRef(null);
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
   const [insightSize, setInsightSize] = useState({ height: null, shrinking: false });
   useEffect(() => {
     const element = insightRef.current;
@@ -35,7 +37,7 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
   const data = stages.map(({ label, before }, index) => ({ id: String(index), label, value: before }));
 
   const FunnelLayer = useCallback(({ parts, areaGenerator, borderGenerator }) => <g>
-    {parts.map((part, index) => <g key={part.data.id} className="pindo-flow-funnel__shape" data-dimmed={active !== null && active !== index || undefined}>
+    {parts.map((part, index) => <g key={part.data.id} className="pindo-flow-funnel__shape" data-stage-index={index} data-dimmed={active !== null && active !== index || undefined}>
       <path d={borderGenerator(part.borderPoints)} fill="none" stroke={colors[index]} strokeWidth="14" opacity=".15" strokeLinejoin="round" />
       <path d={borderGenerator(part.borderPoints)} fill="none" stroke={colors[index]} strokeWidth="6" opacity=".25" strokeLinejoin="round" />
       <path d={areaGenerator(part.areaPoints)} fill={colors[index]} />
@@ -56,15 +58,22 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
   </g>, [active, reduce]);
 
   return <VizFrame kicker={kicker} title={title} className="pindo-funnel">
-    <div className="pindo-flow-funnel" onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(null); }}>
+    <div className="pindo-flow-funnel" onPointerLeave={(event) => { if (event.pointerType === "mouse") { clearTimeout(hoverTimer.current); setHovered(null); } }}>
       <div className="pindo-flow-funnel__head"><div><span>Checkout funnel</span><strong className="pindo-flow-funnel__animated-title">{reduce ? (active === null ? "From cart to payment" : insights[active].title) : <AnimatePresence initial={false} mode="popLayout"><motion.span key={active ?? "overview"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .3, ease: [0.22, 1, 0.36, 1] }}>{active === null ? "From cart to payment" : insights[active].title}</motion.span></AnimatePresence>}</strong></div><span className="pindo-flow-funnel__period">Before redesign</span></div>
       <div className="pindo-flow-funnel__chart" role="img" aria-label={`Checkout funnel, share of cart viewers: ${stages.map(({ label, before }) => `${label} ${before}%`).join(", ")}.`}
         onPointerMove={(event) => {
           if (event.pointerType === "touch") return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          const index = Math.floor((event.clientX - rect.left - 10) / Math.max(1, rect.width - 20) * stages.length);
-          setHovered(Math.max(0, Math.min(stages.length - 1, index)));
+          const stage = event.target.closest?.("[data-stage-index]");
+          if (!stage) { clearTimeout(hoverTimer.current); return; }
+          const index = Number(stage.dataset.stageIndex);
+          clearTimeout(hoverTimer.current);
+          if (hovered !== null && index !== hovered && event.movementY > 0) {
+            hoverTimer.current = setTimeout(() => setHovered(index), 300);
+          } else {
+            setHovered(index);
+          }
         }}
+        onPointerLeave={() => clearTimeout(hoverTimer.current)}
         onClick={() => { if (hovered !== null) { playUiSound("tick"); setSelected((value) => value === hovered ? null : hovered); } }}>
         <ResponsiveFunnel data={data} direction="horizontal" margin={{ top: 14, right: 10, bottom: 14, left: 10 }}
           interpolation="linear" shapeBlending={0} spacing={0} colors={colors} borderWidth={0}
