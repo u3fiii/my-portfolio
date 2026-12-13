@@ -13,6 +13,7 @@
     "@base-ui/react": "^1.9.0",
     "@floating-ui/dom": "^1.8.0",
     "@floating-ui/react": "^0.27.20",
+    "@nivo/funnel": "^0.99.0",
     "@phosphor-icons/react": "^2.1.10",
     "@stepperize/react": "6.1.0",
     "clsx": "^2.1.1",

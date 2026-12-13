@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { ArrowsOut, BatteryFull, CellSignalFull, WifiHigh, X } from "@phosphor-icons/react";
 import "./PhoneFrame.css";
+import { playUiSound } from "../../lib/uiSounds.js";
 
 /** Logical size the mockup screens are designed at (iPhone points). */
 export const SCREEN_W = 375;
@@ -31,6 +32,25 @@ export function StatusBar({ tone = "light", time = "9:41", color = tone === "dar
  * Children render inside the screen; layout them as a flex column.
  */
 const bezel = 6;
+let zoomObserverCount = 0;
+function updateNearestZoom(event) {
+  if (event.pointerType === "touch") return;
+  let nearest = null;
+  let best = Infinity;
+  const frames = document.querySelectorAll(".mockup-zoom");
+  for (const frame of frames) {
+    const rect = frame.getBoundingClientRect();
+    const dx = Math.max(rect.left - event.clientX, 0, event.clientX - rect.right);
+    const dy = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom);
+    if (dx > 18 || dy > 32 || !rect.width || !rect.height) continue;
+    const button = frame.querySelector(".mockup-zoom__trigger");
+    if (!button) continue;
+    const target = button.getBoundingClientRect();
+    const score = Math.hypot(event.clientX - (target.left + target.width / 2), event.clientY - (target.top + target.height / 2));
+    if (score < best) { best = score; nearest = frame; }
+  }
+  for (const frame of frames) frame.toggleAttribute("data-zoom-near", frame === nearest);
+}
 
 export default function PhoneFrame({ expandable = false, ...props }) {
   return expandable ? <ExpandablePhoneFrame {...props} /> : <PhoneBezel {...props} />;
@@ -47,6 +67,13 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
   const [previewWidth, setPreviewWidth] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
+  useEffect(() => {
+    if (zoomObserverCount++ === 0) document.addEventListener("pointermove", updateNearestZoom, { passive: true });
+    return () => {
+      if (--zoomObserverCount === 0) document.removeEventListener("pointermove", updateNearestZoom);
+    };
+  }, []);
+
   useLayoutEffect(() => {
     inline.current.append(host);
     const observer = new ResizeObserver(() => {
@@ -62,6 +89,7 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
   }
 
   function openPreview() {
+    playUiSound("glide");
     onPreviewOpen?.();
     setPreviewOpen(true);
     const start = host.getBoundingClientRect();
@@ -84,6 +112,7 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
   }
 
   function closePreview() {
+    playUiSound("hush");
     setPreviewOpen(false);
     dialog.current.close();
   }

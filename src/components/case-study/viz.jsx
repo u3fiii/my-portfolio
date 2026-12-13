@@ -37,13 +37,16 @@ export function useInViewOnce(threshold = 0.35) {
 }
 
 /** Figure shell: kicker, takeaway title, body, caption. */
-export function VizFrame({ kicker, title, caption, captionStyle, children, frameRef, className = "" }) {
+export function VizFrame({ kicker, title, caption, captionStyle, children, frameRef, className = "", headerActions }) {
   return (
     <figure ref={frameRef} className={`case-study__ui case-study-block ${className}`}>
       {kicker || title ? (
         <header className="mb-6">
-          {kicker ? <p className="cs-viz__kicker">{kicker}</p> : null}
-          {title ? <p className="cs-viz__title">{title}</p> : null}
+          <div className="cs-viz__heading">
+            {kicker ? <p className="cs-viz__kicker">{kicker}</p> : null}
+            {title ? <p className="cs-viz__title">{title}</p> : null}
+          </div>
+          {headerActions}
         </header>
       ) : null}
       {children}

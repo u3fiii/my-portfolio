@@ -18,10 +18,12 @@ import {
   ShieldCheck,
   Star,
   Storefront,
+  ShoppingCart,
   Truck,
   User,
 } from "@phosphor-icons/react";
 import { StatusBar } from "./PhoneFrame.jsx";
+import { useState } from "react";
 import { Screen } from "./interaction.jsx";
 import "./pindo.css";
 
@@ -118,6 +120,83 @@ function PayBar({ total = "۳۰۰٬۰۰۰", label = "پرداخت" }) {
       </span>
     </div>
   );
+}
+
+const listingProducts = [
+  { title: "هدفون بی‌سیم مشکی", price: "۲٬۴۵۰٬۰۰۰", image: "https://images.unsplash.com/photo-1613629758552-443027994609?auto=format&fit=crop&w=700&q=80", description: "صدای باکیفیت و طراحی راحت برای استفاده روزمره", color: "مشکی" },
+  { title: "هدفون بی‌سیم سفید", price: "۲٬۷۰۰٬۰۰۰", image: "https://images.unsplash.com/photo-1742783637429-2452a4caee8c?auto=format&fit=crop&w=700&q=80", description: "هدفون سبک با اتصال بی‌سیم و طراحی مینیمال", color: "سفید" },
+];
+
+function ShopHeader({ count, onCart, onBack, title = "لوازم جانبی دیجیتال" }) {
+  return <div className="pindo-shop-header"><button type="button" aria-label="بازگشت" onClick={onBack}><ArrowRight size={21} /></button><strong>{title}</strong><button type="button" className={`pindo-shop-cart${count ? " pindo-shop-cart--added" : ""}`} aria-label={count ? "سبد خرید، یک کالا" : "سبد خرید"} onClick={onCart}><ShoppingCart size={23} />{count > 0 && <span>۱</span>}</button></div>;
+}
+
+export function PindoListingScreen({ onSelect, onCart, count = 0 }) {
+  return <PindoScreen><ShopHeader count={count} onCart={onCart} /><div className="pindo-shop-list">
+    <div className="pindo-shop-search"><span>⌕</span> جستجو در لوازم جانبی دیجیتال</div>
+    <div className="pindo-shop-filters"><span>فیلترها ☷</span><span>جدیدترین</span><span>هدفون</span><span>محدوده قیمت</span></div>
+    <div className="pindo-shop-list-heading"><strong>لوازم جانبی دیجیتال</strong><span>آگهی‌های پیشنهادی</span></div>
+    <div className="pindo-shop-grid">{listingProducts.map((product, index) => <button type="button" key={product.title} className="pindo-shop-item" onClick={() => onSelect?.(index)}><img src={product.image} alt="" /><span><strong>{product.title}</strong><small>تهران · نو</small><b>{product.price} تومان</b></span></button>)}</div>
+    <p className="pindo-shop-caption">عکس‌ها و اطلاعات کالا نمونه‌اند.</p>
+  </div></PindoScreen>;
+}
+
+export function PindoProductScreen({ productIndex = 0, count = 0, onAdd, onCart, onBack }) {
+  const [photo, setPhoto] = useState(0);
+  const product = listingProducts[productIndex] ?? listingProducts[0];
+  return <PindoScreen><ShopHeader title="جزئیات آگهی" count={count} onCart={onCart} onBack={onBack} /><div className="pindo-product-content">
+    <div className="pindo-product-photo"><img src={product.image} alt={product.title} style={{ objectPosition: photo ? "65% center" : "center", transform: photo ? "scale(1.16)" : "scale(1)" }} /><div className="pindo-product-dots" aria-label="تصاویر کالا">{[0,1].map((n) => <button key={n} type="button" aria-label={`نمای ${n + 1}`} aria-pressed={photo === n} onClick={() => setPhoto(n)} />)}</div></div>
+    <div className="pindo-product-copy"><span className="pindo-product-tag">نو · تهران</span><h2>{product.title}</h2><p>{product.description}</p><strong className="pindo-product-price">{product.price} <small>تومان</small></strong><div className="pindo-product-rule" /><h3>مشخصات کالا</h3><dl><div><dt>وضعیت</dt><dd>نو</dd></div><div><dt>نوع اتصال</dt><dd>بلوتوث</dd></div><div><dt>رنگ</dt><dd>{product.color}</dd></div></dl><div className="pindo-product-seller"><Storefront size={21}/><span><strong>دنیای دیجیتال</strong><small>فروشنده</small></span><CaretLeft size={16}/></div></div>
+  </div><div className="pindo-product-action"><button type="button" onClick={onAdd}>{count ? "به سبد اضافه شد ✓" : "افزودن به سبد خرید"}</button></div></PindoScreen>;
+}
+
+export function PindoExampleCartScreen({ productIndex = 0, onBack }) {
+  const product = listingProducts[productIndex] ?? listingProducts[0];
+  return <PindoScreen><ShopHeader title="سبد خرید" onBack={onBack} /><div className="pindo-review-body"><div className="pindo-review-order"><img className="pindo-cart-thumb" src={product.image} alt="" /><div><strong>{product.title}</strong><span>دنیای دیجیتال · تعداد ۱</span></div></div><Card title="جزئیات سفارش"><SummaryRow label="قیمت کالا" value={`${product.price} تومان`} /><SummaryRow label="هزینه ارسال" value="در مرحله بعد مشخص می‌شود" /></Card><div className="pindo-review-help">در مرحلهٔ بعد نشانی و جزئیات ارسال را بررسی می‌کنی.</div><button type="button" className="pindo-review-primary">ادامه و ثبت نشانی</button></div></PindoScreen>;
+}
+
+const reviewOutcomes = ["دریافت کردم", "به دستم نرسید", "مرجوع کردم"];
+
+export function ReviewOutcomeScreen() {
+  const [outcome, setOutcome] = useState(reviewOutcomes[1]);
+  return <PindoScreen><Header title="ثبت تجربه خرید" /><div className="pindo-review-body">
+    <div className="pindo-review-order"><Thumb icon={PlugsConnected} tone="var(--pindo-thumb-green)" /><div><strong>چندراهی برق</strong><span>فروشنده: دنیای الکترونیک</span></div></div>
+    <h2>سفارشت به دستت رسید؟</h2><p>وضعیت سفارش رو انتخاب کن تا تجربه‌ات رو دقیق‌تر ثبت کنیم.</p>
+    <div className="pindo-review-options">{reviewOutcomes.map((item) => <button type="button" key={item} aria-pressed={outcome === item} onClick={() => setOutcome(item)}><span>{item}</span><span className="pindo-review-radio" /></button>)}</div>
+    <div className="pindo-review-help">اگر سفارشت نرسیده یا نیاز به پیگیری داری، از صفحه سفارش با پشتیبانی در ارتباط باش.</div>
+    <button className="pindo-review-primary" type="button">ادامه</button>
+  </div></PindoScreen>;
+}
+
+export function WriteSellerReviewScreen() {
+  const [rating, setRating] = useState(4);
+  const [submitted, setSubmitted] = useState(false);
+  return <PindoScreen><Header title="ثبت تجربه خرید" /><div className="pindo-review-body">
+    {submitted ? <div className="pindo-review-success" role="status"><Check size={30} /> <h2>تجربه‌ات ثبت شد</h2><p>ممنون که به خریداران دیگر کمک می‌کنی.</p><button className="pindo-review-primary" type="button" onClick={() => setSubmitted(false)}>ویرایش نظر</button></div> : <>
+      <div className="pindo-review-order"><span className="pindo-review-avatar"><Storefront size={22} /></span><div><strong>دنیای الکترونیک</strong><span>تجربه خرید از این فروشنده</span></div></div>
+      <h2>تجربه‌ات چطور بود؟</h2><p>به تجربه‌ات از این فروشنده امتیاز بده.</p>
+      <div className="pindo-review-stars" role="group" aria-label="امتیاز فروشنده">{[1,2,3,4,5].map((n) => <button type="button" key={n} aria-label={`${n} از ۵`} aria-pressed={rating === n} onClick={() => setRating(n)}><Star size={30} weight={n <= rating ? "fill" : "regular"} /></button>)}</div>
+      <label className="pindo-review-label" htmlFor="pindo-review-text">درباره تجربه‌ات بنویس <span>اختیاری</span></label>
+      <textarea id="pindo-review-text" placeholder="از ارسال، ارتباط با فروشنده یا وضعیت سفارش بگو..." />
+      <p className="pindo-review-note">نظرت با وضعیت سفارش به خریداران دیگر نشان داده می‌شود.</p>
+      <button className="pindo-review-primary" type="button" onClick={() => setSubmitted(true)}>ثبت تجربه</button>
+    </>}
+  </div></PindoScreen>;
+}
+
+export function SellerReviewsScreen() {
+  const [filter, setFilter] = useState("همه");
+  const reviews = [
+    { name: "مریم ر.", outcome: "دریافت کردم", rating: 5, text: "سفارش به‌موقع رسید و فروشنده پاسخ‌گو بود." },
+    { name: "امیر ک.", outcome: "مرجوع کردم", rating: 3, text: "کالا با توضیحات فرق داشت؛ مرجوعی با پیگیری انجام شد." },
+    { name: "سارا م.", outcome: "به دستم نرسید", rating: 2, text: "سفارش به دستم نرسید و موضوع را با پشتیبانی پیگیری کردم." },
+  ];
+  return <PindoScreen><Header title="نظر خریداران" /><div className="pindo-review-body pindo-review-list">
+    <div className="pindo-review-summary"><div><strong>دنیای الکترونیک</strong><span>تجربه خریداران این فروشنده</span></div><b>۴٫۲ <Star size={18} weight="fill" /></b></div>
+    <div className="pindo-review-filters" aria-label="فیلتر وضعیت سفارش">{["همه", ...reviewOutcomes].map((item) => <button type="button" key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>
+    <p className="pindo-review-list-title">تجربه‌های خریداران <span>· نمونه</span></p>
+    {reviews.filter((review) => filter === "همه" || review.outcome === filter).map((review) => <article className="pindo-review-entry" key={review.name}><div><strong>{review.name}</strong><span className="pindo-review-rating">{review.rating} <Star size={14} weight="fill" /></span></div><span className="pindo-review-status">{review.outcome}</span><p>{review.text}</p></article>)}
+  </div></PindoScreen>;
 }
 
 /**

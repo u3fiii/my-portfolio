@@ -6,6 +6,7 @@ import LottieIcon, { prefersReducedMotion } from "../ui/LottieIcon.jsx";
 import ThickCaret from "../ui/ThickCaret.jsx";
 import sendAnimation from "../../assets/lottie/Send message.json";
 import { SITE } from "../../content/site.js";
+import { playUiSound } from "../../lib/uiSounds.js";
 import { FORM, FORM_FEEDBACK } from "../../content/contact.js";
 import {
   isContactFormConfigured,
@@ -111,7 +112,11 @@ export default function ContactForm() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!configured || isSubmitting || !validate()) return;
+    if (!configured || isSubmitting) return;
+    if (!validate()) {
+      playUiSound("purr");
+      return;
+    }
 
     setStatus("submitting");
 
@@ -123,6 +128,7 @@ export default function ContactForm() {
       setValues(initialValues);
       setStatus("success");
     } catch {
+      playUiSound("purr");
       setStatus("error");
     }
   }

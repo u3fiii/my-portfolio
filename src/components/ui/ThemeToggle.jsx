@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { playUiSound } from "../../lib/uiSounds.js";
 import useTheme from "../../hooks/useTheme.js";
 import { ICON_WEIGHT, Moon, Sun } from "./icons.js";
 
@@ -14,6 +15,7 @@ export default function ThemeToggle({ className = "" }) {
   const Icon = isDark ? Sun : Moon;
 
   function changeTheme(event) {
+    playUiSound("tick");
     const next = isDark ? "light" : "dark";
     if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setTheme(next);

@@ -1,3 +1,4 @@
+import { playUiSound } from "../../lib/uiSounds.js";
 /** Bitpin deposit flow figures: screens rebuilt in code, paired to tell the flow. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
@@ -114,9 +115,26 @@ export function BitpinGatewayFigure() {
   const [viewportRef, carousel] = useAnimateUICarousel({ align: "center", containScroll: false, loop: true, slidesToScroll: 1, scale: 0.9, visible: 2 });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [playbackKey, setPlaybackKey] = useState(0);
+  const [walletApproaching, setWalletApproaching] = useState(false);
   const playbackTimers = useRef([]);
   const carouselSlides = [0, 1, 2];
-  const playbackSpeed = 1.6;
+  const playbackSpeed = 1;
+
+  useEffect(() => {
+    if (!carousel || mobile || reduce) return;
+    const updateApproach = () => {
+      const progress = carousel.scrollProgress();
+      const target = carousel.scrollSnapList()[2];
+      if (target === undefined) return;
+      const raw = Math.abs(progress - target);
+      const distance = Math.min(raw, Math.abs(raw - 1));
+      setWalletApproaching(distance < 0.22);
+    };
+    carousel.on("scroll", updateApproach);
+    carousel.on("reInit", updateApproach);
+    updateApproach();
+    return () => { carousel.off("scroll", updateApproach); carousel.off("reInit", updateApproach); };
+  }, [carousel, mobile, reduce]);
 
   useEffect(() => {
     if (!carousel) return;
@@ -126,7 +144,7 @@ export function BitpinGatewayFigure() {
       const snap = carousel.selectedScrollSnap();
       const nextActive = carouselSlides[snap] ?? 0;
       setSelectedIndex(snap);
-      const starts = [0, bitpinPurchase.stages.gateway, bitpinPurchase.stages.wallet];
+      const starts = [0, bitpinPurchase.stages.gateway, bitpinPurchase.stages.confirmation];
       setFlowState({ activeIndex: nextActive, stage: starts[nextActive] });
     };
     carousel.scrollTo(0, true);
@@ -142,7 +160,7 @@ export function BitpinGatewayFigure() {
   useEffect(() => {
     if (mobile) {
       if (reduce) {
-        setFlowState((current) => ({ ...current, stage: bitpinPurchase.stages.confirmation }));
+        setFlowState((current) => ({ ...current, stage: bitpinPurchase.stages.credited }));
         return;
       }
       if (!inView) {
@@ -169,7 +187,7 @@ export function BitpinGatewayFigure() {
     }
 
     if (reduce) {
-      setFlowState((current) => ({ ...current, stage: bitpinPurchase.stages.confirmation }));
+      setFlowState((current) => ({ ...current, stage: bitpinPurchase.stages.credited }));
       return;
     }
     if (!inView || !carousel) {
@@ -180,22 +198,20 @@ export function BitpinGatewayFigure() {
     const ranges = [
       [0, bitpinPurchase.stages.gateway],
       [bitpinPurchase.stages.gateway, bitpinPurchase.stages.wallet],
-      [bitpinPurchase.stages.wallet, bitpinPurchase.stages.confirmation + 1],
+      [bitpinPurchase.stages.wallet, bitpinPurchase.stages.credited + 1],
     ];
     const [start, end] = ranges[activeIndex];
     const timers = [];
     bitpinPurchaseTimeline.forEach((time, nextStage) => {
       if (nextStage > start && nextStage < end) {
         const isWalletConfirmation = activeIndex === 2 && nextStage === bitpinPurchase.stages.confirmation;
-        const delay = isWalletConfirmation
-          ? 520
-          : Math.round((time - bitpinPurchaseTimeline[start]) * playbackSpeed);
+        const delay = isWalletConfirmation ? 420 : activeIndex === 2 && nextStage === bitpinPurchase.stages.credited ? 2100 : Math.round((time - bitpinPurchaseTimeline[start]) * (activeIndex === 1 ? 1 : playbackSpeed));
         timers.push(window.setTimeout(() => setFlowState((current) => ({ ...current, stage: nextStage })), delay));
       }
     });
     const lastTime = bitpinPurchaseTimeline[Math.min(end - 1, bitpinPurchaseTimeline.length - 1)];
     const segmentDuration = lastTime - bitpinPurchaseTimeline[start];
-    timers.push(window.setTimeout(() => carousel.scrollNext(), Math.max(6500, segmentDuration * playbackSpeed + 2000)));
+    timers.push(window.setTimeout(() => carousel.scrollNext(), activeIndex === 2 ? 4600 : activeIndex === 1 ? 2000 : Math.max(3600, segmentDuration * playbackSpeed + 900)));
     playbackTimers.current = timers;
     return () => {
       timers.forEach(window.clearTimeout);
@@ -211,7 +227,7 @@ export function BitpinGatewayFigure() {
         <PhoneSequence highlightActiveLabel activeStep={reduce ? undefined : stepIndex} steps={[
           { label: "Easy buy", screen: <EasyBuyScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
           { label: "Shaparak gateway", screen: <GatewayScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
-          { label: "Wallet confirmation", screen: <WalletSuccessScreen flowStage={reduce ? bitpinPurchase.stages.confirmation : stage} /> },
+          { label: "Wallet confirmation", screen: <WalletSuccessScreen flowStage={reduce ? bitpinPurchase.stages.credited : stage} /> },
         ]} />
       </Tray>
     );
@@ -219,7 +235,7 @@ export function BitpinGatewayFigure() {
   const steps = [
     { label: "Easy buy", screenLabel: "Animated Bitpin easy buy flow", render: (flowStage) => <EasyBuyScreen purchaseExample flowStage={flowStage} /> },
     { label: "Shaparak gateway", screenLabel: "Animated Shaparak payment page", render: (flowStage) => <GatewayScreen purchaseExample flowStage={flowStage} /> },
-    { label: "Wallet confirmation", screenLabel: "Bitpin wallet with successful payment message", render: (flowStage) => <WalletSuccessScreen flowStage={Number.isInteger(flowStage) ? flowStage : reduce ? bitpinPurchase.stages.confirmation : bitpinPurchase.stages.wallet} /> },
+    { label: "Wallet confirmation", screenLabel: "Bitpin wallet with successful payment message", render: (flowStage) => <WalletSuccessScreen flowStage={Number.isInteger(flowStage) ? flowStage : reduce ? bitpinPurchase.stages.credited : bitpinPurchase.stages.wallet} /> },
   ];
   const goToStep = (step) => {
     if (!carousel) return;
@@ -228,7 +244,7 @@ export function BitpinGatewayFigure() {
     const candidates = carouselSlides.map((value, index) => value === step ? index : -1).filter((index) => index >= 0);
     const target = candidates.reduce((nearest, index) => Math.abs(index - current) < Math.abs(nearest - current) ? index : nearest, candidates[0]);
     if (target === current) {
-      const starts = [0, bitpinPurchase.stages.gateway, bitpinPurchase.stages.wallet];
+      const starts = [0, bitpinPurchase.stages.gateway, bitpinPurchase.stages.confirmation];
       setFlowState({ activeIndex: step, stage: starts[step] });
       setPlaybackKey((currentKey) => currentKey + 1);
     } else {
@@ -247,22 +263,26 @@ export function BitpinGatewayFigure() {
               return (
                 <div className="bitpin-gateway-carousel__slide" key={`${label}-${index}`} data-active={active ? "true" : "false"} role="group" aria-roledescription="slide" aria-label={`${label}${active ? ", active" : ""}`}>
                   <Column label={null} active={active} pulse={active && inView && !reduce} width={232} phone={
-                    <Tilt maxTilt={2.2} perspective={1000} className="bitpin-gateway-carousel__tilt">
-                      <TiltContent className="bitpin-gateway-carousel__tilt-content">
-                        <PhoneFrame width={232} label={screenLabel}>{render(active && stepIndex === activeIndex && !reduce ? stage : undefined)}</PhoneFrame>
-                      </TiltContent>
-                    </Tilt>
+                    <motion.div className="bitpin-gateway-carousel__motion" initial={false}
+                      animate={{ y: active || reduce ? 0 : 20, scale: active || reduce ? 1 : 0.96 }}
+                      transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : active ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] }}>
+                      <Tilt maxTilt={2.2} perspective={1000} className="bitpin-gateway-carousel__tilt">
+                        <TiltContent className="bitpin-gateway-carousel__tilt-content">
+                          <PhoneFrame width={232} label={screenLabel}>{render(active && stepIndex === activeIndex && !reduce ? stage : stepIndex === 2 && walletApproaching && !reduce ? bitpinPurchase.stages.confirmation : undefined)}</PhoneFrame>
+                        </TiltContent>
+                      </Tilt>
+                    </motion.div>
                   } />
                 </div>
               );
             })}
           </div>
         </div>
-        <button className="bitpin-gateway-carousel__arrow bitpin-gateway-carousel__arrow--prev" type="button" aria-label="اسلاید قبلی" onClick={() => carousel?.scrollPrev()}><span aria-hidden="true">‹</span></button>
-        <button className="bitpin-gateway-carousel__arrow bitpin-gateway-carousel__arrow--next" type="button" aria-label="اسلاید بعدی" onClick={() => carousel?.scrollNext()}><span aria-hidden="true">›</span></button>
+        <button className="bitpin-gateway-carousel__arrow bitpin-gateway-carousel__arrow--prev" type="button" aria-label="اسلاید قبلی" onClick={() => { playUiSound("whisk"); carousel?.scrollPrev(); }}><span aria-hidden="true">‹</span></button>
+        <button className="bitpin-gateway-carousel__arrow bitpin-gateway-carousel__arrow--next" type="button" aria-label="اسلاید بعدی" onClick={() => { playUiSound("glide"); carousel?.scrollNext(); }}><span aria-hidden="true">›</span></button>
         <div className="bitpin-gateway-carousel__controls" aria-label="انتخاب مرحله">
           <div className="bitpin-gateway-carousel__dots">
-            {steps.map((step, index) => <button key={step.label} type="button" aria-label={`رفتن به ${step.label}`} aria-current={index === activeIndex ? "step" : undefined} onClick={() => goToStep(index)} />)}
+            {steps.map((step, index) => <button key={step.label} type="button" aria-label={`رفتن به ${step.label}`} aria-current={index === activeIndex ? "step" : undefined} onClick={() => { if (index !== activeIndex) playUiSound("glide"); goToStep(index); }} />)}
           </div>
           <span className="bitpin-gateway-carousel__current" aria-live="polite">{steps[activeIndex]?.label}</span>
         </div>

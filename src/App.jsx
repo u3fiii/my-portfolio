@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Header from "./components/layout/Header.jsx";
 import PageBackground from "./components/layout/PageBackground.jsx";
@@ -7,6 +7,8 @@ import { LenisProvider } from "./hooks/useLenis.jsx";
 import DesignStyles from "./design-editor/DesignStyles.jsx";
 import SiteScrollThumb from "./components/layout/SiteScrollThumb.jsx";
 import PageSkeleton from "./components/layout/PageSkeleton.jsx";
+import SoundToggle from "./components/ui/SoundToggle.jsx";
+import { playUiSound } from "./lib/uiSounds.js";
 
 import { pageLoaders } from "./routes/pageLoaders.js";
 import { workDetailPath } from "./routes/paths.js";
@@ -23,6 +25,17 @@ const GameWander = lazy(pageLoaders[workDetailPath("wander")]);
 const GameMote = lazy(pageLoaders[workDetailPath("mote")]);
 
 export default function App() {
+  useEffect(() => {
+    function onNavigate(event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!link || link.target || link.hasAttribute('download')) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin === window.location.origin && url.pathname !== window.location.pathname && /^\/(case-studies|work|games)\//.test(url.pathname)) playUiSound('whisk');
+    }
+    document.addEventListener('click', onNavigate, true);
+    return () => document.removeEventListener('click', onNavigate, true);
+  }, []);
   return (
     <LenisProvider>
       <BrowserRouter>
@@ -61,6 +74,7 @@ export default function App() {
           </Suspense>
         </div>
         <SiteScrollThumb />
+        <SoundToggle />
         <DesignStyles />
       </BrowserRouter>
     </LenisProvider>

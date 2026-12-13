@@ -24,13 +24,14 @@ export const bitpinPurchase = {
     pay: gateway + 5,
     wallet: gateway + 6,
     confirmation: gateway + 7,
+    credited: gateway + 8,
   },
 };
 
 export const bitpinPurchaseTimeline = [
   0, 450, 1380,
   ...Array.from(digits, (_, index) => 1760 + index * 90),
-  2720, 3150, 3380, 3520, 3670, 3820, 4140, 4720, 5620,
+  2720, 3150, 3380, 3520, 3670, 3820, 4140, 4550, 5100, 6900,
 ];
 
-export const bitpinPurchaseLoop = bitpinPurchaseTimeline[bitpinPurchase.stages.confirmation] + 3_000;
+export const bitpinPurchaseLoop = bitpinPurchaseTimeline[bitpinPurchase.stages.credited] + 2_800;

@@ -26,9 +26,10 @@ export type DonutChartPlotProps = {
   /** Centered overlay, usually `DonutChartCenter`. */
   children?: ReactNode;
   className?: string;
+  focusEffect?: boolean;
 };
 
-export function DonutChartPlot({ children, className }: DonutChartPlotProps) {
+export function DonutChartPlot({ children, className, focusEffect = false }: DonutChartPlotProps) {
   const { placed, radius, thickness, active, setActive, label, reduce, canHover } =
     useDonutChart();
   const ref = useRef<HTMLDivElement>(null);
@@ -56,6 +57,11 @@ export function DonutChartPlot({ children, className }: DonutChartPlotProps) {
         />
         <motion.g
           style={RING_ORIGIN}
+          animate={focusEffect && !reduce && shown ? { rotate: 360 } : { rotate: 0 }}
+          transition={focusEffect && !reduce && shown ? { duration: 90, ease: "linear", repeat: Infinity } : { duration: 0 }}
+        >
+        <motion.g
+          style={RING_ORIGIN}
           initial={reduce ? false : { rotate: -90, scale: 0.88, opacity: 0 }}
           animate={shown ? { rotate: 0, scale: 1, opacity: 1 } : undefined}
           transition={{ duration: 0.9, ease: EASE_OUT }}
@@ -65,18 +71,15 @@ export function DonutChartPlot({ children, className }: DonutChartPlotProps) {
             const focused = active === segment.id;
             const dimmed = active !== null && !focused;
             return (
-              <motion.path
+              <motion.g
                 key={segment.id}
-                d={segment.path}
-                fill="none"
-                stroke={segment.color}
-                strokeWidth={thickness}
-                strokeLinecap="round"
+                className={focusEffect ? "pindo-donut-segment" : undefined}
+                data-dimmed={focusEffect && dimmed || undefined}
                 style={RING_ORIGIN}
                 initial={reduce ? false : { opacity: 0 }}
                 animate={
                   shown
-                    ? { opacity: dimmed ? 0.3 : 1, scale: focused ? 1.05 : 1 }
+                    ? { opacity: dimmed ? (focusEffect ? 0.4 : 0.3) : 1, scale: focused && !focusEffect ? 1.05 : 1 }
                     : undefined
                 }
                 transition={
@@ -84,7 +87,7 @@ export function DonutChartPlot({ children, className }: DonutChartPlotProps) {
                     ? { duration: 0 }
                     : {
                         opacity: {
-                          duration: 0.4,
+                          duration: focusEffect && entered ? 0.65 : 0.4,
                           ease: EASE_OUT,
                           delay: entered ? 0 : 0.15 + index * 0.06,
                         },
@@ -93,7 +96,13 @@ export function DonutChartPlot({ children, className }: DonutChartPlotProps) {
                 }
                 pointerEvents="none"
                 aria-hidden="true"
-              />
+              >
+                {focusEffect && !reduce && <path className="pindo-donut-glow" data-focused={focused || undefined}
+                  d={segment.path} fill="none" stroke={segment.color} strokeWidth={thickness}
+                  strokeLinecap="round" />}
+                <path d={segment.path} fill="none" stroke={segment.color}
+                  strokeWidth={thickness} strokeLinecap="round" />
+              </motion.g>
             );
           })}
         </motion.g>
@@ -116,6 +125,7 @@ export function DonutChartPlot({ children, className }: DonutChartPlotProps) {
             />
           ))}
         </g>
+        </motion.g>
       </svg>
       {children ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center">

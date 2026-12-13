@@ -518,7 +518,7 @@ export function GatewayScreen({ flowStage, purchaseExample = false }) {
           </div>
           <div className="mx-4 mt-3 space-y-3 rounded-lg border border-[var(--bp-line)] bg-[var(--bp-surface)] px-4 py-3">
             <p className="border-b border-[var(--bp-line)] pb-2 text-[15px] font-bold text-[var(--bp-ink)]">اطلاعات کارت</p>
-            {field("شماره کارت", ["••••", "••••", "••••", "۶۴۰۷"], purchaseStages.card)}
+            {field("شماره کارت", ["۶۲۱۹", "۸۶۱۰", "۵۹۹۶", "۶۴۰۷"], purchaseStages.card)}
             <div className="grid grid-cols-2 gap-3">
               {field("کد امنیتی (CVV2)", ["•••"], purchaseStages.cvv)}
               {field("تاریخ انقضا", ["••", "••"], purchaseStages.expiry)}
@@ -546,8 +546,14 @@ export function GatewayScreen({ flowStage, purchaseExample = false }) {
   );
 }
 
-function PaymentConfirmation() {
+function PaymentConfirmation({ onContinue }) {
   const reduce = useReducedMotion();
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => {
+    if (reduce) return;
+    const timer = window.setTimeout(() => setPressed(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, [reduce]);
   const enter = (delay) => ({
     initial: reduce ? false : { opacity: 0, y: 8, scale: 0.96 },
     animate: {
@@ -571,13 +577,13 @@ function PaymentConfirmation() {
       <div className="flex flex-1 flex-col items-center justify-center px-7 text-center">
         <motion.span
           aria-hidden="true"
-          className="bitpin-payment-success__icon grid size-24 place-items-center rounded-full"
+          className="bitpin-payment-success__icon grid size-16 place-items-center"
           initial={reduce ? false : { opacity: 0, scale: 0.86 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: reduce ? 0 : 0.35, delay: reduce ? 0 : 0.1 }}
         >
-          {reduce ? <CheckCircle size={51} weight="bold" /> : (
-            <Lottie animationData={paymentSuccessAnimation} loop={false} style={{ width: 80, height: 80 }} />
+          {reduce ? <CheckCircle size={40} weight="bold" /> : (
+            <Lottie animationData={paymentSuccessAnimation} loop={false} style={{ width: 56, height: 56 }} />
           )}
         </motion.span>
         <motion.h2 className="mt-6 text-[26px] font-bold" {...enter(0.42)}>پرداخت موفق</motion.h2>
@@ -586,9 +592,12 @@ function PaymentConfirmation() {
         </motion.p>
       </div>
       <motion.div className="mx-5 mb-8" {...enter(0.62)}>
-        <span className="bitpin-hover-action flex h-[52px] w-full items-center justify-center rounded-xl text-[15px] font-semibold text-black" style={{ background: BP.green }}>
-          بازگشت به خانه
-        </span>
+        <motion.div animate={pressed && !reduce ? { scale: [1, 0.96, 1] } : { scale: 1 }} transition={{ duration: 0.35 }}>
+          <RippleButton type="button" className="bitpin-success-wallet-button" onClick={onContinue} style={{ background: BP.green }}>
+            رفتن به کیف پول<RippleButtonRipples color="currentColor" />
+            {pressed && !reduce && <motion.span aria-hidden="true" className="bitpin-success-wallet-ripple" initial={{ scale: 0, opacity: 0.28 }} animate={{ scale: 3, opacity: 0 }} transition={{ duration: 0.55, ease: "easeOut" }} />}
+          </RippleButton>
+        </motion.div>
       </motion.div>
     </motion.section>
   );
@@ -602,10 +611,19 @@ const walletActions = [
   { label: "کارت", icon: CreditCard },
 ];
 
-function WalletPreview({ onDeposit, depositExpanded, onBack, revealKey = 0 }) {
+function WalletPreview({ onDeposit, depositExpanded, onBack, revealKey = 0, creditAnimation = false }) {
   const reduce = useReducedMotion();
-  const toman = faNumber.format(bitpinPurchase.purchaseToman);
-  const bitcoin = faBitcoin.format(bitpinPurchase.bitcoinFor(bitpinPurchase.purchaseToman));
+  const startingBalance = 6_800_000;
+  const [balance, setBalance] = useState(bitpinPurchase.purchaseToman);
+  useEffect(() => {
+    if (!creditAnimation) { setBalance(bitpinPurchase.purchaseToman); return; }
+    if (reduce) { setBalance(startingBalance + bitpinPurchase.purchaseToman); return; }
+    setBalance(startingBalance);
+    const controls = animate(startingBalance, startingBalance + bitpinPurchase.purchaseToman, { delay: 0.3, duration: 1.15, ease: "easeInOut", onUpdate: setBalance });
+    return () => controls.stop();
+  }, [creditAnimation, reduce]);
+  const toman = faNumber.format(Math.round(balance));
+  const bitcoin = faBitcoin.format(bitpinPurchase.bitcoinFor(balance));
   const walletStagger = {
     hidden: {},
     visible: { transition: { staggerChildren: reduce ? 0 : 0.085, delayChildren: reduce ? 0 : 0.04 } },
@@ -624,11 +642,12 @@ function WalletPreview({ onDeposit, depositExpanded, onBack, revealKey = 0 }) {
         <span>کسب درآمد</span>
       </motion.div>
       <motion.div className="bitpin-wallet__content" variants={walletStagger}>
-        <motion.div className="bitpin-wallet__balance" variants={walletItem}>
+        <motion.div className={`bitpin-wallet__balance${creditAnimation ? " bitpin-wallet__balance--credited" : ""}`} variants={walletItem}>
           <div>
             <p className="bitpin-wallet__balance-label">ارزش کل دارایی <Eye size={16} aria-hidden="true" /></p>
             <p className="bitpin-wallet__total">{toman} <span>تومان <CaretDown size={12} aria-hidden="true" /></span></p>
             <bdi dir="ltr" className="bitpin-wallet__equivalent">≈ {bitcoin} BTC</bdi>
+            {creditAnimation && <motion.span className="bitpin-wallet__credit" initial={reduce ? false : { opacity: 0, y: 8, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reduce ? 0 : 0.7, duration: reduce ? 0 : 0.42, ease: UI_ENTER }}>+ {faBitcoin.format(bitpinPurchase.bitcoinFor(bitpinPurchase.purchaseToman))} BTC به کیف پول اضافه شد</motion.span>}
           </div>
           <span className="bitpin-wallet__chart" aria-hidden="true"><ChartPieSlice size={22} /></span>
         </motion.div>
@@ -694,11 +713,11 @@ function WalletPreview({ onDeposit, depositExpanded, onBack, revealKey = 0 }) {
   );
 }
 
-export const WalletScreen = memo(function WalletScreen({ onDeposit, depositExpanded, onBack, dim = false, children, revealKey = 0 }) {
+export const WalletScreen = memo(function WalletScreen({ onDeposit, depositExpanded, onBack, dim = false, children, revealKey = 0, creditAnimation = false }) {
   return (
     <ProductScreen>
       <div className="flex min-h-0 flex-1 flex-col" inert={dim || undefined}>
-        <WalletPreview onDeposit={onDeposit} depositExpanded={depositExpanded} onBack={onBack} revealKey={revealKey} />
+        <WalletPreview onDeposit={onDeposit} depositExpanded={depositExpanded} onBack={onBack} revealKey={revealKey} creditAnimation={creditAnimation} />
       </div>
       {children}
     </ProductScreen>
@@ -707,12 +726,15 @@ export const WalletScreen = memo(function WalletScreen({ onDeposit, depositExpan
 
 /** Wallet preview and the full-screen confirmation shown after payment. */
 export function WalletSuccessScreen({ flowStage = purchaseStages.wallet }) {
-  const showingConfirmation = flowStage >= purchaseStages.confirmation;
+  const [manualContinue, setManualContinue] = useState(false);
+  useEffect(() => { if (flowStage < purchaseStages.confirmation) setManualContinue(false); }, [flowStage]);
+  const showingConfirmation = flowStage >= purchaseStages.confirmation && flowStage < purchaseStages.credited && !manualContinue;
+  const credited = flowStage >= purchaseStages.credited || manualContinue;
 
   return (
-    <WalletScreen dim={showingConfirmation}>
+    <WalletScreen dim={showingConfirmation} creditAnimation={credited}>
       <AnimatePresence>
-        {showingConfirmation ? <PaymentConfirmation /> : null}
+        {showingConfirmation ? <PaymentConfirmation onContinue={() => setManualContinue(true)} /> : null}
       </AnimatePresence>
     </WalletScreen>
   );
@@ -811,12 +833,14 @@ function Backdrop() {
   );
 }
 
-function SheetBackdrop({ play, open = true, animateOnMount = true }) {
+function SheetBackdrop({ play, open = true, animateOnMount = true, onDismiss }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
       className="bitpin-sheet-overlay"
       aria-hidden="true"
+      onClick={open ? onDismiss : undefined}
+      style={{ pointerEvents: open && onDismiss ? "auto" : "none" }}
       initial={reduce || !animateOnMount ? false : { opacity: 0 }}
       animate={{ opacity: open && (play || reduce) ? 1 : 0 }}
       transition={{ duration: reduce ? 0 : 0.25, ease: UI_ENTER }}
@@ -847,7 +871,7 @@ export function MethodSheetScreen({ variant = "initial", play = true, open = tru
 
   return (
     <Background dim={open} onBack={onBack}>
-      <SheetBackdrop play={play} open={open} animateOnMount={animateOnMount} />
+      <SheetBackdrop play={play} open={open} animateOnMount={animateOnMount} onDismiss={onBack} />
       <Sheet className="bitpin-method-sheet" play={play} open={open} animateOnMount={animateOnMount}>
         <div className="bitpin-method-sheet__heading">
           {onBack ? <button type="button" className="bitpin-method-sheet__back" onClick={onBack} aria-label="بازگشت به کیف پول"><ArrowRight01 size={20} animateOnHover aria-hidden="true" /></button> : null}
@@ -1224,14 +1248,14 @@ function ShebaScreenContent({ dim = false, children, actionLabel = "کپی شم�
 const cardTransferBanks = {
   source: [
     { name: "سامان", logo: "saman", number: "۶۲۱۹ ۸۶۱۰ ۵۹۹۶ ۶۴۰۷", color: "slate" },
-    { name: "بلوبانک", logo: "blubank", number: "۶۲۱۹ ۸۶۱۰ ۰۰۰۰ ۳۲۱۸", color: "blue" },
-    { name: "ملت", logo: "mellat", number: "۶۱۰۴ ۳۳۷۷ ۰۰۰۰ ۹۱۲۶", color: "red" },
-    { name: "ملی", logo: "melli", number: "۶۰۳۷ ۹۹۱۸ ۰۰۰۰ ۴۲۸۵", color: "teal" },
+    { name: "بلوبانک", logo: "blubank", number: "۶۲۱۹ ۸۶۱۰ ۵۳۷۲ ۳۲۱۸", color: "blue" },
+    { name: "ملت", logo: "mellat", number: "۶۱۰۴ ۳۳۷۷ ۲۵۸۱ ۹۱۲۶", color: "red" },
+    { name: "ملی", logo: "melli", number: "۶۰۳۷ ۹۹۱۸ ۳۶۴۲ ۴۲۸۵", color: "teal" },
   ],
   destination: [
     { name: "گردشگری", logo: "gardeshgari", number: "۵۰۵۴ ۱۶۷۰ ۰۰۲۷ ۲۴۸۵", account: "۲۴۱۴ ۲۱۱۰ ۰۱", iban: "IR ۹۳ ۰۵۶۰ ۰۸۲۰ ۸۸۸۰ ۲۴۱۴ ۲۱۱۰ ۰۱", color: "red" },
     { name: "توسعه تعاون", logo: "tosee-taavon", number: "۵۰۲۹ ۰۸۷۰ ۰۰۱۴ ۵۳۸۴", account: "۱۴۰۸ ۰۷۰۰ ۰۱", iban: "IR ۵۸ ۰۲۲۰ ۰۷۰۰ ۰۱۴۰ ۸۰۷۰ ۰۱", color: "teal" },
-    { name: "تجارت", logo: "tejarat", number: "۶۲۷۳ ۵۳۸۰ ۰۰۰۰ ۲۷۱۴", account: "۰۷۰۰ ۲۷۱۴ ۰۱", iban: "IR ۲۲ ۰۱۸۰ ۰۰۰۰ ۰۷۰۰ ۲۷۱۴ ۰۱", color: "blue" },
+    { name: "تجارت", logo: "tejarat", number: "۶۲۷۳ ۵۳۸۰ ۴۶۲۱ ۲۷۱۴", account: "۰۷۰۰ ۲۷۱۴ ۰۱", iban: "IR ۲۲ ۰۱۸۰ ۰۰۰۰ ۰۷۰۰ ۲۷۱۴ ۰۱", color: "blue" },
     { name: "سپه", logo: "sepah", number: "۵۸۹۲ ۱۰۱۲ ۴۵۶۷ ۸۹۰۱", account: "۱۲۳۴ ۵۶۷۸ ۰۱", iban: "IR ۴۴ ۰۱۵۰ ۰۰۰۰ ۱۲۳۴ ۵۶۷۸ ۰۱", color: "slate" },
   ],
 };
@@ -1263,18 +1287,16 @@ function DepositInstructions({ method, reduce, bank }) {
     ],
   };
   const stepDefinitions = steps[method].map((step, index) => ({ id: `step-${index + 1}`, ...step }));
-  return <Stepper key={method} steps={stepDefinitions} orientation="vertical" className="bitpin-steps-widget">
-    <StepperNav className="bitpin-steps-nav" aria-label="مراحل واریز">
-      {stepDefinitions.map((step, index) => <StepperItem key={step.id} stepId={step.id} className="bitpin-steps-item">
-        <motion.div initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 5 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : index * 0.1, duration: reduce ? 0 : 0.28 }}>
-          <StepperTrigger className="bitpin-steps-trigger">
-            <StepperIndicator className="bitpin-steps-indicator">{index + 1}</StepperIndicator>
-            <span className="bitpin-steps-copy"><StepperTitle>{step.title}</StepperTitle></span>
-          </StepperTrigger>
-        </motion.div>
-      </StepperItem>)}
-    </StepperNav>
-  </Stepper>;
+  return <div key={method} className="bitpin-steps-widget">
+    <ol className="bitpin-steps-nav" aria-label="مراحل واریز">
+      {stepDefinitions.map((step, index) => <motion.li key={step.id} className="bitpin-steps-item" initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 5 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : index * 0.1, duration: reduce ? 0 : 0.28 }}>
+        <div className="bitpin-steps-trigger">
+          <span className="bitpin-steps-indicator">{index + 1}</span>
+          <span className="bitpin-steps-copy"><span className="bitpin-steps-title">{step.title}</span>{step.note && <span className="bitpin-steps-description">{step.note}</span>}</span>
+        </div>
+      </motion.li>)}
+    </ol>
+  </div>;
 }
 
 export function CardTransferScreen(props) {
@@ -1368,8 +1390,8 @@ function CardTransferScreenContent({ stage, amount, setAmount, method, setMethod
               }
               if (!drag.moved) return;
               event.preventDefault();
-              // In an RTL row, dragging left should reveal the next chips to the left.
-              event.currentTarget.scrollLeft = drag.startScrollLeft + delta;
+              // Move the content with the pointer, including in an RTL scroll container.
+              event.currentTarget.scrollLeft = drag.startScrollLeft - delta;
             }}
             onPointerUp={(event) => {
               const drag = methodsDrag.current;
@@ -1402,11 +1424,12 @@ function CardTransferScreenContent({ stage, amount, setAmount, method, setMethod
           <div className="bitpin-card-transfer__direct"><strong>روش واریز را ببینید</strong><p>با وارد کردن مبلغ، روش‌های مناسب نمایش داده می‌شوند.</p></div>
         ) : method === "direct" ? (
           <>
+          <div className="bitpin-card-transfer__body">
           <motion.p variants={cardTransferReveal} custom={0} className="bitpin-direct-note">با واریز مستقیم، تا سقف مجاز بانکتان به‌صورت آنی واریز کنید.</motion.p>
           <motion.div variants={cardTransferReveal} custom={1} className="bitpin-direct-field">
             <span className="bitpin-card-transfer__label">کارت مبدأ</span>
             <RippleButton type="button" className="bitpin-direct-select" onClick={() => setChooser("source")} aria-label={`انتخاب کارت مبدأ، ${source.name}`}>
-              <BankLogo bank={source.logo} size={30} /><span><strong>{source.name}</strong><bdi dir="ltr">•••• {source.number.slice(-4)}</bdi></span><ArrowDown01 size={16} animateOnHover aria-hidden="true" /><RippleButtonRipples color="currentColor" />
+              <BankLogo bank={source.logo} size={30} /><span><strong>{source.name}</strong><bdi dir="ltr">{source.number}</bdi></span><ArrowDown01 size={16} animateOnHover aria-hidden="true" /><RippleButtonRipples color="currentColor" />
             </RippleButton>
           </motion.div>
           <motion.div variants={cardTransferReveal} custom={2} className="bitpin-direct-field">
@@ -1414,12 +1437,14 @@ function CardTransferScreenContent({ stage, amount, setAmount, method, setMethod
             <div className="bitpin-card-amount__input"><span>تومان</span><input id={directAmountId} inputMode="numeric" value={amount ? faNumber.format(numericAmount) : ""} onChange={(event) => { setAmountInput(event.target.value); setDirectSubmitted(false); }} placeholder="مبلغ را وارد کنید" /></div>
             {numericAmount > 0 && <span className="bitpin-direct-amount-words">{amountInWords}</span>}
           </motion.div>
+          </div>
           <motion.div variants={cardTransferReveal} custom={3} className="bitpin-direct-action">
             {directSubmitted && <p role="status" className="bitpin-direct-feedback">این یک نمونه تعاملی است؛ پرداختی انجام نمی‌شود.</p>}
             <RippleButton type="button" className="bitpin-card-transfer__copy" disabled={!numericAmount} onClick={() => setDirectSubmitted(true)}>واریز <RippleButtonRipples color="currentColor" /></RippleButton>
           </motion.div>
           </>
         ) : (<>
+        <div className="bitpin-card-transfer__body">
         <motion.div variants={cardTransferReveal} custom={0}><DepositInstructions method={method} reduce={reduce} bank={source.name} /></motion.div>
         <div className="bitpin-card-transfer__stack">
           {[["source", method === "card" ? "کارت مبدأ" : "حساب مبدأ", source], ["destination", method === "card" ? "کارت بیت‌پین" : method === "account" ? "حساب بیت‌پین" : "شبای بیت‌پین", destination]].map(([type, label, bank], index) => (
@@ -1435,6 +1460,7 @@ function CardTransferScreenContent({ stage, amount, setAmount, method, setMethod
           ))}
         </div>
         <motion.p variants={cardTransferReveal} custom={3} className="bitpin-card-transfer__hint"><Info size={14} weight="regular" aria-hidden="true" /> اطلاعات مقصد را در اپ بانکی وارد کنید.</motion.p>
+        </div>
         <motion.div variants={cardTransferReveal} custom={4} className="bitpin-card-transfer__copy-wrap"><CopyButton type="button" content={destinationNumber} className="bitpin-card-transfer__copy" onCopiedChange={(value) => { if (value) toastManager.add({ title: "شماره کپی شد" }); }}><CopyButtonIcon icon={<Copy01 size={18} strokeWidth={1.5} />} copiedIcon={<CheckmarkCircle02 size={18} strokeWidth={1.5} />} /> {method === "card" ? "کپی شماره کارت" : method === "account" ? "کپی شماره حساب" : "کپی شماره شبا"}</CopyButton></motion.div>
         </>)}
               </motion.div>}
@@ -1469,7 +1495,7 @@ function BankChoiceRow({ bank, name, ending, note, tone, selected = false }) {
       <BankLogo bank={bank} />
       <div className="bitpin-bank-choice__identity">
         <strong>{name}</strong>
-        {ending ? <bdi dir="ltr">•••• {ending}</bdi> : null}
+        {ending ? <bdi dir="ltr">{ending}</bdi> : null}
         {selected ? <span className="bitpin-bank-choice__note" data-tone="positive">{note}</span> : null}
       </div>
       {selected ? (
@@ -1492,12 +1518,12 @@ export function SourceCardScreen({ play = true }) {
         <p className="bitpin-bank-choice-sheet__description">واریز از کارت بانک‌های همکار سریع‌تر انجام می‌شود.</p>
         <p className="bitpin-bank-choice-sheet__group">آخرین کارت استفاده‌شده</p>
         <ul aria-label="آخرین کارت استفاده‌شده">
-          <BankChoiceRow bank="blubank" name="بلوبانک" ending="۶۴۰۷" note="کمتر از ۱۰ دقیقه" tone="positive" />
+          <BankChoiceRow bank="blubank" name="بلوبانک" ending="۶۲۱۹ ۸۶۱۰ ۵۳۷۲ ۳۲۱۸" note="کمتر از ۱۰ دقیقه" tone="positive" />
         </ul>
         <p className="bitpin-bank-choice-sheet__group">سایر کارت‌ها</p>
         <ul aria-label="سایر کارت‌ها">
-          <BankChoiceRow bank="eghtesad-novin" name="اقتصاد نوین" ending="۳۲۱۸" note="کمتر از ۱۰ دقیقه" tone="positive" />
-          <BankChoiceRow bank="sepah" name="سپه" ending="۵۲۰۹" />
+          <BankChoiceRow bank="eghtesad-novin" name="اقتصاد نوین" ending="۶۲۷۴ ۱۲۱۰ ۴۵۶۷ ۳۲۱۸" note="کمتر از ۱۰ دقیقه" tone="positive" />
+          <BankChoiceRow bank="sepah" name="سپه" ending="۵۸۹۲ ۱۰۱۲ ۴۵۶۷ ۵۲۰۹" />
         </ul>
       </Sheet>
     </ShebaScreen>

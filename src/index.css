@@ -1558,6 +1558,7 @@ input:-webkit-autofill:focus {
 .bitpin-gateway-carousel__viewport { width:min(100%, 460px); margin-inline:auto; overflow:visible; padding:16px 0 8px; touch-action:pan-y pinch-zoom; }
 .bitpin-gateway-carousel__track { display:flex; align-items:center; }
 .bitpin-gateway-carousel__slide { display:flex; flex:0 0 auto; justify-content:center; min-width:0; padding:10px 0; }
+.bitpin-gateway-carousel__motion { width:232px; transform-origin:center center; }
 .bitpin-gateway-carousel__tilt { width:232px; transition:filter 450ms ease, opacity 450ms ease; }
 .bitpin-gateway-carousel__slide:not([data-active="true"]) .bitpin-gateway-carousel__tilt { filter:grayscale(1); opacity:.62; }
 .bitpin-gateway-carousel__tilt-content { width:100%; }

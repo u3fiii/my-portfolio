@@ -292,3 +292,538 @@ html.dark .pindo-funnel {
   .pindo-funnel__stage,
   .pindo-funnel__slice { transition: none; }
 }
+
+.pindo-review-body { display:flex; flex:1; min-height:0; flex-direction:column; gap:12px; padding:22px 18px 24px; color:var(--pindo-ink); }
+.pindo-review-body h2 { margin:10px 0 0; font-size:19px; font-weight:600; }
+.pindo-review-body > p { margin:0; color:var(--pindo-muted); font-size:12px; line-height:1.8; }
+.pindo-review-order { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--pindo-line); border-radius:12px; background:var(--pindo-surface); }
+.pindo-review-order strong,.pindo-review-order span:not(.pindo-review-avatar) { display:block; font-size:13px; }
+.pindo-review-order div > span { color:var(--pindo-muted); font-size:11px !important; }
+.pindo-review-avatar { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:50%; background:var(--pindo-gold-tint); color:var(--pindo-gold-ink); }
+.pindo-review-options { display:grid; gap:8px; margin-top:8px; }
+.pindo-review-options button { display:flex; align-items:center; justify-content:space-between; min-height:55px; padding:0 14px; border:1px solid var(--pindo-line); border-radius:10px; background:var(--pindo-surface); color:var(--pindo-ink); font-size:13px; cursor:pointer; }
+.pindo-review-options button[aria-pressed=true] { border-color:var(--pindo-selection); background:var(--pindo-gold-tint); }
+.pindo-review-radio { width:17px; height:17px; border:1.5px solid var(--pindo-outline); border-radius:50%; }
+.pindo-review-options button[aria-pressed=true] .pindo-review-radio { border:5px solid var(--pindo-selection); }
+.pindo-review-help { padding:12px; border-radius:10px; background:var(--pindo-surface); color:var(--pindo-muted); font-size:11px; line-height:1.8; }
+.pindo-review-primary { width:100%; min-height:50px; margin-top:auto; border:0; border-radius:10px; background:#ffbb00; color:#141414; font-size:14px; font-weight:600; cursor:pointer; }
+.pindo-review-stars { display:flex; direction:ltr; justify-content:center; gap:12px; margin:4px 0 12px; color:#e7a900; }
+.pindo-review-stars button { border:0; padding:2px; background:transparent; color:inherit; cursor:pointer; }
+.pindo-review-label { display:flex; justify-content:space-between; font-size:13px; font-weight:600; }
+.pindo-review-label span,.pindo-review-note { color:var(--pindo-muted); font-size:11px; font-weight:400; }
+.pindo-review-body textarea { width:100%; min-height:125px; resize:vertical; padding:12px; border:1px solid var(--pindo-line); border-radius:10px; background:var(--pindo-surface); color:var(--pindo-ink); font:inherit; font-size:12px; }
+.pindo-review-success { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--pindo-success); }
+.pindo-review-success p { color:var(--pindo-muted); font-size:12px; }
+.pindo-review-success .pindo-review-primary { margin-top:auto; }
+.pindo-review-list { overflow-y:auto; gap:14px; }
+.pindo-review-summary { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.pindo-review-summary strong,.pindo-review-summary span { display:block; font-size:13px; }
+.pindo-review-summary span { color:var(--pindo-muted); font-size:11px; }
+.pindo-review-summary b,.pindo-review-rating { display:flex; align-items:center; gap:4px; color:#c48e00; }
+.pindo-review-filters { display:flex; gap:7px; overflow-x:auto; padding-bottom:4px; flex-shrink:0; }
+.pindo-review-filters button { flex:none; padding:6px 10px; border:1px solid var(--pindo-line); border-radius:999px; background:var(--pindo-surface); color:var(--pindo-muted); font-size:11px; cursor:pointer; }
+.pindo-review-filters button[aria-pressed=true] { border-color:var(--pindo-selection); color:var(--pindo-ink); background:var(--pindo-gold-tint); }
+.pindo-review-list-title { color:var(--pindo-ink) !important; font-weight:600; font-size:13px !important; }
+.pindo-review-list-title span { color:var(--pindo-muted); font-weight:400; }
+.pindo-review-entry { padding:12px; border:1px solid var(--pindo-line); border-radius:12px; background:var(--pindo-surface); font-size:12px; }
+.pindo-review-entry > div { display:flex; justify-content:space-between; align-items:center; }
+.pindo-review-status { display:inline-block; margin-top:8px; padding:2px 8px; border-radius:6px; background:var(--pindo-gold-tint); color:var(--pindo-gold-ink); font-size:10px; }
+.pindo-review-entry p { margin:8px 0 0; color:var(--pindo-muted); line-height:1.8; }
+
+.pindo-shop-header { display:flex; align-items:center; gap:12px; min-height:54px; padding:4px 16px 10px; background:var(--pindo-surface); border-bottom:1px solid var(--pindo-line); color:var(--pindo-ink); }
+.pindo-shop-header > strong { flex:1; font-size:15px; font-weight:600; }
+.pindo-shop-header button { display:grid; place-items:center; position:relative; width:36px; height:36px; border:0; border-radius:50%; background:transparent; color:inherit; cursor:pointer; }
+.pindo-shop-cart span { position:absolute; top:0; right:0; display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:#ffbb00; color:#171717; font-size:10px; font-weight:700; }
+.pindo-shop-cart--added { color:var(--pindo-gold-ink) !important; background:var(--pindo-gold-tint) !important; animation:pindo-cart-pop .55s cubic-bezier(.2,1.4,.4,1); }
+@keyframes pindo-cart-pop { 0%,100% { transform:scale(1); } 38% { transform:scale(1.22) rotate(-8deg); } 68% { transform:scale(.96) rotate(3deg); } }
+.pindo-shop-list { min-height:0; flex:1; overflow-y:auto; padding:14px; color:var(--pindo-ink); }
+.pindo-shop-search { display:flex; align-items:center; gap:9px; height:44px; padding:0 12px; border:1px solid var(--pindo-line); border-radius:10px; background:var(--pindo-surface); color:var(--pindo-muted); font-size:12px; }
+.pindo-shop-search span { font-size:24px; line-height:1; }
+.pindo-shop-filters { display:flex; gap:7px; overflow-x:auto; padding:14px 0; scrollbar-width:none; }
+.pindo-shop-filters span { flex:none; padding:6px 10px; border:1px solid var(--pindo-line); border-radius:999px; background:var(--pindo-surface); color:var(--pindo-ink); font-size:11px; }
+.pindo-shop-list-heading { display:flex; justify-content:space-between; align-items:center; padding:8px 0 12px; font-size:13px; }
+.pindo-shop-list-heading span { color:var(--pindo-muted); font-size:10px; }
+.pindo-shop-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.pindo-shop-item { min-width:0; padding:0; overflow:hidden; border:1px solid var(--pindo-line); border-radius:12px; background:var(--pindo-surface); color:var(--pindo-ink); text-align:right; cursor:pointer; }
+.pindo-shop-item img { width:100%; aspect-ratio:1/1; object-fit:cover; }
+.pindo-shop-item > span { display:grid; gap:6px; padding:10px; }
+.pindo-shop-item strong { font-size:12px; }
+.pindo-shop-item small { color:var(--pindo-muted); font-size:10px; }
+.pindo-shop-item b { font-size:11px; }
+.pindo-shop-caption { margin-top:14px; color:var(--pindo-muted); font-size:10px; }
+.pindo-product-content { min-height:0; flex:1; overflow-y:auto; color:var(--pindo-ink); }
+.pindo-product-photo { position:relative; height:220px; overflow:hidden; background:var(--pindo-thumb); }
+.pindo-product-photo img { width:100%; height:100%; object-fit:cover; transition:transform .35s ease,object-position .35s ease; }
+.pindo-product-dots { position:absolute; bottom:10px; left:0; right:0; display:flex; justify-content:center; gap:6px; }
+.pindo-product-dots button { width:7px; height:7px; padding:0; border:0; border-radius:50%; background:#fff9; cursor:pointer; }
+.pindo-product-dots button[aria-pressed=true] { width:19px; border-radius:9px; background:#ffbb00; }
+.pindo-product-copy { padding:16px; }
+.pindo-product-tag { color:var(--pindo-muted); font-size:11px; }
+.pindo-product-copy h2 { margin:5px 0; font-size:18px; font-weight:600; }
+.pindo-product-copy p { margin:0; color:var(--pindo-muted); font-size:12px; line-height:1.8; }
+.pindo-product-price { display:block; margin-top:13px; font-size:17px; }
+.pindo-product-price small { font-size:11px; font-weight:400; }
+.pindo-product-rule { height:1px; margin:15px 0; background:var(--pindo-line); }
+.pindo-product-copy h3 { margin:0 0 8px; font-size:14px; font-weight:600; }
+.pindo-product-copy dl > div { display:flex; justify-content:space-between; padding:5px 0; font-size:11px; }
+.pindo-product-copy dt { color:var(--pindo-muted); }
+.pindo-product-seller { display:flex; align-items:center; gap:9px; margin-top:12px; padding:12px; border:1px solid var(--pindo-line); border-radius:10px; background:var(--pindo-surface); }
+.pindo-product-seller > span { flex:1; display:grid; font-size:12px; }
+.pindo-product-seller small { color:var(--pindo-muted); font-size:10px; }
+.pindo-product-action { padding:12px 16px 20px; border-top:1px solid var(--pindo-line); background:var(--pindo-surface); }
+.pindo-product-action button { width:100%; min-height:48px; border:0; border-radius:10px; background:#ffbb00; color:#141414; font-size:14px; font-weight:600; cursor:pointer; }
+.pindo-cart-thumb { width:54px; height:54px; border-radius:8px; object-fit:cover; }
+@media (prefers-reduced-motion:reduce) { .pindo-shop-cart--added { animation:none; } .pindo-product-photo img { transition:none; } }
+
+.pindo-nivo-funnel__chart { position:relative; width:100%; height:clamp(170px, 24vw, 260px); }
+.pindo-funnel-insight, .pindo-funnel-stage-insight { display:none; }
+@media (min-width:768px) and (hover:hover) and (pointer:fine) {
+  .pindo-funnel-insight { position:absolute; z-index:2; left:3%; top:50%; width:19%; transform:translateY(-50%); display:flex; flex-direction:column; gap:5px; color:#201807; pointer-events:none; }
+  .pindo-funnel-insight strong { font-size:clamp(11px,1vw,15px); line-height:1.2; }
+  .pindo-funnel-insight span { font-size:clamp(9px,.8vw,12px); line-height:1.4; }
+  .pindo-funnel-stage-insight { position:absolute; z-index:2; left:calc(var(--stage-index) * 25% + 2%); top:12%; width:21%; display:flex; flex-direction:column; gap:5px; color:#f5f4f1; pointer-events:none; }
+  :where(html:not(.dark)) .pindo-funnel-stage-insight { color:#24211b; }
+  .pindo-funnel-stage-insight strong { font-size:clamp(11px,1vw,15px); line-height:1.2; }
+  .pindo-funnel-stage-insight span { font-size:clamp(9px,.8vw,12px); line-height:1.4; }
+  :is(.pindo-funnel-insight, .pindo-funnel-stage-insight) > :is(strong, span) { opacity:0; transform:translateY(7px); transition:opacity 220ms ease, transform 340ms cubic-bezier(.22,1,.36,1); }
+  :is(.pindo-funnel-insight, .pindo-funnel-stage-insight)[data-visible] > :is(strong, span) { opacity:1; transform:translateY(0); }
+  :is(.pindo-funnel-insight, .pindo-funnel-stage-insight)[data-visible] > span { transition-delay:100ms; }
+}
+@media (prefers-reduced-motion:reduce) { :is(.pindo-funnel-insight, .pindo-funnel-stage-insight) > :is(strong, span) { transition:none; transform:none; } }
+.pindo-nivo-funnel__guides line { stroke:currentColor; stroke-width:.5; opacity:.2; }
+.pindo-funnel-texture { animation:pindo-funnel-texture-drift 5s ease-in-out infinite alternate; }
+@keyframes pindo-funnel-texture-drift { from { transform:translateX(-5px); } to { transform:translateX(5px); } }
+.pindo-nivo-funnel__chart svg { overflow:visible; }
+.pindo-nivo-funnel__chart svg:not(.pindo-funnel-cursor) path { cursor:pointer; transition:filter 260ms ease; }
+.pindo-nivo-funnel__chart svg:not(.pindo-funnel-cursor) path:hover { filter:brightness(1.13) drop-shadow(0 0 7px rgb(232 181 65 / 32%)); }
+@media (prefers-reduced-motion:reduce) { .pindo-nivo-funnel__chart svg:not(.pindo-funnel-cursor) path { transition:none; } .pindo-funnel-texture { animation:none; } }
+.pindo-nivo-funnel__stages { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:0; margin:4px 0 0; list-style:none; }
+.pindo-nivo-funnel__stages li { min-width:0; }
+.pindo-nivo-funnel__stages button { display:flex; flex-direction:column; align-items:flex-start; width:100%; min-height:84px; padding:10px 6px; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+.pindo-nivo-funnel__stages button:focus-visible { outline:2px solid var(--pindo-chart-accent); outline-offset:2px; }
+.pindo-nivo-funnel__stages strong { color:var(--pindo-chart-ink); font-size:clamp(.85rem,1.6vw,1.1rem); font-weight:600; font-variant-numeric:tabular-nums; }
+.pindo-nivo-funnel__stages button > span { color:var(--color-zinc-800); font-size:clamp(.625rem,1vw,.6875rem); line-height:1.4; font-weight:500; }
+.pindo-nivo-funnel__stages small { margin-top:5px; color:var(--color-zinc-500); font-size:.6875rem; }
+.pindo-nivo-funnel__detail { display:flex; flex-direction:column; gap:5px; padding:14px 16px; border:1px solid var(--pindo-chart-accent); border-radius:10px; background:var(--pindo-funnel-detail-bg); color:var(--color-zinc-700); font-size:.8rem; line-height:1.5; }
+.pindo-nivo-funnel__detail strong { color:var(--pindo-chart-ink); }
+
+.pindo-flow-funnel { padding:clamp(16px,2.4vw,24px); border:1px solid #303033; border-radius:16px; background:#141415; color:#f5f5f5; }
+.pindo-flow-funnel__head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.pindo-flow-funnel__head > div { display:grid; gap:4px; }
+.pindo-flow-funnel__head > div > span { color:#98989d; font-size:12px; }
+.pindo-flow-funnel__head strong { font-size:clamp(15px,1.5vw,19px); line-height:1.3; font-weight:600; }
+.pindo-flow-funnel__period { flex:none; border:1px solid #39393c; border-radius:8px; padding:5px 8px; background:#202022; color:#ccc; font-size:11px; }
+.pindo-flow-funnel__chart { width:100%; height:clamp(160px,24vw,240px); margin-top:12px; }
+.pindo-flow-funnel__chart svg { overflow:visible; }
+html:not(.dark) .pindo-flow-funnel__chart { --pindo-funnel-label-color:#24242a; }
+.pindo-flow-funnel__animated-title { display:grid !important; }
+.pindo-flow-funnel__animated-title > span { grid-area:1 / 1; }
+.pindo-flow-funnel__shape { transition:opacity .25s ease; }
+.pindo-flow-funnel__shape[data-dimmed] { opacity:.4; }
+.pindo-flow-funnel__stages { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:4px 0 0; padding:0; list-style:none; }
+.pindo-flow-funnel__stages li { min-width:0; transition:opacity .25s ease; }
+.pindo-flow-funnel__stages li[data-dimmed] { opacity:.48; }
+.pindo-flow-funnel__stages button { display:flex; flex-direction:column; gap:4px; width:100%; min-height:64px; padding:10px; border:1px solid transparent; border-radius:9px; background:#222224; color:#f6f6f6; text-align:left; cursor:pointer; }
+.pindo-flow-funnel__stages li[data-active] button { border-color:#55555a; background:#29292b; }
+.pindo-flow-funnel__stages button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.pindo-flow-funnel__label { display:flex; align-items:flex-start; gap:6px; color:#a3a3a8; font-size:clamp(9px,1vw,12px); line-height:1.3; }
+.pindo-flow-funnel__label i { width:9px; height:9px; margin-top:2px; flex:none; border-radius:3px; }
+.pindo-flow-funnel__stages strong { font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+.pindo-flow-funnel__insight { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 9px; min-height:40px; margin-top:12px; color:#bdbdc2; font-size:12px; line-height:1.55; }
+.pindo-flow-funnel__insight strong { color:#f4f4f5; font-weight:600; }
+.pindo-flow-funnel__insight-content { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+.pindo-flow-funnel__questions { display:flex; flex-wrap:wrap; gap:7px; }
+.pindo-flow-funnel__question { display:inline-flex; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.06); color:#d5d5da; font-size:11px; line-height:1.35; }
+html:not(.dark) .pindo-flow-funnel__question { background:rgba(24,24,27,.055); color:#51515b; }
+@media (max-width:540px) { .pindo-flow-funnel__stages { grid-template-columns:repeat(2,minmax(0,1fr)); } .pindo-flow-funnel__stages button { min-height:56px; } .pindo-flow-funnel__chart { height:160px; } }
+@media (prefers-reduced-motion:reduce) { .pindo-flow-funnel__shape, .pindo-flow-funnel__stages li { transition:none; } }
+
+.pindo-category-card { width:100%; padding:20px; border:1px solid #303033; border-radius:16px; background:#141415; color:#f5f5f5; }
+.pindo-category-card__header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.pindo-category-card__header > div { display:grid; gap:4px; }
+.pindo-category-card__header > div > span { color:#a0a0a5; font-size:12px; }
+.pindo-category-card__header strong { font-size:20px; line-height:1.2; font-weight:600; }
+.pindo-category-card__header select { border:1px solid #414145; border-radius:8px; padding:7px 10px; background:#222224; color:#eee; font:inherit; font-size:12px; cursor:pointer; }
+.pindo-category-card__header select:focus-visible, .pindo-category-card__items button:focus-visible { outline:2px solid #a3e600; outline-offset:2px; }
+.pindo-category-card__note { margin:10px 0 0; color:#aaaab0; font-size:11px; }
+.pindo-category-card__chart { width:100%; height:auto; max-height:310px; display:block; }
+.pindo-category-card__items { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:0; margin:4px 0 0; list-style:none; }
+.pindo-category-card__items button { display:flex; flex-direction:column; gap:3px; width:100%; padding:10px; border:1px solid transparent; border-radius:9px; background:#222224; color:#f5f5f5; text-align:left; cursor:pointer; }
+.pindo-category-card__items button:hover,.pindo-category-card__items button:focus-visible { border-color:#647f2f; background:#292d24; }
+.pindo-category-card__items span { color:#a0a0a5; font-size:11px; }
+.pindo-category-card__items strong { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+@media (max-width:480px) { .pindo-category-card { padding:14px; } .pindo-category-card__items { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* The research charts follow the portfolio theme; phone mockups keep their own palette. */
+html:not(.dark) .pindo-flow-funnel,
+html:not(.dark) .pindo-category-card { background:#fff; border-color:#e1e1e5; color:#18181b; }
+html:not(.dark) .pindo-flow-funnel__head > div > span,
+html:not(.dark) .pindo-category-card__header > div > span,
+html:not(.dark) .pindo-category-card__items span { color:#71717a; }
+html:not(.dark) .pindo-flow-funnel__period,
+html:not(.dark) .pindo-category-card__header select { background:#f4f4f5; border-color:#e1e1e5; color:#3f3f46; }
+html:not(.dark) .pindo-flow-funnel__stages button,
+html:not(.dark) .pindo-category-card__items button { background:#f4f4f5; color:#18181b; }
+html:not(.dark) .pindo-flow-funnel__stages li[data-active] button { background:#eaeaec; border-color:#c4c4ca; }
+html:not(.dark) .pindo-category-card__items button:hover,
+html:not(.dark) .pindo-category-card__items button:focus-visible { background:#f0f5e4; border-color:#b9d778; }
+html:not(.dark) .pindo-flow-funnel__label,
+html:not(.dark) .pindo-flow-funnel__insight,
+html:not(.dark) .pindo-category-card__note { color:#62626a; }
+html:not(.dark) .pindo-flow-funnel__insight strong { color:#18181b; }
+html:not(.dark) .pindo-flow-funnel__stages button:focus-visible { outline-color:#3f3f46; }
+html:not(.dark) .pindo-category-card__chart text { fill:#62626a; }
+html:not(.dark) .pindo-category-card__chart polygon[fill="none"]:not([stroke^="url"]),
+html:not(.dark) .pindo-category-card__chart line { stroke:#9d9da5; }
+html:not(.dark) .pindo-category-card__chart circle { stroke:#fff; }
+
+.pindo-category-card__item-label { display:flex; align-items:center; gap:7px; }
+.pindo-category-card__item-label svg { flex:none; }
+
+.pindo-category-card__items button[data-active] { border-color:#647f2f; background:#292d24; }
+html:not(.dark) .pindo-category-card__items button[data-active] { background:#f0f5e4; border-color:#b9d778; }
+.pindo-category-card__items button { transition: background-color .2s ease, border-color .2s ease; }
+
+.pindo-category-card { -webkit-user-select: none; user-select: none; }
+
+.pindo-category-card__axis-label {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill .25s ease, filter .25s ease, transform .3s cubic-bezier(.22,1,.36,1);
+}
+.pindo-category-card__axis-label[data-active] {
+  fill:#fafafa;
+  filter:drop-shadow(0 0 4px rgba(255,255,255,.25));
+  transform:scale(1.06);
+}
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-active] {
+  fill:#27272a;
+  filter:drop-shadow(0 0 4px rgba(39,39,42,.16));
+}
+.pindo-category-card__items button[data-active] .pindo-category-card__item-label {
+  color:#fafafa;
+  transform:translateX(2px) scale(1.025);
+  transform-origin:left center;
+  filter:drop-shadow(0 0 4px rgba(255,255,255,.18));
+}
+html:not(.dark) .pindo-category-card__items button[data-active] .pindo-category-card__item-label { color:#27272a; filter:none; }
+.pindo-category-card__item-label { transition:color .25s ease, transform .3s cubic-bezier(.22,1,.36,1), filter .25s ease; }
+.pindo-category-card__axis-label[data-peak],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] {
+  fill:#a3e600;
+  filter:drop-shadow(0 0 6px rgba(163,230,0,.65));
+  animation:pindo-category-celebrate .65s cubic-bezier(.22,1,.36,1) both;
+}
+.pindo-category-card__items button[data-peak] .pindo-category-card__item-label,
+html:not(.dark) .pindo-category-card__items button[data-peak] .pindo-category-card__item-label {
+  color:#a3e600;
+  filter:drop-shadow(0 0 5px rgba(163,230,0,.4));
+  animation:pindo-category-celebrate .65s cubic-bezier(.22,1,.36,1) both;
+}
+html:not(.dark) .pindo-category-card__items button[data-peak] .pindo-category-card__item-label { color:#5f8700; }
+@keyframes pindo-category-celebrate {
+  0% { transform:scale(1); }
+  35% { transform:scale(1.14) translateY(-2px); }
+  70% { transform:scale(1.03); }
+  100% { transform:scale(1.07); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pindo-category-card__axis-label, .pindo-category-card__item-label { transition:none; animation:none !important; }
+}
+
+.pindo-category-card__body { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, .85fr); align-items:center; gap:clamp(16px, 3vw, 42px); margin-top:12px; }
+.pindo-category-card__body .pindo-category-card__items { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
+.pindo-category-card__body .pindo-category-card__items button { min-height:64px; padding:10px 12px; }
+@media (max-width:640px) {
+  .pindo-category-card__body { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .pindo-category-card__body .pindo-category-card__chart { max-height:270px; }
+  .pindo-category-card__body .pindo-category-card__items { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Peak labels drift outward on their own axis and settle without a jump. */
+.pindo-category-card__axis-label {
+  transition: fill .3s ease, filter .3s ease, transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+.pindo-category-card__axis-label[data-active] { transform:scale(1.035); }
+.pindo-category-card__axis-label[data-peak],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] {
+  animation:none;
+  transform:translate(var(--axis-x), var(--axis-y)) scale(1.07);
+}
+@media (prefers-reduced-motion:reduce) {
+  .pindo-category-card__axis-label { transition:none; }
+}
+
+/* Let the comparison sit directly in the article's full-width layout. */
+.pindo-category-card,
+html:not(.dark) .pindo-category-card {
+  width:100%; padding:0; border:0; border-radius:0; background:transparent;
+}
+.pindo-category-card__body { grid-template-columns:minmax(0, 1.15fr) minmax(0, .85fr); gap:clamp(16px, 2.5vw, 36px); }
+.pindo-category-card__body .pindo-category-card__chart { width:100%; max-height:400px; }
+.pindo-category-card__body .pindo-category-card__items button { background:rgba(255,255,255,.035); }
+.pindo-category-card__body .pindo-category-card__items button[data-active],
+.pindo-category-card__body .pindo-category-card__items button:hover,
+.pindo-category-card__body .pindo-category-card__items button:focus-visible { background:#292d24; }
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button { background:rgba(24,24,27,.035); }
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button[data-active],
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button:hover,
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button:focus-visible { background:#f0f5e4; }
+@media (max-width:640px) {
+  .pindo-category-card__body { grid-template-columns:minmax(0,1fr); }
+  .pindo-category-card__body .pindo-category-card__chart { max-height:300px; }
+}
+
+/* A quiet stage selector and lightweight category rows. */
+.pindo-category-card__header label { position:relative; display:inline-flex; align-items:center; }
+.pindo-category-card__header label::after {
+  content:""; position:absolute; right:12px; top:50%; width:6px; height:6px;
+  border-right:1.4px solid currentColor; border-bottom:1.4px solid currentColor;
+  transform:translateY(-70%) rotate(45deg); pointer-events:none; opacity:.7;
+}
+.pindo-category-card__header select,
+html:not(.dark) .pindo-category-card__header select {
+  appearance:none; -webkit-appearance:none; min-width:100px;
+  padding:7px 30px 7px 10px; border:1px solid transparent;
+  border-radius:8px; background:transparent; color:inherit;
+  transition:background-color .2s ease, border-color .2s ease;
+}
+.pindo-category-card__header select:hover { background:rgba(255,255,255,.045); }
+html:not(.dark) .pindo-category-card__header select:hover { background:rgba(24,24,27,.045); }
+.pindo-category-card__body .pindo-category-card__items button,
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button {
+  background:transparent; border-color:transparent; border-radius:8px;
+}
+.pindo-category-card__body .pindo-category-card__items button[data-active],
+.pindo-category-card__body .pindo-category-card__items button:hover,
+.pindo-category-card__body .pindo-category-card__items button:focus-visible { background:rgba(163,230,0,.045); border-color:rgba(163,230,0,.17); }
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button[data-active],
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button:hover,
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button:focus-visible { background:rgba(100,145,0,.055); border-color:rgba(100,145,0,.2); }
+
+.pindo-category-card__body .pindo-category-card__items button { flex-direction:row; align-items:center; gap:12px; }
+.pindo-category-card__item-icon { flex:none; color:#a0a0a5; }
+.pindo-category-card__item-copy { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
+.pindo-category-card__item-copy strong span { color:inherit; font-size:inherit; font-variant-numeric:tabular-nums; }
+.pindo-category-card__items button[data-active] .pindo-category-card__item-icon { color:#f4f4f5; }
+html:not(.dark) .pindo-category-card__items button[data-active] .pindo-category-card__item-icon { color:#27272a; }
+.pindo-category-card__items button[data-peak] .pindo-category-card__item-icon { color:#a3e600; }
+html:not(.dark) .pindo-category-card__items button[data-peak] .pindo-category-card__item-icon { color:#5f8700; }
+
+.pindo-category-card__chart-glow { filter:blur(4px); }
+html:not(.dark) .pindo-category-card__chart-glow { filter:blur(4px); }
+
+/* Match the funnel to the open, minimal category comparison. */
+.pindo-flow-funnel,
+html:not(.dark) .pindo-flow-funnel { padding:0; border:0; border-radius:0; background:transparent; }
+.pindo-flow-funnel__period,
+html:not(.dark) .pindo-flow-funnel__period { padding:5px 0; border:0; background:transparent; color:var(--color-zinc-500); }
+.pindo-flow-funnel__stages button,
+html:not(.dark) .pindo-flow-funnel__stages button { background:transparent; border-color:transparent; border-radius:8px; transition:background-color .2s ease, border-color .2s ease; }
+.pindo-flow-funnel__stages li[data-active] button,
+.pindo-flow-funnel__stages button:hover,
+.pindo-flow-funnel__stages button:focus-visible,
+html:not(.dark) .pindo-flow-funnel__stages li[data-active] button,
+html:not(.dark) .pindo-flow-funnel__stages button:hover,
+html:not(.dark) .pindo-flow-funnel__stages button:focus-visible { background:color-mix(in srgb, var(--stage-color) 5%, transparent); border-color:color-mix(in srgb, var(--stage-color) 20%, transparent); }
+
+/* The selected category takes the color at its point on the radar. */
+.pindo-category-card__body .pindo-category-card__items button[data-active],
+.pindo-category-card__body .pindo-category-card__items button:hover,
+.pindo-category-card__body .pindo-category-card__items button:focus-visible,
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button[data-active],
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button:hover,
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button:focus-visible {
+  background:color-mix(in srgb, var(--category-color) 5%, transparent);
+  border-color:color-mix(in srgb, var(--category-color) 23%, transparent);
+}
+
+/* Keep the selected row neutral; its number carries the radar color. */
+.pindo-category-card__body .pindo-category-card__items button[data-active],
+.pindo-category-card__body .pindo-category-card__items button:hover,
+.pindo-category-card__body .pindo-category-card__items button:focus-visible {
+  background:rgba(255,255,255,.035); border-color:transparent;
+}
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button[data-active],
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button:hover,
+html:not(.dark) .pindo-category-card__body .pindo-category-card__items button:focus-visible {
+  background:rgba(24,24,27,.035); border-color:transparent;
+}
+.pindo-category-card__items strong { transition:color .25s ease; }
+.pindo-category-card__items button[data-active] strong { color:var(--category-color); }
+
+/* Category names keep their position; only color and a soft glow change. */
+.pindo-category-card__axis-label,
+.pindo-category-card__axis-label[data-active],
+.pindo-category-card__axis-label[data-peak],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] {
+  transform:none; animation:none; transition:fill .3s ease, filter .3s ease;
+}
+.pindo-category-card__items button[data-active] .pindo-category-card__item-label,
+.pindo-category-card__items button[data-peak] .pindo-category-card__item-label,
+html:not(.dark) .pindo-category-card__items button[data-peak] .pindo-category-card__item-label {
+  transform:none; animation:none; transition:color .3s ease, filter .3s ease;
+}
+.pindo-category-card__axis-label[data-peak],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] { filter:drop-shadow(0 0 4px rgba(163,230,0,.32)); }
+.pindo-category-card__items button[data-peak] .pindo-category-card__item-label { filter:drop-shadow(0 0 4px rgba(163,230,0,.25)); }
+
+/* Radial labels ease outward and spring gently back along their axis. */
+.pindo-category-card__axis-label {
+  transition: fill .3s ease, filter .3s ease, transform .65s cubic-bezier(.22, 1.28, .36, 1);
+}
+.pindo-category-card__axis-label[data-active] { transform:scale(1.035); }
+.pindo-category-card__axis-label[data-peak],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] {
+  transform:translate(var(--axis-x), var(--axis-y)) scale(1.07);
+}
+@media (prefers-reduced-motion:reduce) {
+  .pindo-category-card__axis-label { transition:none; transform:none !important; }
+}
+
+/* The axis title itself glides outward and settles with a soft halo. */
+.pindo-category-card__axis-label {
+  transition:transform 700ms cubic-bezier(.22, 1, .36, 1), fill 450ms ease, filter 550ms ease;
+  will-change:transform, filter;
+}
+.pindo-category-card__axis-label[data-active] {
+  transform:translate(calc(var(--axis-x) * .45), calc(var(--axis-y) * .45));
+  filter:drop-shadow(0 0 5px rgba(255,255,255,.25)) drop-shadow(0 0 10px rgba(255,255,255,.09));
+}
+.pindo-category-card__axis-label[data-peak],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] {
+  transform:translate(var(--axis-x), var(--axis-y));
+  filter:drop-shadow(0 0 5px rgba(163,230,0,.42)) drop-shadow(0 0 11px rgba(163,230,0,.16));
+}
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-active]:not([data-peak]) {
+  filter:drop-shadow(0 0 5px rgba(39,39,42,.16));
+}
+@media (prefers-reduced-motion:reduce) {
+  .pindo-category-card__axis-label { transition:none; transform:none !important; }
+}
+
+/* Keep the same timing on both sides of each state change. */
+.pindo-category-card__axis-label,
+.pindo-category-card__axis-label[data-active],
+.pindo-category-card__axis-label[data-peak],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] {
+  transition:transform 850ms cubic-bezier(.16, 1, .3, 1), fill 600ms ease, filter 700ms ease;
+}
+.pindo-category-card__axis-label[data-active] {
+  transform:translate(calc(var(--axis-x) * .35), calc(var(--axis-y) * .35));
+  filter:drop-shadow(0 0 6px rgba(255,255,255,.16));
+}
+.pindo-category-card__axis-label[data-peak],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] {
+  transform:translate(calc(var(--axis-x) * .85), calc(var(--axis-y) * .85));
+  filter:drop-shadow(0 0 6px rgba(163,230,0,.3)) drop-shadow(0 0 12px rgba(163,230,0,.1));
+}
+@media (prefers-reduced-motion:reduce) {
+  .pindo-category-card__axis-label,
+  .pindo-category-card__axis-label[data-active],
+  .pindo-category-card__axis-label[data-peak],
+  html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] { transition:none; transform:none; }
+}
+
+/* A short, restrained warning when a dragged point enters the red range. */
+.pindo-category-card__axis-label[data-low],
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-low] {
+  fill:#ef6962;
+  filter:drop-shadow(0 0 5px rgba(239,85,80,.34)) drop-shadow(0 0 10px rgba(239,85,80,.12));
+  animation:pindo-category-low-shake .42s ease-out both;
+}
+@keyframes pindo-category-low-shake {
+  0%, 100% { transform:translate(calc(var(--axis-x) * .35), calc(var(--axis-y) * .35)); }
+  20% { transform:translate(calc(var(--axis-x) * .35 - 2px), calc(var(--axis-y) * .35)); }
+  40% { transform:translate(calc(var(--axis-x) * .35 + 2px), calc(var(--axis-y) * .35)); }
+  60% { transform:translate(calc(var(--axis-x) * .35 - 1px), calc(var(--axis-y) * .35)); }
+  80% { transform:translate(calc(var(--axis-x) * .35 + .5px), calc(var(--axis-y) * .35)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pindo-category-card__axis-label[data-low],
+  html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-low] { animation:none; }
+}
+
+.pindo-category-card__lottie, .pindo-category-card__icon-motion { display:flex; flex:none; width:21px; height:21px; align-items:center; justify-content:center; }
+.pindo-category-card__lottie { opacity:.62; }
+html.dark .pindo-category-card__lottie { filter:invert(1); }
+.pindo-category-card__items button[data-active] .pindo-category-card__lottie { opacity:.95; }
+
+/* The active category's label, value and icon share its current radar color. */
+.pindo-category-card__items button[data-active] .pindo-category-card__item-label,
+.pindo-category-card__items button[data-active] .pindo-category-card__item-icon,
+.pindo-category-card__items button[data-active] strong,
+html:not(.dark) .pindo-category-card__items button[data-active] .pindo-category-card__item-label,
+html:not(.dark) .pindo-category-card__items button[data-active] .pindo-category-card__item-icon,
+html:not(.dark) .pindo-category-card__items button[data-active] strong,
+html:not(.dark) .pindo-category-card__items button[data-peak] .pindo-category-card__item-label,
+html:not(.dark) .pindo-category-card__items button[data-peak] .pindo-category-card__item-icon {
+  color:var(--category-color);
+}
+.pindo-category-card__items button[data-active] .pindo-category-card__item-label { filter:none; }
+.pindo-category-card__lottie, html.dark .pindo-category-card__lottie { color:#a0a0a5; filter:none; opacity:1; }
+.pindo-category-card__lottie svg [stroke]:not([stroke="none"]) { stroke:currentColor !important; }
+.pindo-category-card__item-icon { transition:color .25s ease; }
+
+@media (min-width: 641px) {
+  .pindo-category-card__body .pindo-category-card__items li { width:100%; max-width:190px; }
+  .pindo-category-card__body .pindo-category-card__items li:nth-child(even) { justify-self:end; }
+}
+
+.pindo-metric-select__trigger { display:inline-flex; align-items:center; justify-content:space-between; gap:20px; min-width:106px; padding:7px 10px; border:0; border-radius:8px; background:transparent; color:inherit; font:inherit; font-size:12px; cursor:pointer; transition:background-color .2s ease; }
+.pindo-metric-select__trigger:hover, .pindo-metric-select__trigger[data-popup-open] { background:color-mix(in srgb, var(--color-zinc-900) 5%, transparent); }
+.pindo-metric-select__trigger:focus-visible { outline:2px solid var(--color-zinc-500); outline-offset:2px; }
+.pindo-metric-select__positioner { z-index:100; }
+.pindo-metric-select__popup { min-width:158px; padding:5px; border:1px solid var(--color-zinc-200); border-radius:12px; background:var(--color-white); color:var(--color-zinc-900); box-shadow:0 12px 32px rgb(0 0 0 / .15); outline:none; transform-origin:var(--transform-origin); transition:opacity .16s ease, transform .16s ease; }
+.pindo-metric-select__popup[data-starting-style], .pindo-metric-select__popup[data-ending-style] { opacity:0; transform:translateY(-3px) scale(.98); }
+.pindo-metric-select__item { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:34px; padding:7px 9px; border-radius:7px; color:var(--color-zinc-600); font-size:12px; cursor:pointer; outline:none; user-select:none; }
+.pindo-metric-select__item[data-highlighted] { background:var(--color-zinc-100); color:var(--color-zinc-900); }
+.pindo-metric-select__item[data-selected] { color:var(--color-zinc-900); font-weight:600; }
+@media (prefers-reduced-motion:reduce) { .pindo-metric-select__popup { transition:none; } }
+
+.pindo-metric-chips { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+.pindo-metric-chips__item { padding:7px 12px; border:1px solid var(--color-zinc-200); border-radius:999px; background:transparent; color:var(--color-zinc-500); font:inherit; font-size:12px; line-height:1.2; cursor:pointer; transition:color .2s ease, background-color .2s ease, border-color .2s ease; }
+.pindo-metric-chips__item:hover { color:var(--color-zinc-900); background:var(--color-zinc-100); }
+.pindo-metric-chips__item[aria-pressed="true"] { color:var(--color-zinc-900); border-color:var(--color-zinc-500); background:var(--color-zinc-100); }
+.pindo-metric-chips__item:focus-visible { outline:2px solid var(--color-zinc-500); outline-offset:3px; }
+@media (max-width:540px) { .pindo-category-card__header { flex-wrap:wrap; } .pindo-metric-chips { justify-content:flex-start; } }
+.pindo-category-card__header > .pindo-metric-chips { display:flex; flex-wrap:nowrap; width:auto; }
+.pindo-metric-chips__item { flex:none; white-space:nowrap; }
+.pindo-metric-chips__item { border-color:transparent; background:rgba(255,255,255,.045); color:#a1a1aa; transition:color .22s ease, background-color .22s ease, box-shadow .22s ease; }
+.pindo-metric-chips__item:hover { background:rgba(255,255,255,.09); color:#f4f4f5; }
+.pindo-metric-chips__item[aria-pressed="true"] { border-color:transparent; background:#f6f6f6; color:#18181b; box-shadow:0 0 16px rgba(255,255,255,.1); }
+html:not(.dark) .pindo-metric-chips__item { background:rgba(24,24,27,.045); color:#71717a; }
+html:not(.dark) .pindo-metric-chips__item:hover { background:rgba(24,24,27,.08); color:#18181b; }
+html:not(.dark) .pindo-metric-chips__item[aria-pressed="true"] { background:#fff; color:#18181b; box-shadow:0 1px 5px rgba(24,24,27,.12), 0 0 0 1px rgba(24,24,27,.06); }
+
+.pindo-category-card__header { justify-content:flex-end; }
+
+.pindo-category-figure > header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+.pindo-category-figure > header .cs-viz__heading { min-width:0; }
+.pindo-category-figure > header .pindo-metric-chips { display:flex; flex-wrap:nowrap; flex:none; }
+@media (max-width:700px) { .pindo-category-figure > header { align-items:flex-start; flex-direction:column; gap:16px; } }
+.pindo-category-legend { display:flex; flex-wrap:wrap; gap:10px 24px; color:var(--color-zinc-500); font-size:11px; }
+.pindo-category-legend span { display:inline-flex; align-items:center; gap:7px; }
+.pindo-category-legend i { width:20px; height:0; display:inline-block; }
+.pindo-category-legend__conversion { border-top:2px solid #e8ad35; }
+.pindo-category-legend__listings { border-top:2px dashed #82aef5; }
+html:not(.dark) .pindo-category-legend__listings { border-color:#326bb6; }
+.pindo-category-listings { color:#82aef5; font-size:10px; line-height:1.3; }
+html:not(.dark) .pindo-category-listings { color:#326bb6; }
+.pindo-category-controls { display:flex; align-items:center; gap:18px; }
+.pindo-listings-toggle { display:inline-flex; align-items:center; gap:8px; padding:6px 0; border:0; background:transparent; color:var(--color-zinc-500); font-size:11px; cursor:pointer; }
+.pindo-listings-toggle__track { width:30px; height:18px; padding:2px; border-radius:999px; background:color-mix(in srgb, var(--color-zinc-900) 16%, transparent); transition:background-color .25s ease; }
+.pindo-listings-toggle__track span { display:block; width:14px; height:14px; border-radius:50%; background:var(--color-zinc-500); transition:transform .25s ease, background-color .25s ease; }
+.pindo-listings-toggle[aria-checked="true"] .pindo-listings-toggle__track { background:#709ad8; }
+.pindo-listings-toggle[aria-checked="true"] .pindo-listings-toggle__track span { transform:translateX(12px); background:#fff; }
+.pindo-listings-toggle:focus-visible { outline:2px solid #82aef5; outline-offset:4px; border-radius:4px; }
+@media (max-width:700px) { .pindo-category-controls { flex-wrap:wrap; gap:10px 16px; } }
+@media (prefers-reduced-motion:reduce) { .pindo-listings-toggle__track, .pindo-listings-toggle__track span { transition:none; } }
+
+/* Softer major radar grid in the light theme. */
+html:not(.dark) .pindo-category-card__chart polygon[fill="none"]:not([stroke^="url"]):not([stroke-dasharray]),
+html:not(.dark) .pindo-category-card__chart line { stroke:#c5c5cc; }
+
+/* The light theme uses a deeper spectrum for clear contrast on white. */
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-peak] { fill:#377700; filter:drop-shadow(0 0 5px rgba(55,119,0,.2)); }
+html:not(.dark) .pindo-category-card__chart .pindo-category-card__axis-label[data-low] { fill:#be3531; filter:drop-shadow(0 0 5px rgba(190,53,49,.2)); }

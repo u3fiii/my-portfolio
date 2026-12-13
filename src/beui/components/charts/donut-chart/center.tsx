@@ -8,6 +8,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { type ReactNode, useState } from "react";
 import { DigitSwap } from "../../motion/digit-swap";
+import { SwappingText } from "@animate-ui/react/primitives/texts/swapping";
 import { EASE_OUT } from "../../../lib/ease";
 import { cn } from "../../../lib/utils";
 import { useDonutChart } from "./context";
@@ -23,9 +24,10 @@ export type DonutChartCenterProps = {
   totalLabel?: ReactNode;
   formatCaption?: (segment: PlacedSegment) => ReactNode;
   className?: string;
+  softTransition?: boolean;
 };
 
-export function DonutChartCenter({ children, totalLabel, formatCaption, className }: DonutChartCenterProps) {
+export function DonutChartCenter({ children, totalLabel, formatCaption, className, softTransition = false }: DonutChartCenterProps) {
   const { placed, active, total, formatValue, reduce, t } = useDonutChart();
   const segment = placed.find((item) => item.id === active) ?? null;
   const value = segment?.value ?? total;
@@ -42,6 +44,33 @@ export function DonutChartCenter({ children, totalLabel, formatCaption, classNam
     return (
       <div aria-live="polite" className={cn("relative max-w-[56%]", className)}>
         {children(segment, total)}
+      </div>
+    );
+  }
+
+  if (softTransition) {
+    const caption = segment ? (formatCaption ? formatCaption(segment) : segment.name) : (totalLabel === undefined ? t("total") : totalLabel);
+    return (
+      <div aria-live="polite" className={cn("relative max-w-[70%]", className)}>
+        <div className="flex flex-col items-center">
+          <span className="pindo-donut-value text-2xl font-medium tracking-tight tabular-nums"
+            style={{ color: segment?.color, textShadow: segment ? `0 0 14px ${segment.color}70` : "none" }}>
+            {reduce ? formatValue(value) : <span className="grid items-center justify-items-center">
+              <AnimatePresence initial={false} mode="sync">
+                <motion.span key={value} className="col-start-1 row-start-1"
+                  initial={{ opacity: 0, y: 3, filter: "blur(1.5px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -3, filter: "blur(1.5px)" }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+                  {formatValue(value)}
+                </motion.span>
+              </AnimatePresence>
+            </span>}
+          </span>
+          <span className="pindo-donut-caption mt-1 flex items-center justify-center gap-1.5 whitespace-nowrap text-xs leading-4 text-muted-foreground">
+            {typeof caption === "string" && !reduce ? <SwappingText text={caption} stagger={0.015} transition={{ duration: 0.3, ease: "easeOut" }} /> : caption}
+          </span>
+        </div>
       </div>
     );
   }

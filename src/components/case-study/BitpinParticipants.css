@@ -13,3 +13,35 @@
 .bitpin-participants [data-donut-legend] > span:last-child { background-color: var(--color-zinc-200); }
 .bitpin-participants [data-donut-legend]:focus-visible { outline: 2px solid #15ae83; outline-offset: 2px; }
 @media (max-width: 540px) { .bitpin-participants__layout { grid-template-columns: minmax(0, 1fr); } .bitpin-participants__layout > :first-child { max-width: 150px; } }
+
+/* Pindo survey mirrors the neighboring category comparison. */
+.pindo-cart-survey { max-width:none; }
+.pindo-survey__layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:clamp(16px,2.5vw,36px); align-items:center; }
+.pindo-survey__plot { margin-left:0; margin-right:0; width:min(100%, 340px); max-width:none; }
+.pindo-survey__items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0; margin:0; list-style:none; }
+.pindo-survey__items li { min-width:0; width:100%; max-width:190px; }
+.pindo-survey__items li:nth-child(even) { justify-self:end; }
+.pindo-survey__item { display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 12px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--color-zinc-500); text-align:left; cursor:pointer; transition:background-color .2s ease, color .2s ease; }
+.pindo-survey__item svg { flex:none; }
+.pindo-survey__icon { width:21px; height:21px; flex:none; }
+.pindo-survey__icon svg [stroke]:not([stroke="none"]) { stroke:currentColor !important; }
+.pindo-survey__item[data-active], .pindo-survey__item:hover { background:color-mix(in srgb, var(--color-zinc-900) 4%, transparent); color:var(--survey-color); }
+.pindo-survey__item:focus-visible { outline:2px solid var(--color-zinc-500); outline-offset:3px; }
+.pindo-survey__copy { display:flex; flex-direction:column; gap:3px; min-width:0; font-size:11px; line-height:1.35; }
+.pindo-survey__copy strong { color:inherit; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+@media (max-width:640px) { .pindo-survey__layout { grid-template-columns:minmax(0,1fr); gap:18px; } .pindo-survey__plot { width:min(70%, 260px); margin-inline:auto; } .pindo-survey__items li { max-width:none; } }
+.pindo-survey__plot { width:min(100%, 210px); }
+.pindo-donut-segment { filter:blur(0); transition:filter 650ms cubic-bezier(.22, 1, .36, 1); }
+.pindo-donut-value { transition:color 550ms ease, text-shadow 550ms ease; }
+.pindo-donut-caption { opacity:.72; }
+.pindo-donut-segment[data-dimmed] { filter:blur(1.2px); }
+.pindo-donut-glow { opacity:0; filter:blur(6px); transition:opacity 650ms cubic-bezier(.22, 1, .36, 1); }
+.pindo-donut-glow[data-focused] { opacity:.48; animation:pindo-donut-breathe 3s ease-in-out infinite; }
+@keyframes pindo-donut-breathe { 0%, 100% { filter:blur(6px) brightness(.85); } 50% { filter:blur(7px) brightness(1.15); } }
+@media (prefers-reduced-motion:reduce) { .pindo-donut-segment, .pindo-donut-glow { transition:none; animation:none; } }
+@media (max-width:640px) { .pindo-survey__plot { width:min(70%, 210px); } }
+@media (min-width:641px) {
+  .pindo-survey__layout { grid-template-columns:210px minmax(0, 480px); justify-content:start; gap:clamp(28px, 4vw, 64px); }
+  .pindo-survey__items li { max-width:none; }
+  .pindo-survey__items li:nth-child(even) { justify-self:stretch; }
+}
