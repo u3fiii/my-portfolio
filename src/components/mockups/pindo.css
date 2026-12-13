@@ -431,6 +431,8 @@ html:not(.dark) .pindo-flow-funnel__chart { --pindo-funnel-label-color:#24242a; 
 .pindo-flow-funnel__stages strong { font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
 .pindo-flow-funnel__insight { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 9px; min-height:40px; margin-top:12px; color:#bdbdc2; font-size:12px; line-height:1.55; }
 .pindo-flow-funnel__insight strong { color:#f4f4f5; font-weight:600; }
+.pindo-flow-funnel__insight { overflow:hidden; }
+.pindo-flow-funnel__insight-measure { width:100%; }
 .pindo-flow-funnel__insight-content { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
 .pindo-flow-funnel__questions { display:flex; flex-wrap:wrap; gap:7px; }
 .pindo-flow-funnel__question { display:inline-flex; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.06); color:#d5d5da; font-size:11px; line-height:1.35; }

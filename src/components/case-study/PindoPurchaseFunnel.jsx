@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ResponsiveFunnel } from "@nivo/funnel";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { playUiSound } from "../../lib/uiSounds.js";
@@ -17,6 +17,20 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
   const reduce = useReducedMotion();
   const [hovered, setHovered] = useState(null);
   const [selected, setSelected] = useState(null);
+  const insightRef = useRef(null);
+  const [insightSize, setInsightSize] = useState({ height: null, shrinking: false });
+  useEffect(() => {
+    const element = insightRef.current;
+    if (!element) return undefined;
+    const updateSize = () => {
+      const height = element.offsetHeight;
+      setInsightSize((previous) => previous.height === height ? previous : { height, shrinking: previous.height !== null && height < previous.height });
+    };
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(element);
+    updateSize();
+    return () => observer.disconnect();
+  }, []);
   const active = hovered ?? selected;
   const data = stages.map(({ label, before }, index) => ({ id: String(index), label, value: before }));
 
@@ -42,7 +56,7 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
   </g>, [active, reduce]);
 
   return <VizFrame kicker={kicker} title={title} className="pindo-funnel">
-    <div className="pindo-flow-funnel">
+    <div className="pindo-flow-funnel" onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(null); }}>
       <div className="pindo-flow-funnel__head"><div><span>Checkout funnel</span><strong className="pindo-flow-funnel__animated-title">{reduce ? (active === null ? "From cart to payment" : insights[active].title) : <AnimatePresence initial={false} mode="popLayout"><motion.span key={active ?? "overview"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .3, ease: [0.22, 1, 0.36, 1] }}>{active === null ? "From cart to payment" : insights[active].title}</motion.span></AnimatePresence>}</strong></div><span className="pindo-flow-funnel__period">Before redesign</span></div>
       <div className="pindo-flow-funnel__chart" role="img" aria-label={`Checkout funnel, share of cart viewers: ${stages.map(({ label, before }) => `${label} ${before}%`).join(", ")}.`}
         onPointerMove={(event) => {
@@ -51,13 +65,14 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
           const index = Math.floor((event.clientX - rect.left - 10) / Math.max(1, rect.width - 20) * stages.length);
           setHovered(Math.max(0, Math.min(stages.length - 1, index)));
         }}
-        onPointerLeave={() => setHovered(null)}
         onClick={() => { if (hovered !== null) { playUiSound("tick"); setSelected((value) => value === hovered ? null : hovered); } }}>
         <ResponsiveFunnel data={data} direction="horizontal" margin={{ top: 14, right: 10, bottom: 14, left: 10 }}
           interpolation="linear" shapeBlending={0} spacing={0} colors={colors} borderWidth={0}
           enableLabel={false} layers={[FunnelLayer]} isInteractive={false} animate={!reduce} />
       </div>
-      <div className="pindo-flow-funnel__insight" aria-live="polite">
+      <motion.div className="pindo-flow-funnel__insight" aria-live="polite" initial={false}
+        animate={{ height: insightSize.height ?? "auto" }} transition={reduce ? { duration: 0 } : { duration: insightSize.shrinking ? 1.05 : .7, ease: [0.33, 1, 0.68, 1] }}>
+        <div ref={insightRef} className="pindo-flow-funnel__insight-measure">
         <AnimatePresence mode="wait" initial={false}>
           {active === null ? <motion.div key="hint" className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .18 }}><span>Hover over a stage to explore questions worth investigating.</span></motion.div> :
             <motion.div key={active} className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -3 }} transition={{ duration: reduce ? 0 : .2 }}>
@@ -69,7 +84,8 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
               </div>
             </motion.div>}
         </AnimatePresence>
-      </div>
+        </div>
+      </motion.div>
     </div>
   </VizFrame>;
 }
