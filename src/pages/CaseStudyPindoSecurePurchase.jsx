@@ -18,6 +18,9 @@ import PindoCartSurvey from "../components/case-study/PindoCartSurvey.jsx";
 import PindoCategoryRadar from "../components/case-study/PindoCategoryRadar.jsx";
 import PindoSupportTopics from "../components/case-study/PindoSupportTopics.jsx";
 import PindoReviewThemes from "../components/case-study/PindoReviewThemes.jsx";
+import PindoCartAccess from "../components/case-study/PindoCartAccess.jsx";
+import PindoAddressSolution from "../components/case-study/PindoAddressSolution.jsx";
+import PindoShipmentSolution from "../components/case-study/PindoShipmentSolution.jsx";
 
 const purchaseStages = [
   { label: "Cart created", before: 100, after: 100 },
@@ -35,7 +38,7 @@ const checkoutStages = [
 
 function handlePindoButtonFeedback(event) {
   const button = event.target.closest?.("button");
-  if (!button || button.disabled || button.getAttribute("aria-disabled") === "true" || button.closest(".pindo-metric-chips__item, .pindo-quantity__button")) return;
+  if (!button || button.disabled || button.getAttribute("aria-disabled") === "true" || button.closest(".pindo-metric-chips__item, .pindo-quantity__button, .pindo-product-action__primary")) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const rect = button.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -145,6 +148,15 @@ export default function CaseStudyPindoSecurePurchase() {
           We also looked at comments on Myket and Café Bazaar to understand how people talked about their experience with Pindo. Alongside the funnel and support conversations, app-store feedback offered another perspective on questions to investigate before designing solutions.
         </P>
         <PindoReviewThemes />
+      </Chapter>
+
+      <Chapter title="Make the next step easier to find" nav="Cart access">
+        <P>After gathering funnel data and feedback, we used each drop as a starting point for design ideas. First, we looked at the transition from adding an item to opening the cart.</P>
+        <PindoCartAccess />
+        <P>The first idea made the cart easier to find. Next, we investigated the second drop: far fewer buyers continued through delivery and set a location. The length of the address flow was one possible reason to explore.</P>
+        <PindoAddressSolution />
+        <P>After buyers continued from shipping, fewer went on to click purchase. We next explored whether clearer delivery expectations and a cart organized by shipment could make that decision easier.</P>
+        <PindoShipmentSolution />
       </Chapter>
 
       <Chapter title="Show delivery details before payment" nav="Address & checkout">

@@ -1373,7 +1373,7 @@ html.dark .pindo-journey-carousel .bitpin-screen.bitpin-gateway { --bp-gateway-h
 .pindo-product-action__quantity { background:color-mix(in srgb, var(--pindo-ink) 5%, var(--pindo-bg)); border-color:color-mix(in srgb, var(--pindo-ink) 5%, transparent); }
 html:not(.dark) .pindo-product-action__quantity { background:#fff; }
 
-.pindo-journey-success__return { position:relative; overflow:hidden; width:100%; min-height:50px; border:0; border-radius:12px; background:#ffbb00; color:#171717; font-size:14px; font-weight:600; cursor:pointer; }
+.pindo-journey-success__return { position:relative; overflow:hidden; width:min(100%, 220px); min-height:44px; border:0; border-radius:11px; background:#ffbb00; color:#171717; font-size:13px; font-weight:600; cursor:pointer; }
 .pindo-journey-demo--success .pindo-journey-success__return { animation-delay:.52s; }
 .pindo-journey-demo--success .pindo-journey-success__return[data-demo-pressed] { animation:pindo-continue-tap .6s cubic-bezier(.22,1,.36,1) both; }
 .pindo-journey-success__return[data-demo-pressed]::after { content:""; position:absolute; left:50%; top:50%; width:160%; aspect-ratio:1; border-radius:50%; background:currentColor; pointer-events:none; animation:pindo-button-ripple .58s cubic-bezier(.22,1,.36,1) both; }
@@ -1534,3 +1534,67 @@ html:not(.dark) .pindo-product-copy > .pindo-secure-badge { color:#2469bd; }
 }
 .pindo-shop-header .pindo-shop-cart--added { background:color-mix(in srgb, var(--pindo-ink) 7%, var(--pindo-bg)); }
 @keyframes pindo-cart-celebrate { 0% { transform:scale(1); box-shadow:0 0 0 transparent; background:transparent; color:var(--pindo-ink); } 22% { transform:scale(.88) translateY(2px); background:color-mix(in srgb, var(--pindo-ink) 7%, var(--pindo-bg)); color:var(--pindo-gold-ink); } 48% { transform:scale(1.22) translateY(-4px); box-shadow:0 0 20px rgba(255,187,0,.4); background:color-mix(in srgb, var(--pindo-ink) 7%, var(--pindo-bg)); color:var(--pindo-gold-ink); } 72% { transform:scale(.96) translateY(1px); box-shadow:0 0 12px rgba(255,187,0,.18); } 100% { transform:scale(1); box-shadow:0 0 0 transparent; } }
+/* Address confirmation: closer map detail and a gentle breathing pin. */
+.pindo-address-confirm__map-art { transform:scale(1.25); transform-origin:center; }
+.pindo-address-confirm__map-pin { width:34px; height:34px; animation:pindo-confirm-pin-pulse 2.4s ease-in-out infinite; }
+@keyframes pindo-confirm-pin-pulse {
+ 0%, 100% { transform:translate(-50%,-70%) scale(1); filter:drop-shadow(0 2px 3px rgba(0,0,0,.2)) drop-shadow(0 0 3px rgba(255,187,0,.2)); }
+ 50% { transform:translate(-50%,-70%) scale(1.09); filter:drop-shadow(0 2px 3px rgba(0,0,0,.2)) drop-shadow(0 0 9px rgba(255,187,0,.48)); }
+}
+@media (prefers-reduced-motion:reduce) { .pindo-address-confirm__map-pin { animation:none; } }
+/* The original cart simply changes color and displays its count. */
+.pindo-shop-header .pindo-shop-cart--legacy.pindo-shop-cart--added,
+.pindo-journey-demo[data-phase] .pindo-shop-cart--legacy.pindo-shop-cart--added { color:#ffbb00; background:transparent; animation:none; box-shadow:none; transform:none; }
+.pindo-shop-cart--legacy.pindo-shop-cart--added > svg,
+.pindo-shop-cart--legacy.pindo-shop-cart--added > span,
+.pindo-journey-demo[data-phase] .pindo-shop-cart--legacy.pindo-shop-cart--added > svg,
+.pindo-journey-demo[data-phase] .pindo-shop-cart--legacy.pindo-shop-cart--added > span { animation:none; }
+.pindo-shop-cart--legacy.pindo-shop-cart--added::after { display:none; }
+.pindo-product-related__list[data-dragging] { scroll-snap-type:none; scroll-behavior:auto; }
+.pindo-product-action__primary { position:relative; }
+.pindo-product-action__ripple { position:absolute; width:220%; aspect-ratio:1; border-radius:50%; pointer-events:none; background:currentColor; animation:pindo-button-ripple .58s cubic-bezier(.22,1,.36,1) both; }
+.pindo-product-related__all { display:inline-flex; align-items:center; gap:3px; border:0; padding:4px 0; color:#e4a300; background:transparent; font-family:inherit; font-size:11px; font-weight:700; line-height:1.4; cursor:pointer; }
+.pindo-product-related__all:hover { color:#ffbb00; }
+.pindo-product-related__all:focus-visible { outline:2px solid #ffbb00; outline-offset:3px; border-radius:3px; }
+.pindo-shop-cart__lottie { width:27px; height:27px; flex:none; pointer-events:none; }
+.pindo-shop-cart__lottie svg { width:100%; height:100%; }
+.pindo-shop-cart__lottie svg [fill]:not([fill="none"]) { fill:currentColor !important; }
+.pindo-shop-cart__lottie svg [stroke]:not([stroke="none"]) { stroke:currentColor !important; }
+.pindo-shop-cart--added .pindo-shop-cart__lottie { color:#ffbb00; animation:pindo-basket-attention 1.35s .3s ease-out both; }
+@keyframes pindo-basket-attention { 0%,100% { filter:drop-shadow(0 0 0 transparent); } 38% { filter:drop-shadow(0 0 8px rgba(255,187,0,.7)); } 68% { filter:drop-shadow(0 0 4px rgba(255,187,0,.3)); } }
+@media (prefers-reduced-motion:reduce) { .pindo-shop-cart--added .pindo-shop-cart__lottie { animation:none; } }
+/* Keep the basket steady while its count arrives on one smooth arc. */
+.pindo-shop-header .pindo-shop-cart--added:has(.pindo-shop-cart__lottie) { animation:none; }
+.pindo-shop-cart--added:has(.pindo-shop-cart__lottie) > span { transform-origin:center; animation:pindo-basket-count-enter .7s .3s both; }
+@keyframes pindo-basket-count-enter {
+ 0% { opacity:0; transform:translateY(3px) scale(.55); animation-timing-function:cubic-bezier(.16,1.15,.3,1); }
+ 65% { opacity:1; transform:translateY(-.7px) scale(1.09); animation-timing-function:cubic-bezier(.2,.7,.3,1); }
+ 100% { opacity:1; transform:translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion:reduce) { .pindo-shop-cart--added:has(.pindo-shop-cart__lottie) > span { animation:none; } }
+.pindo-product-action__view-cart { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+.pindo-product-action__basket-icon { width:21px; height:21px; color:#171717; pointer-events:none; }
+.pindo-product-action__basket-icon svg [fill]:not([fill="none"]) { fill:currentColor !important; }
+.pindo-product-action__basket-icon svg [stroke]:not([stroke="none"]) { stroke:currentColor !important; }
+.pindo-product-action__primary[data-cart-ready] { animation:pindo-product-action-glow 1s ease-out both; }
+@keyframes pindo-product-action-glow { 0%,100% { box-shadow:0 0 0 rgba(255,187,0,0); } 38% { box-shadow:0 0 17px rgba(255,187,0,.32); } 70% { box-shadow:0 0 9px rgba(255,187,0,.14); } }
+@media (prefers-reduced-motion:reduce) { .pindo-product-action__primary[data-cart-ready] { animation:none; } }
+.pindo-shipment-cart__scroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:14px 14px 20px; display:flex; flex-direction:column; gap:12px; }
+.pindo-shipment-cart__scroll::-webkit-scrollbar { display:none; }
+.pindo-shipment-cart__scroll > .pindo-card { padding:14px; border-radius:12px; }
+.pindo-shipment-cart__scroll .pindo-address-flow__add { margin-top:12px; display:flex; justify-content:center; align-items:center; gap:6px; width:100%; padding:10px; border:1px dashed color-mix(in srgb,var(--pindo-ink) 22%,transparent); border-radius:9px; color:var(--pindo-muted); background:transparent; font-size:12px; cursor:pointer; }
+.pindo-shipment-cart__heading { display:flex; justify-content:space-between; align-items:center; padding:4px 2px 0; color:var(--pindo-ink); font-size:13px; }
+.pindo-shipment-cart__heading span { color:var(--pindo-muted); font-size:10px; }
+.pindo-shipment-card { padding:13px; border:1px solid color-mix(in srgb,var(--pindo-ink) 9%,transparent); border-radius:12px; background:var(--pindo-surface); }
+.pindo-shipment-card__seller { display:flex; align-items:center; gap:8px; margin-bottom:13px; color:var(--pindo-ink); }
+.pindo-shipment-card__seller-icon,.pindo-shipment-card__delivery-icon { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:9px; background:color-mix(in srgb,var(--pindo-ink) 6%,transparent); }
+.pindo-shipment-card__seller > span:nth-child(2),.pindo-shipment-card__delivery > span:nth-child(2) { display:grid; gap:3px; }
+.pindo-shipment-card__seller strong,.pindo-shipment-card__delivery strong { font-size:11px; font-weight:600; }
+.pindo-shipment-card__seller small,.pindo-shipment-card__delivery small { color:var(--pindo-muted); font-size:10px; }
+.pindo-shipment-card__number { margin-inline-start:auto; color:var(--pindo-muted); font-size:10px; }
+.pindo-shipment-card__delivery { display:flex; align-items:center; gap:8px; margin-top:13px; padding:10px; border-radius:9px; background:color-mix(in srgb,#ffbb00 9%,var(--pindo-bg)); color:var(--pindo-ink); }
+.pindo-shipment-card__delivery-icon { color:#d79700; background:color-mix(in srgb,#ffbb00 16%,transparent); }
+.pindo-shipment-cart__footer { flex:none; display:flex; align-items:center; gap:12px; padding:12px 14px; border-top:1px solid var(--pindo-line); background:var(--pindo-bg); }
+.pindo-shipment-cart__footer > div { display:grid; gap:3px; flex:none; color:var(--pindo-ink); font-size:11px; }
+.pindo-shipment-cart__footer > div span { color:var(--pindo-muted); font-size:10px; }
+.pindo-shipment-cart__footer > button { flex:1; min-height:46px; border:0; border-radius:11px; background:#ffbb00; color:#171717; font-size:13px; font-weight:700; cursor:pointer; }
