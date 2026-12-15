@@ -5,12 +5,12 @@ import { playUiSound } from "../../lib/uiSounds.js";
 import { VizFrame } from "./viz.jsx";
 
 const colors = ["#f4cd42", "#f2b63d", "#ef963f", "#eb754b", "#e85b55"];
-const insights = [
-  { title: "Cart viewed", text: "Buyers begin by reviewing what they have added to their cart.", chips: ["Product confidence", "Price comparison", "Cart clarity"] },
-  { title: "Continue from cart", text: "72.5% of cart viewers continued beyond the cart.", chips: ["Total cost visibility", "Checkout entry point", "Purchase intent"] },
-  { title: "Continue from shipping", text: "16.2% continued after shipping—the largest drop between consecutive steps.", chips: ["Delivery time", "Shipping method", "Shipping cost", "Address form"] },
-  { title: "Purchase clicked", text: "9.9% of cart viewers went on to click purchase.", chips: ["Order summary", "Trust in seller", "Price and fees", "Button clarity"] },
-  { title: "Paid", text: "7.6% of cart viewers completed payment.", chips: ["Payment errors", "Payment options", "Payment confidence", "Transaction flow"] },
+const stageNotes = [
+  "The funnel starts with everyone who added an item to their cart.",
+  "Some buyers added an item and stopped before opening the cart.",
+  "This was the largest drop between consecutive steps.",
+  "Some buyers entered an address and stopped before clicking purchase.",
+  "This is the share of the starting group that completed payment.",
 ];
 
 export default function PindoPurchaseFunnel({ stages, kicker, title }) {
@@ -59,8 +59,8 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
 
   return <VizFrame kicker={kicker} title={title} className="pindo-funnel">
     <div className="pindo-flow-funnel" onPointerLeave={(event) => { if (event.pointerType === "mouse") { clearTimeout(hoverTimer.current); setHovered(null); } }}>
-      <div className="pindo-flow-funnel__head"><div><span>Checkout funnel</span><strong className="pindo-flow-funnel__animated-title">{reduce ? (active === null ? "From cart to payment" : insights[active].title) : <AnimatePresence initial={false} mode="popLayout"><motion.span key={active ?? "overview"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .3, ease: [0.22, 1, 0.36, 1] }}>{active === null ? "From cart to payment" : insights[active].title}</motion.span></AnimatePresence>}</strong></div><span className="pindo-flow-funnel__period">Before redesign</span></div>
-      <div className="pindo-flow-funnel__chart" role="img" aria-label={`Checkout funnel, share of cart viewers: ${stages.map(({ label, before }) => `${label} ${before}%`).join(", ")}.`}
+      <div className="pindo-flow-funnel__head"><div><span>Checkout funnel</span><strong className="pindo-flow-funnel__animated-title">{reduce ? (active === null ? "From add to cart to payment" : stages[active].label) : <AnimatePresence initial={false} mode="popLayout"><motion.span key={active ?? "overview"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .3, ease: [0.22, 1, 0.36, 1] }}>{active === null ? "From add to cart to payment" : stages[active].label}</motion.span></AnimatePresence>}</strong></div><span className="pindo-flow-funnel__period">Before redesign</span></div>
+      <div className="pindo-flow-funnel__chart" role="img" aria-label={`Checkout funnel, share of buyers who added an item: ${stages.map(({ label, before }) => `${label} ${before}%`).join(", ")}.`}
         onPointerMove={(event) => {
           if (event.pointerType === "touch") return;
           const stage = event.target.closest?.("[data-stage-index]");
@@ -85,12 +85,7 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
         <AnimatePresence mode="wait" initial={false}>
           {active === null ? <motion.div key="hint" className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .18 }}><span>Hover over a stage to explore questions worth investigating.</span></motion.div> :
             <motion.div key={active} className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -3 }} transition={{ duration: reduce ? 0 : .2 }}>
-              <span>{insights[active].text}</span>
-              <div className="pindo-flow-funnel__questions" aria-label="Possible factors to investigate">
-                {insights[active].chips.map((chip, index) => <motion.span key={chip} className="pindo-flow-funnel__question"
-                  initial={reduce ? false : { opacity: 0, y: 7, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: reduce ? 0 : .34, delay: reduce ? 0 : .08 + index * .06, ease: [0.22, 1, 0.36, 1] }}>{chip}</motion.span>)}
-              </div>
+              <span>{stageNotes[active]}</span>
             </motion.div>}
         </AnimatePresence>
         </div>

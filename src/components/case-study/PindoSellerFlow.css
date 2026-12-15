@@ -1,0 +1,453 @@
+.pindo-seller-flow__screen :is(h2,h3,p) { margin:0; }
+.pindo-seller-flow__screen :is(h2,h3) { font-weight:600; }
+.pindo-seller-flow__screen h3 { font-size:14px; }
+.pindo-seller-flow__screen small,
+.pindo-seller-flow__screen p { color:var(--pindo-muted); font-size:12px; }
+.pindo-seller-flow__back { display:grid; place-items:center; background:none; border:0; color:inherit; cursor:pointer; padding:6px; }
+.pindo-seller-flow__screen {
+  --pindo-seller-surface:color-mix(in srgb,var(--pindo-surface) 24%,var(--pindo-bg));
+  --pindo-seller-border:color-mix(in srgb,var(--pindo-ink) 9%,transparent);
+}
+.pindo-seller-flow__panel,
+.pindo-seller-flow__screen .pindo-review-flow__body > .pindo-seller-flow__order {
+  padding:12px;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:12px;
+  background:var(--pindo-seller-surface);
+}
+.pindo-seller-flow__order { display:flex; align-items:center; gap:10px; }
+.pindo-seller-flow__order img { width:48px; height:48px; flex:none; object-fit:cover; border-radius:8px; }
+.pindo-seller-flow__order strong { display:block; font-size:13px; font-weight:600; }
+.pindo-seller-flow__panel { display:grid; gap:10px; }
+.pindo-seller-flow__panel h3 { display:flex; align-items:center; gap:7px; }
+.pindo-listings-toggle.pindo-seller-flow__check {
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:52px;
+  padding:10px 12px;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:11px;
+  background:color-mix(in srgb,var(--pindo-ink) 1.5%,var(--pindo-seller-surface));
+  color:var(--pindo-ink);
+  font-size:14px;
+  text-align:start;
+}
+.pindo-listings-toggle.pindo-seller-flow__check:active {
+  background:color-mix(in srgb,var(--pindo-ink) 4%,var(--pindo-seller-surface));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pindo-listings-toggle.pindo-seller-flow__check {
+    transition:background-color 950ms ease-in-out;
+  }
+  .pindo-seller-flow__check .pindo-listings-toggle__track,
+  .pindo-seller-flow__check .pindo-listings-toggle__track span {
+    transition:background-color 320ms ease-out, transform 320ms cubic-bezier(.25,.65,.35,1);
+  }
+}
+.pindo-seller-flow__check-ripple {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(ellipse, var(--pindo-ink), transparent 70%);
+}
+.pindo-seller-flow__check .pindo-listings-toggle__track {
+  flex:none;
+  background:color-mix(in srgb,var(--pindo-ink) 16%,var(--pindo-seller-surface));
+}
+.pindo-seller-flow__check[aria-checked="true"] .pindo-listings-toggle__track { background:#ffbb00; }
+.pindo-seller-flow__check[aria-checked="true"] .pindo-listings-toggle__track span { background:#171717; }
+.pindo-seller-flow__notice { display:flex; align-items:center; gap:8px; padding:12px; border-radius:12px; color:var(--pindo-ink); background:var(--pindo-seller-surface); border:1px solid var(--pindo-seller-border); font-size:12px; }
+.pindo-seller-flow__notice svg { flex:none; color:var(--pindo-success); }
+.pindo-seller-flow__footer { padding:12px 16px 16px; }
+.pindo-seller-flow__footer button:disabled { background:var(--pindo-line); color:var(--pindo-muted); cursor:default; }
+.pindo-seller-flow__tracking-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pindo-seller-flow__tracking-head > span { padding:4px 8px; border-radius:999px; background:var(--pindo-gold-tint); color:var(--pindo-gold-ink); font-size:11px; }
+.pindo-seller-flow__progress { height:6px; overflow:hidden; border-radius:999px; background:var(--pindo-line); }
+.pindo-seller-flow__progress > span { display:block; height:100%; border-radius:inherit; background:#ffbb00; transition:width .35s ease-out; }
+.pindo-seller-flow__timeline { display:grid; gap:14px; padding:4px 0; margin:0; list-style:none; }
+.pindo-seller-flow__timeline li { display:flex; align-items:flex-start; gap:9px; color:var(--pindo-muted); font-size:13px; }
+.pindo-seller-flow__timeline li[data-reached="true"] { color:var(--pindo-ink); }
+.pindo-seller-flow__timeline small { display:block; margin-top:3px; }
+.pindo-seller-flow__marker { display:grid; place-items:center; flex:0 0 22px; height:22px; border-radius:50%; background:var(--pindo-line); }
+.pindo-seller-flow__timeline li[aria-current="step"] .pindo-seller-flow__marker { background:#ffbb00; color:#171717; }
+@media (prefers-reduced-motion: reduce) { .pindo-seller-flow__progress > span { transition:none; } }
+
+.pindo-seller-flow__screen[data-profile] .pindo-review-flow__body { padding-bottom:90px; }
+.pindo-seller-flow__profile {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:17px;
+  background:var(--pindo-seller-surface);
+}
+.pindo-seller-flow__avatar {
+  flex:0 0 56px;
+  aspect-ratio:1;
+  border-radius:50%;
+  background-color:var(--pindo-gold-tint);
+  background-size:400% 300%;
+  background-position:0 50%;
+}
+.pindo-seller-flow__identity { min-width:0; flex:1; display:grid; gap:4px; }
+.pindo-seller-flow__identity h2 { font-size:17px; overflow-wrap:anywhere; }
+.pindo-seller-flow__identity small { font-variant-numeric:tabular-nums; }
+.pindo-seller-flow__edit,
+.pindo-seller-flow__logout {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:40px;
+  border:1px solid var(--pindo-line);
+  border-radius:10px;
+  color:var(--pindo-ink);
+  background:transparent;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+.pindo-seller-flow__edit { flex:none; padding:0 9px; }
+.pindo-seller-flow__account-menu {
+  flex:none;
+  margin:10px 0 0;
+  padding:0;
+  overflow:hidden;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:17px;
+  background:var(--pindo-seller-surface);
+  list-style:none;
+}
+.pindo-seller-flow__account-menu li + li { border-top:1px solid var(--pindo-seller-border); }
+.pindo-seller-flow__account-menu button {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:63px;
+  padding:9px 16px;
+  border:0;
+  outline-offset:-3px;
+  color:inherit;
+  background:transparent;
+  font:inherit;
+  text-align:start;
+  cursor:pointer;
+}
+.pindo-seller-flow__account-menu button > strong { flex:1; font-size:14px; font-weight:600; }
+.pindo-seller-flow__account-menu button > svg { flex:none; color:var(--pindo-muted); }
+.pindo-seller-flow__tile-icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  height:34px;
+  border-radius:9px;
+  background:color-mix(in srgb,var(--pindo-ink) 4%,transparent);
+}
+.pindo-seller-flow__screen .pindo-seller-flow__pending {
+  padding:3px 7px;
+  border-radius:999px;
+  color:var(--pindo-gold-ink);
+  background:var(--pindo-gold-tint);
+  font-size:10px;
+  white-space:nowrap;
+}
+.pindo-seller-flow__logout {
+  flex:none;
+  width:100%;
+  min-height:46px;
+  margin-top:5px;
+  color:var(--pindo-logout-ink,#a0303f);
+  background:var(--pindo-seller-surface);
+}
+.pindo-seller-flow__edit:hover,
+.pindo-seller-flow__account-menu button:hover { background:color-mix(in srgb,var(--pindo-ink) 5%,transparent); }
+.pindo-seller-flow__logout:hover { background:color-mix(in srgb,var(--pindo-ink) 5%,var(--pindo-bg)); }
+.pindo-seller-flow__listing { display:flex; align-items:center; gap:10px; font-size:13px; }
+.pindo-seller-flow__listing img { width:48px; height:48px; border-radius:8px; object-fit:cover; }
+.pindo-seller-flow__edit-form label { display:grid; gap:6px; font-size:13px; }
+.pindo-seller-flow__edit-form input {
+  width:100%;
+  min-height:44px;
+  padding:8px 10px;
+  border:1px solid var(--pindo-line);
+  border-radius:8px;
+  background:var(--pindo-bg);
+  color:var(--pindo-ink);
+  font:inherit;
+}
+.pindo-seller-flow__panel { padding:14px; border-radius:16px; }
+.pindo-seller-flow__dispatch { margin-top:5px; background:var(--pindo-seller-surface); }
+.pindo-seller-flow__dispatch > .pindo-seller-flow__check { margin-block-start:10px; }
+.pindo-seller-flow__dispatch h3 svg { color:var(--pindo-gold-ink); }
+.pindo-seller-flow__dispatch h3 { font-size:16px; }
+.pindo-seller-flow__screen[data-dispatch] :is(.pindo-seller-flow__order small, .pindo-seller-flow__panel p) { font-size:13px; }
+.pindo-seller-flow__screen .pindo-review-flow__body > .pindo-seller-flow__order img { width:64px; height:64px; border-radius:12px; }
+.pindo-seller-flow__progress { display:flex; gap:4px; height:5px; background:none; border-radius:0; }
+.pindo-seller-flow__progress > span { flex:1; border-radius:999px; background:var(--pindo-line); transition:background-color .25s ease; }
+.pindo-seller-flow__progress > span[data-filled="true"] { background:#ffbb00; }
+.pindo-seller-flow__timeline { gap:8px; }
+.pindo-seller-flow__timeline li { align-items:center; padding:8px; border-radius:10px; }
+.pindo-seller-flow__timeline li[aria-current="step"] { align-items:flex-start; background:color-mix(in srgb,var(--pindo-ink) 5%,var(--pindo-seller-surface)); }
+.pindo-seller-flow__timeline li[aria-current="step"] small { color:var(--pindo-gold-ink); }
+.pindo-seller-flow__main { position:relative; width:100%; height:100%; }
+
+html.dark .pindo-seller-flow__screen { --pindo-logout-ink:#ffa1aa; }
+
+.pindo-seller-sales__tabs {
+  position:relative;
+  display:flex;
+  flex:none;
+  border-block-end:1px solid var(--pindo-seller-border);
+}
+.pindo-seller-sales__tabs::after {
+  content:"";
+  position:absolute;
+  inset-block-end:-1px;
+  inset-inline-start:calc(var(--active-sales-tab) * 25% + 5.5%);
+  width:14%;
+  height:3px;
+  border-radius:999px;
+  background:#ffbb00;
+  pointer-events:none;
+}
+.pindo-seller-sales__tabs button {
+  flex:1 1 0;
+  min-width:0;
+  min-height:44px;
+  padding:5px 3px 8px;
+  border:0;
+  background:transparent;
+  color:var(--pindo-muted);
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+}
+.pindo-seller-sales__tabs button[aria-selected="true"] { color:var(--pindo-ink); font-weight:700; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pindo-seller-sales__tabs::after { transition:inset-inline-start 340ms cubic-bezier(.22,1,.36,1); }
+  .pindo-seller-sales__tabs button { transition:color 220ms ease; }
+}
+.pindo-seller-sales__list { display:grid; gap:12px; padding-block:4px; }
+.pindo-seller-sales__card {
+  display:grid;
+  gap:12px;
+  width:100%;
+  padding:13px;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:15px;
+  background:var(--pindo-seller-surface);
+  color:var(--pindo-ink);
+  text-align:start;
+  font:inherit;
+}
+button.pindo-seller-sales__card { cursor:pointer; }
+.pindo-seller-sales__card[aria-pressed="true"] {
+  border-color:color-mix(in srgb,var(--pindo-selection) 44%,var(--pindo-line));
+}
+.pindo-seller-sales__card-top,
+.pindo-seller-sales__card-meta {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.pindo-seller-sales__card-top > svg { flex:none; color:var(--pindo-muted); }
+.pindo-seller-sales__card-meta {
+  padding-top:11px;
+  border-top:1px solid var(--pindo-seller-border);
+}
+.pindo-seller-sales__status {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:5px 7px;
+  border-radius:8px;
+  background:color-mix(in srgb,var(--pindo-ink) 4%,transparent);
+  color:var(--pindo-muted);
+  font-size:11px;
+}
+.pindo-seller-sales__status svg { flex:none; }
+.pindo-seller-sales__status[data-status="preparing"] {
+  color:var(--pindo-gold-ink);
+  background:color-mix(in srgb,var(--pindo-gold-tint) 48%,transparent);
+}
+.pindo-seller-sales__status[data-status="delivered"] { color:var(--pindo-success); }
+.pindo-seller-sales__value {
+  display:grid;
+  justify-items:end;
+  gap:3px;
+  text-align:end;
+  white-space:nowrap;
+}
+.pindo-seller-sales__value strong { font-size:13px; }
+.pindo-seller-sales__value small { font-size:10px; }
+
+.pindo-seller-flow__check[aria-disabled="true"] { color:var(--pindo-muted); }
+
+.pindo-seller-flow__reset { margin-inline-start:auto; }
+.pindo-seller-flow__back:is([data-preview-back], .pindo-seller-flow__reset) {
+  min-width:36px;
+  min-height:36px;
+  border-radius:9px;
+}
+.pindo-seller-flow__back:is([data-preview-back], .pindo-seller-flow__reset):active {
+  background:color-mix(in srgb,var(--pindo-ink) 10%,transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pindo-seller-flow__back:is([data-preview-back], .pindo-seller-flow__reset) {
+    transition:background-color 260ms ease, scale 260ms ease;
+  }
+  .pindo-seller-flow__back:is([data-preview-back], .pindo-seller-flow__reset):active { scale:.94; }
+}
+
+.pindo-seller-flow__screen[data-dispatch] { position:relative; }
+.pindo-dispatch-confirm { position:absolute; inset:0; z-index:5; display:grid; align-items:end; }
+.pindo-dispatch-confirm__scrim { position:absolute; inset:0; background:#0007; }
+.pindo-dispatch-confirm__sheet {
+  position:relative;
+  display:grid;
+  justify-items:center;
+  gap:12px;
+  padding:22px 18px 18px;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:22px 22px 0 0;
+  background:var(--pindo-bg);
+  box-shadow:0 -8px 26px #0003;
+  text-align:center;
+}
+.pindo-dispatch-confirm__icon {
+  display:grid;
+  place-items:center;
+  width:50px;
+  height:50px;
+  border-radius:15px;
+  background:var(--pindo-gold-tint);
+  color:var(--pindo-gold-ink);
+}
+.pindo-dispatch-confirm__sheet h2 { font-size:17px; }
+.pindo-dispatch-confirm__sheet p { font-size:13px; line-height:1.85; }
+.pindo-dispatch-confirm__actions { display:flex; flex-direction:row-reverse; gap:9px; width:100%; margin-top:5px; }
+.pindo-dispatch-confirm__actions .pindo-review-flow__primary { flex:1; }
+.pindo-dispatch-confirm__cancel {
+  padding:0 20px;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:10px;
+  background:var(--pindo-seller-surface);
+  color:var(--pindo-ink);
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+}
+.pindo-delivery-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pindo-delivery-map-link {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  flex:none;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:10px;
+  color:var(--pindo-ink);
+  background:color-mix(in srgb,var(--pindo-ink) 4%,var(--pindo-seller-surface));
+}
+.pindo-delivery-map-link:hover,
+.pindo-delivery-map-link:focus-visible { color:var(--pindo-gold-ink); border-color:currentColor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pindo-seller-flow__progress--top > span { transition-delay:var(--pindo-screen-animation-delay, 0ms); }
+  .pindo-seller-flow__screen [data-pindo-stagger] > .pindo-seller-flow__progress--top {
+    animation:none;
+  }
+  .pindo-seller-flow__screen [data-pindo-stagger]:has(> .pindo-seller-flow__progress--top) > :not(.pindo-seller-flow__progress--top) {
+    animation-duration:460ms;
+    animation-delay:calc(610ms + var(--pindo-screen-animation-delay) + var(--pindo-entry-order) * 145ms);
+  }
+  .pindo-seller-flow__screen:has(.pindo-receipt-review) [data-pindo-stagger] > * {
+    animation-delay:calc(var(--pindo-screen-animation-delay) + var(--pindo-entry-order) * 70ms);
+  }
+  .pindo-seller-flow__screen:has(.pindo-seller-flow__progress--top, .pindo-receipt-review) .pindo-seller-flow__footer {
+    animation:pindo-page-entry 460ms calc(1190ms + var(--pindo-screen-animation-delay)) cubic-bezier(.22,1,.36,1) backwards;
+  }
+}
+
+.pindo-dispatch-status { gap:12px; }
+.pindo-dispatch-status p { line-height:1.75; }
+
+.pindo-seller-flow__progress--top {
+  overflow:visible;
+  align-self:center;
+  flex:0 0 5px;
+  width:126px;
+  gap:6px;
+  margin-block:8px 15px;
+}
+
+.pindo-receipt-countdown {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-inline:-14px;
+  padding:12px 14px 0;
+  border-top:1px solid var(--pindo-seller-border);
+  font-size:12px;
+}
+.pindo-receipt-countdown time {
+  flex:none;
+  color:var(--pindo-gold-ink);
+  font-size:20px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 11px color-mix(in srgb,var(--pindo-gold-ink) 35%,transparent);
+}
+.pindo-receipt-countdown__digits { display:flex; align-items:center; }
+.pindo-receipt-countdown__digits > span { display:grid; place-items:center; min-width:.6em; }
+.pindo-receipt-review { display:grid; justify-items:center; gap:18px; padding-block:15px; }
+.pindo-receipt-review h2 { font-size:17px; }
+.pindo-receipt-review__comment { display:grid; gap:8px; padding-inline:4px; font-size:13px; }
+
+button.pindo-delivery-map-link { cursor:pointer; padding:0; }
+.pindo-delivery-screen-map {
+  position:relative;
+  flex:1 0 280px;
+  overflow:hidden;
+  border:1px solid var(--pindo-seller-border);
+  border-radius:14px;
+  background:var(--pindo-seller-surface);
+}
+.pindo-delivery-screen-map img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:grayscale(1) invert(1);
+  opacity:.45;
+}
+html.dark .pindo-delivery-screen-map img { filter:grayscale(1) brightness(.6); opacity:.7; }
+.pindo-delivery-screen-map > svg {
+  position:absolute;
+  inset-block-start:50%;
+  inset-inline-start:50%;
+  transform:translate(50%,-80%);
+  color:#ffbb00;
+  filter:drop-shadow(0 3px 4px #0006);
+}
+.pindo-delivery-screen-map__external { color:var(--pindo-gold-ink); font-size:12px; }
+
+.pindo-review-flow__body:has(> .pindo-seller-sales__tabs) {
+  padding-block-start:10px;
+  gap:8px;
+}
+
+.pindo-order-cancel-link { color:var(--pindo-logout-ink,#a0303f); }
+.pindo-dispatch-confirm__actions .pindo-order-cancel-confirm { background:#a0303f; color:white; }

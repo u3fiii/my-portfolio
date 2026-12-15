@@ -453,14 +453,15 @@ function Spinner({ size }) {
 
 /* ——— Shaparak gateway (the trusted, familiar step) ——— */
 
-export function GatewayScreen({ flowStage, purchaseExample = false }) {
+export function GatewayScreen({ flowStage, purchaseExample = false, merchant = "بیت‌پین", amountToman, onPay, interactive = false }) {
+  const [gatewayValues, setGatewayValues] = useState({});
   const animated = Number.isInteger(flowStage);
-  const amount = animated || purchaseExample ? bitpinPurchase.purchaseToman : bitpinPurchase.exampleToman;
+  const amount = amountToman ?? (animated || purchaseExample ? bitpinPurchase.purchaseToman : bitpinPurchase.exampleToman);
   const field = (label, values, stage) => {
     const filled = !animated || flowStage >= stage;
     const active = animated && flowStage === stage;
     return (
-      <div className="min-w-0">
+      <div className="min-w-0" data-gateway-field={label}>
         <p className="mb-1.5 text-[14px] font-medium text-[var(--bp-muted)]">{label}</p>
         <div dir="ltr" className="flex gap-2">
           {values.map((value, index) => (
@@ -469,7 +470,7 @@ export function GatewayScreen({ flowStage, purchaseExample = false }) {
               className="bitpin-gateway__field grid h-10 min-w-0 flex-1 place-items-center rounded-md border bg-[var(--bp-raised)] text-[16px] font-semibold text-[var(--bp-ink)]"
               data-active={active}
             >
-              {filled && (
+              {interactive ? <input className="bitpin-gateway__interactive-input" aria-label={`${label} ${index + 1}`} inputMode="numeric" maxLength={label === "شماره کارت" ? 4 : label === "تاریخ انقضا" ? 2 : label === "کد امنیتی (CVV2)" ? 4 : 12} value={gatewayValues[`${label}-${index}`] ?? ""} onChange={(event) => setGatewayValues((current) => ({ ...current, [`${label}-${index}`]: event.target.value }))} /> : filled && (
                 <motion.span initial={animated ? { opacity: 0, y: 2 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.14, delay: index * 0.021, ease: UI_ENTER }}>
                   {value}
                 </motion.span>
@@ -509,7 +510,7 @@ export function GatewayScreen({ flowStage, purchaseExample = false }) {
             </div>
             <div className="mt-2 flex items-center justify-between text-[14px]">
               <span className="text-[var(--bp-muted)]">نام پذیرنده</span>
-              <span className="font-semibold text-[var(--bp-ink)]">بیت‌پین</span>
+              <span className="font-semibold text-[var(--bp-ink)]">{merchant}</span>
             </div>
             <div className="mt-2 flex items-center justify-between text-[14px]">
               <span className="text-[var(--bp-muted)]">مبلغ تراکنش</span>
@@ -529,7 +530,7 @@ export function GatewayScreen({ flowStage, purchaseExample = false }) {
             </div>
           </div>
           <div className="mx-4 mb-6 mt-auto flex gap-2 pt-4">
-              <motion.div
+              <motion.button type="button" onClick={onPay} disabled={disabled || !onPay}
               className="bitpin-hover-action bitpin-gateway__pay flex h-12 flex-1 items-center justify-center gap-2 rounded-lg text-[15px] font-semibold text-white"
               initial={false}
               animate={{ scale: paying ? [1, 0.98, 1] : 1 }}
@@ -538,7 +539,7 @@ export function GatewayScreen({ flowStage, purchaseExample = false }) {
             >
               {paying ? <Spinner size={16} /> : <Lock size={16} weight="fill" />}
               {paying ? "در حال پرداخت…" : "پرداخت"}
-            </motion.div>
+            </motion.button>
             <span className="bitpin-hover-row grid h-12 w-24 place-items-center rounded-lg border border-[var(--bp-line)] bg-[var(--bp-surface)] text-[14px] font-medium text-[var(--bp-muted)]">انصراف</span>
           </div>
       </motion.div>

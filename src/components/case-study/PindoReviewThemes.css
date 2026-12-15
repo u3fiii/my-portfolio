@@ -172,7 +172,7 @@ html.dark .pindo-review-themes__card { background:#1b1b1e; border-color:rgba(255
 
 @font-face { font-family:"Pindo Review IRANSans"; src:url("../wallgold-demo/source/fonts/IRANSansXFaNum-Regular.woff2") format("woff2"); font-weight:400; font-display:swap; }
 @font-face { font-family:"Pindo Review IRANSans"; src:url("../wallgold-demo/source/fonts/IRANSansXFaNum-DemiBold.woff2") format("woff2"); font-weight:600; font-display:swap; }
-.pindo-review-themes__card { font-family:"Pindo Review IRANSans",Tahoma,sans-serif; text-align:right; }
+.pindo-review-themes__card { font-family:inherit; text-align:start; }
 .pindo-review-themes__stars { display:flex; justify-content:flex-end; gap:2px; margin-top:5px; font-size:12px; line-height:1; color:color-mix(in srgb, var(--color-zinc-900) 18%, transparent); }
 .pindo-review-themes__stars [data-filled] { color:#efad29; }
 

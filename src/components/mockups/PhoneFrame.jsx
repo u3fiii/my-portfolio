@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { createPortal, flushSync } from "react-dom";
 import { ArrowsOut, BatteryFull, CellSignalFull, WifiHigh, X } from "@phosphor-icons/react";
 import "./PhoneFrame.css";
+import usePhoneDragScroll from "./usePhoneDragScroll.js";
 import { playUiSound } from "../../lib/uiSounds.js";
 import { useLenis } from "../../hooks/useLenis.jsx";
 
@@ -55,6 +56,8 @@ function updateNearestZoom(event) {
   }
   for (const frame of frames) frame.toggleAttribute("data-zoom-near", frame === nearest);
 }
+
+export const PhoneDragScrollContext = createContext(false);
 
 export default function PhoneFrame({ expandable = false, ...props }) {
   return expandable ? <ExpandablePhoneFrame {...props} /> : <PhoneBezel {...props} />;
@@ -167,11 +170,15 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
 }
 
 function PhoneBezel({ width = 220, children, screenClassName = "bg-white", label, interactive = false, radius = 26, expanded = false }) {
+  const dragOnly = useContext(PhoneDragScrollContext);
+  const { ref, handlers } = usePhoneDragScroll(dragOnly, expanded);
   const scale = (width - bezel * 2) / SCREEN_W;
   const screenH = SCREEN_H * scale;
 
   return (
     <div
+      ref={ref}
+      {...handlers}
       className="mockup-phone__bezel relative shrink-0 bg-[var(--mockup-phone-bezel)]"
       onPointerDown={(event) => { if (expanded) event.stopPropagation(); }}
       onPointerMove={(event) => { if (expanded) event.stopPropagation(); }}
@@ -186,6 +193,7 @@ function PhoneBezel({ width = 220, children, screenClassName = "bg-white", label
       role={label ? (interactive ? "group" : "img") : undefined}
       aria-label={label}
       data-mockup-expanded={expanded || undefined}
+      data-phone-drag-scroll={dragOnly || undefined}
     >
       <div className="relative overflow-hidden" style={{ width: width - bezel * 2, height: screenH, borderRadius: Math.max(0, radius - bezel) }}>
         <div

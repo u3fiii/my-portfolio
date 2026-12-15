@@ -92,3 +92,16 @@ html:has(.mockup-zoom__overlay[open]), body:has(.mockup-zoom__overlay[open]) { o
   .mockup-zoom__trigger,
   .mockup-zoom__close { transition: none; }
 }
+
+[data-phone-drag-scroll] .mockup-phone__screen {
+  user-select: none;
+}
+
+[data-phone-drag-scroll] :is(input, textarea, [contenteditable]) {
+  user-select: text;
+}
+
+[data-phone-drag-scroll] [data-phone-dragging],
+[data-phone-drag-scroll] [data-phone-dragging] * {
+  cursor: grabbing;
+}

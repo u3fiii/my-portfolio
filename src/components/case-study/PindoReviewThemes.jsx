@@ -8,16 +8,16 @@ import myketMark from "../../assets/illustrations/pindo-myket-mark.svg";
 
 // Illustrative cards express research questions, not verbatim customer reviews.
 const themes = [
-  { name: "سارا محمدی", initials: "س", title: "اعتماد به فروشنده", question: "چند بار خواستم سفارش بدم، ولی نمی‌دونستم اگه کالا ارسال نشه چطور باید پیگیری کنم. کاش قبل از پرداخت شرایط واضح‌تر بود و می‌شد با خیال راحت‌تری تصمیم گرفت.", rating: 3 },
-  { name: "مهدی رضایی", initials: "م", title: "عدم ارسال", question: "چند روز از ثبت سفارش گذشته ولی فروشنده هنوز کالا رو ارسال نکرده. وضعیت هم تغییری نکرده و نمی‌دونم باید چقدر صبر کنم یا از چه کسی پیگیری کنم.", rating: 3 },
-  { name: "نگار احمدی", initials: "ن", title: "بازگشت وجه", question: "سفارشم لغو شد ولی جایی مشخص نبود پولم کی برمی‌گرده. بهتره وضعیت بازگشت وجه رو بشه راحت پیگیری کرد و زمان تقریبی واریز هم مشخص باشه.", rating: 2 },
-  { name: "علی کریمی", initials: "ع", title: "پشتیبانی", question: "برای سفارشم مشکلی پیش اومد و دنبال راه ارتباط با پشتیبانی بودم. پیدا کردن مسیر پیگیری برام زمان برد و نمی‌دونستم چه موقع جواب می‌گیرم.", rating: 3 },
-  { name: "مریم حسینی", initials: "م", title: "مراحل خرید", question: "بعد از پرداخت مطمئن نبودم سفارش ثبت شده یا نه. کاش مراحل بعدی و کاری که باید انجام بدم واضح‌تر نوشته شده بود تا مطمئن بشم همه چیز درست پیش رفته.", rating: 3 },
-  { name: "رضا زمانی", initials: "ر", title: "پیگیری سفارش", question: "سفارش رو ثبت کردم ولی نمی‌دونم الان دست فروشنده‌ست یا ارسال شده. داشتن یه صفحه برای پیگیری و دیدن زمان تقریبی ارسال خیلی کمک می‌کنه.", rating: 4 },
-  { name: "الهام مرادی", initials: "ا", title: "اطلاع‌رسانی", question: "مشتری هزینه رو پرداخت کرده بود ولی من دیر متوجه شدم. کاش اعلان سفارش و زمان ارسال واضح‌تر بود تا زودتر برای فرستادنش آماده می‌شدم.", rating: 3 },
-  { name: "امیر موسوی", initials: "ا", title: "هزینه ارسال", question: "محصول رو انتخاب کردم اما تا آخر مراحل نمی‌دونستم هزینه ارسال چقدره. خوبه مبلغ کامل قبل از پرداخت مشخص باشه تا بشه از اول برای خرید تصمیم گرفت.", rating: 2 },
-  { name: "لیلا امیری", initials: "ل", title: "وضعیت کالا", question: "کالایی که رسید با چیزی که تصور می‌کردم فرق داشت. توضیحات آگهی می‌تونست واضح‌تر و کامل‌تر باشه تا موقع خرید بدونم دقیقاً چی دریافت می‌کنم.", rating: 3 },
-  { name: "پریسا صالحی", initials: "پ", title: "ثبت مشکل", question: "سفارشم به مشکل خورد و نمی‌دونستم از کجا باید گزارش بدم. کاش ارتباط با پشتیبانی از صفحه سفارش راحت‌تر بود و وضعیت درخواست رو هم نشون می‌داد.", rating: 3 },
+  { name: "Sara Mohammadi", title: "Seller trust", question: "I almost ordered a few times, but I wasn’t sure what to do if the seller never shipped. Clearer terms before payment would make it easier to decide.", rating: 3 },
+  { name: "Mehdi Rezaei", title: "Order not shipped", question: "It’s been a few days and the seller still hasn’t shipped my order. The status hasn’t changed, so I don’t know how long to wait or who to ask.", rating: 3 },
+  { name: "Negar Ahmadi", title: "Refunds", question: "My order was canceled, but I couldn’t tell when I’d get my money back. I’d like to track the refund and see when it’s expected.", rating: 2 },
+  { name: "Ali Karimi", title: "Support", question: "Something went wrong with my order. It took me a while to find support, and I didn’t know when I’d hear back.", rating: 3 },
+  { name: "Maryam Hosseini", title: "Checkout", question: "After paying, I wasn’t sure my order had gone through. Clearer next steps would help me know what to do and whether everything went through.", rating: 3 },
+  { name: "Reza Zamani", title: "Order tracking", question: "I placed an order but don’t know if the seller still has it or if it’s on its way. A tracking page with an estimated shipping date would help.", rating: 4 },
+  { name: "Elham Moradi", title: "Notifications", question: "The buyer had paid, but I didn’t notice until later. A clearer order alert and shipping deadline would help me get the package ready sooner.", rating: 3 },
+  { name: "Amir Mousavi", title: "Shipping cost", question: "I picked an item but didn’t know the shipping cost until the last step. Seeing the full price before payment would help me decide sooner.", rating: 2 },
+  { name: "Leila Amiri", title: "Item condition", question: "The item I received was different from what I expected. A clearer listing would help me know exactly what I’m buying.", rating: 3 },
+  { name: "Parisa Salehi", title: "Reporting an issue", question: "Something went wrong with my order and I didn’t know where to report it. I’d like to contact support from the order page and track my request.", rating: 3 },
 ];
 
 export default function PindoReviewThemes() {
@@ -33,8 +33,8 @@ export default function PindoReviewThemes() {
     >
     <div ref={ref} className="pindo-review-themes">
       <div className="pindo-review-themes__pile" aria-label="Questions inspired by app store review themes">
-        {themes.slice(0, 10).map(({ name, initials, title, question, rating }, index) => <motion.article key={title}
-          className={`pindo-review-themes__card pindo-review-themes__card--${index + 1}`} data-dragging={draggingIndex === index || undefined} dir="rtl" lang="fa"
+        {themes.slice(0, 10).map(({ name, title, question, rating }, index) => <motion.article key={title}
+          className={`pindo-review-themes__card pindo-review-themes__card--${index + 1}`} data-dragging={draggingIndex === index || undefined} dir="ltr" lang="en"
           custom={restingAngles[index]}
           initial={reduce ? false : { opacity: 0, y: -190, x: index % 2 ? 18 : -18, rotate: restingAngles[index] + (index % 2 ? 8 : -8), scale: .98 }}
           animate={visible || reduce ? (reduce ? { opacity: 1, y: 0, x: 0, rotate: restingAngles[index], scale: 1 } : { opacity: [0, 1, 1, 1, 1, 1], y: [-190, 5, -17 - (index % 3) * 2, 2, -3, 0], x: [index % 2 ? 18 : -18, index % 2 ? -3 : 3, index % 2 ? 2 : -2, 0, 0, 0], rotate: [restingAngles[index] + (index % 2 ? 8 : -8), restingAngles[index] + (index % 2 ? -4 : 4), restingAngles[index] + (index % 2 ? 3 : -3), restingAngles[index] + (index % 2 ? -1 : 1), restingAngles[index], restingAngles[index]], scale: [.98, 1.025, .99, 1.008, .998, 1] }) : { opacity: 0, y: -190, x: index % 2 ? 18 : -18, rotate: restingAngles[index] + (index % 2 ? 8 : -8), scale: .98 }}
@@ -52,7 +52,7 @@ export default function PindoReviewThemes() {
           >
           <div className="pindo-review-themes__identity">
             <span className="pindo-review-themes__avatar" aria-hidden="true"><motion.span className="pindo-review-themes__avatar-reaction" initial={false} animate={visible && !reduce ? { y: [0, 0, 3, -4, 1, 0], rotate: [0, 0, -7, 7, -3, 0] } : { y: 0, rotate: 0 }} transition={{ duration: 1.02, delay: delays[index] / 2, times: [0, .45, .52, .66, .82, 1], ease: "easeOut" }}><span className="pindo-review-themes__avatar-portrait" style={{ backgroundImage: `url(${reviewAvatars})`, backgroundPosition: `${(avatarOrder[index] % 5) * 25}% ${avatarOrder[index] < 5 ? 0 : 100}%` }} /></motion.span></span>
-            <motion.div initial={false} animate={visible && !reduce ? { y: [0, 2, -1, 0] } : { y: 0 }} transition={{ duration: .32, delay: delays[index] / 2 + .49, ease: "easeOut" }}><strong>{name}</strong><motion.div className="pindo-review-themes__stars" role="img" aria-label={`${rating} از ۵ ستاره`} dir="ltr" initial={false} animate={visible && !reduce ? { y: [0, 2, -1, 0] } : { y: 0 }} transition={{ duration: .32, delay: delays[index] / 2 + .53, ease: "easeOut" }}>{Array.from({ length: 5 }, (_, star) => <span key={star} data-filled={star < rating || undefined}>★</span>)}</motion.div></motion.div>
+            <motion.div initial={false} animate={visible && !reduce ? { y: [0, 2, -1, 0] } : { y: 0 }} transition={{ duration: .32, delay: delays[index] / 2 + .49, ease: "easeOut" }}><strong>{name}</strong><motion.div className="pindo-review-themes__stars" role="img" aria-label={`${rating} out of 5 stars`} dir="ltr" initial={false} animate={visible && !reduce ? { y: [0, 2, -1, 0] } : { y: 0 }} transition={{ duration: .32, delay: delays[index] / 2 + .53, ease: "easeOut" }}>{Array.from({ length: 5 }, (_, star) => <span key={star} data-filled={star < rating || undefined}>★</span>)}</motion.div></motion.div>
             <motion.span className={`pindo-review-themes__tag pindo-review-themes__tag--${index % 5}`} initial={false} animate={visible && !reduce ? { y: [0, 2, -1, 0] } : { y: 0 }} transition={{ duration: .32, delay: delays[index] / 2 + .55, ease: "easeOut" }}>{title}</motion.span>
           </div>
           <motion.div className="pindo-review-themes__copy" initial={false} animate={visible && !reduce ? { y: [0, 2, -1, 0] } : { y: 0 }} transition={{ duration: .32, delay: delays[index] / 2 + .59, ease: "easeOut" }}><p>{question}</p></motion.div>

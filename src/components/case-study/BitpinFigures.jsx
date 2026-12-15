@@ -3,6 +3,7 @@ import { playUiSound } from "../../lib/uiSounds.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import useAnimateUICarousel from "@animate-ui/react/primitives/carousel";
+import { StepPlayer } from "../ui/bencho-step-player/StepPlayer";
 import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
 import PhoneFrame from "../mockups/PhoneFrame.jsx";
 import { bitpinPurchase, bitpinPurchaseLoop, bitpinPurchaseTimeline } from "../mockups/bitpinPurchase.js";
@@ -115,6 +116,7 @@ export function BitpinGatewayFigure() {
   const [viewportRef, carousel] = useAnimateUICarousel({ align: "center", containScroll: false, loop: true, slidesToScroll: 1, scale: 0.9, visible: 2 });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [playbackKey, setPlaybackKey] = useState(0);
+  const [playing, setPlaying] = useState(true);
   const [walletApproaching, setWalletApproaching] = useState(false);
   const playbackTimers = useRef([]);
   const carouselSlides = [0, 1, 2];
@@ -158,6 +160,7 @@ export function BitpinGatewayFigure() {
   }, [carousel]);
 
   useEffect(() => {
+    if (!playing && !reduce) return undefined;
     if (mobile) {
       if (reduce) {
         setFlowState((current) => ({ ...current, stage: bitpinPurchase.stages.credited }));
@@ -217,7 +220,7 @@ export function BitpinGatewayFigure() {
       timers.forEach(window.clearTimeout);
       playbackTimers.current = [];
     };
-  }, [activeIndex, carousel, inView, mobile, playbackKey, playbackSpeed, reduce]);
+  }, [activeIndex, carousel, inView, mobile, playbackKey, playbackSpeed, reduce, playing]);
 
   const stepIndex = mobile ? (stage >= bitpinPurchase.stages.wallet ? 2 : stage >= bitpinPurchase.stages.gateway ? 1 : 0) : activeIndex;
   const title = "From purchase to payment confirmation";
@@ -281,9 +284,7 @@ export function BitpinGatewayFigure() {
         <button className="bitpin-gateway-carousel__arrow bitpin-gateway-carousel__arrow--prev" type="button" aria-label="اسلاید قبلی" onClick={() => { playUiSound("whisk"); carousel?.scrollPrev(); }}><span aria-hidden="true">‹</span></button>
         <button className="bitpin-gateway-carousel__arrow bitpin-gateway-carousel__arrow--next" type="button" aria-label="اسلاید بعدی" onClick={() => { playUiSound("glide"); carousel?.scrollNext(); }}><span aria-hidden="true">›</span></button>
         <div className="bitpin-gateway-carousel__controls" aria-label="انتخاب مرحله">
-          <div className="bitpin-gateway-carousel__dots">
-            {steps.map((step, index) => <button key={step.label} type="button" aria-label={`رفتن به ${step.label}`} aria-current={index === activeIndex ? "step" : undefined} onClick={() => { if (index !== activeIndex) playUiSound("glide"); goToStep(index); }} />)}
-          </div>
+          <StepPlayer steps={steps.length} activeStep={activeIndex} pace={[3.6, 2, 4.6][activeIndex]} isPlaying={playing && inView && !reduce} showPlay={!reduce} onPlayingChange={setPlaying} onStepChange={(index) => { if (index !== activeIndex) playUiSound("glide"); goToStep(index); }} />
           <span className="bitpin-gateway-carousel__current" aria-live="polite">{steps[activeIndex]?.label}</span>
         </div>
       </div>

@@ -1278,3 +1278,6 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-success-wallet-button { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; border:0; border-radius:12px; color:#071a14; font-size:15px; font-weight:600; cursor:pointer; }
 .bitpin-success-wallet-button:focus-visible { outline:2px solid var(--bp-green-ink); outline-offset:3px; }
 .bitpin-success-wallet-ripple { position:absolute; width:65px; height:65px; border-radius:50%; background:#fff; pointer-events:none; }
+/* Keep gateway and product headers equally quiet across the Bitpin journey. */
+.bitpin-screen.bitpin-gateway { --bp-gateway-head: #fafafa; --bp-gateway-chip-bg: #f0f0f0; }
+html.dark .bitpin-screen.bitpin-gateway { --bp-gateway-head: #141416; --bp-gateway-chip-bg: #222225; }

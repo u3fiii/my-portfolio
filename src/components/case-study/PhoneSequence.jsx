@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import PhoneFrame from "../mockups/PhoneFrame.jsx";
+import { StepPlayer } from "../ui/bencho-step-player/StepPlayer";
 
 const mobileQuery = "(max-width: 767px)";
 const subscribe = (notify) => {
@@ -56,11 +57,8 @@ export default function PhoneSequence({ steps, inView, activeStep, radius = 23, 
         </AnimatePresence>
       </PhoneFrame>
       <div className="case-study-phone-sequence__steps" aria-label="Flow steps">
-        {steps.map(({ label: stepLabel }, i) => controlled ? (
-          <span key={stepLabel} className="case-study-phone-sequence__dot" data-active={index === i} aria-hidden="true" />
-        ) : (
-          <button key={stepLabel} type="button" className="case-study-phone-sequence__dot" data-active={index === i} aria-label={stepLabel} aria-pressed={index === i} onClick={() => { setPaused(true); setStep(i); }} />
-        ))}
+        <StepPlayer steps={steps.length} activeStep={index} pace={duration / 1000} isPlaying={!controlled && !paused && !pauseAuto && !reduce && !!inView}
+          showPlay={!controlled && !reduce} readOnly={controlled} onPlayingChange={(playing) => setPaused(!playing)} onStepChange={(i) => { if (!controlled) { setPaused(true); setStep(i); } }} />
       </div>
     </div>
   );

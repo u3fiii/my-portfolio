@@ -32,11 +32,14 @@
 @media (max-width:640px) { .pindo-survey__layout { grid-template-columns:minmax(0,1fr); gap:18px; } .pindo-survey__plot { width:min(70%, 260px); margin-inline:auto; } .pindo-survey__items li { max-width:none; } }
 .pindo-survey__plot { width:min(100%, 210px); }
 .pindo-donut-segment { filter:blur(0); transition:filter 650ms cubic-bezier(.22, 1, .36, 1); }
+.pindo-donut-hit { cursor:grab; touch-action:none; }
+.pindo-donut-hit:active { cursor:grabbing; }
 .pindo-donut-value { transition:color 550ms ease, text-shadow 550ms ease; }
 .pindo-donut-caption { opacity:.72; }
-.pindo-donut-segment[data-dimmed] { filter:blur(1.2px); }
 .pindo-donut-glow { opacity:0; filter:blur(6px); transition:opacity 650ms cubic-bezier(.22, 1, .36, 1); }
 .pindo-donut-glow[data-focused] { opacity:.48; animation:pindo-donut-breathe 3s ease-in-out infinite; }
+html:not(.dark) .pindo-donut-glow[data-focused] { opacity:.13; }
+html:not(.dark) .pindo-donut-value[data-highlight] { text-shadow:0 0 7px color-mix(in srgb, currentColor 18%, transparent) !important; }
 @keyframes pindo-donut-breathe { 0%, 100% { filter:blur(6px) brightness(.85); } 50% { filter:blur(7px) brightness(1.15); } }
 @media (prefers-reduced-motion:reduce) { .pindo-donut-segment, .pindo-donut-glow { transition:none; animation:none; } }
 @media (max-width:640px) { .pindo-survey__plot { width:min(70%, 210px); } }

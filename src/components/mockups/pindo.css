@@ -370,9 +370,20 @@ html.dark .pindo-funnel {
 .pindo-product-copy h3 { margin:0 0 8px; font-size:14px; font-weight:600; }
 .pindo-product-copy dl > div { display:flex; justify-content:space-between; padding:5px 0; font-size:11px; }
 .pindo-product-copy dt { color:var(--pindo-muted); }
-.pindo-product-seller { display:flex; align-items:center; gap:9px; margin-top:12px; padding:12px; border:1px solid var(--pindo-line); border-radius:10px; background:var(--pindo-surface); }
-.pindo-product-seller > span { flex:1; display:grid; font-size:12px; }
-.pindo-product-seller small { color:var(--pindo-muted); font-size:10px; }
+.pindo-product-seller,
+.pindo-product-protection {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  margin-top:14px;
+  padding:12px;
+  border:0;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--pindo-surface) 40%,var(--pindo-bg));
+}
+.pindo-product-seller > span:not(.pindo-product-protection__icon) { flex:1; display:grid; gap:2px; font-size:13px; }
+.pindo-product-seller > svg:last-child { align-self:center; }
+.pindo-product-seller small { color:var(--pindo-muted); font-size:11px; }
 .pindo-product-action { padding:12px 16px 20px; border-top:1px solid var(--pindo-line); background:var(--pindo-surface); }
 .pindo-product-action button { width:100%; min-height:48px; border:0; border-radius:10px; background:#ffbb00; color:#141414; font-size:14px; font-weight:600; cursor:pointer; }
 .pindo-cart-thumb { width:54px; height:54px; border-radius:8px; object-fit:cover; }
@@ -1301,8 +1312,6 @@ html:not(.dark) .pindo-secure-badge { background:#e9f2ff; color:#2469bd; }
 .pindo-journey-success > span svg path[fill="rgb(0,0,0)"] { fill:#24984c; }
 
 .pindo-journey-success > span { width:55px; height:55px; background:transparent; }
-.pindo-product-copy > .pindo-secure-badge { margin-top:12px; }
-.pindo-product-seller { margin-top:16px; border:0; background:color-mix(in srgb, var(--pindo-surface) 40%, var(--pindo-bg)); }
 .pindo-product-section { margin-top:24px; }
 .pindo-product-section h3 { margin-bottom:10px; }
 .pindo-product-related__heading { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
@@ -1384,12 +1393,12 @@ html:not(.dark) .pindo-product-action__quantity { background:#fff; }
 .pindo-secure-badge, html:not(.dark) .pindo-secure-badge { display:inline-flex; align-items:center; gap:5px; padding:0; border:0; background:transparent; color:#4d8fd5; }
 .pindo-secure-badge__icon { display:block; flex:none; width:19px; height:21px; overflow:visible; }
 html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255,.25)); }
-.pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__icon { width:24px; height:26px; }
+.pindo-product-protection .pindo-secure-badge .pindo-secure-badge__icon { width:24px; height:26px; }
 .pindo-secure-badge__shield, .pindo-secure-badge__check { transform-box:fill-box; transform-origin:center; }
 .pindo-journey-demo[data-phase="1"] .pindo-shop-item[data-demo-secure-target] .pindo-secure-badge__shield { animation:pindo-shield-arrive .7s .86s cubic-bezier(.22,1,.36,1) both; }
 .pindo-journey-demo[data-phase="1"] .pindo-shop-item[data-demo-secure-target] .pindo-secure-badge__check { animation:pindo-check-arrive .55s 1.05s cubic-bezier(.22,1,.36,1) both; }
-.pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__shield { animation:pindo-shield-arrive .65s .45s cubic-bezier(.22,1,.36,1) both; }
-.pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__check { animation:pindo-check-arrive .5s .62s cubic-bezier(.22,1,.36,1) both; }
+.pindo-journey-demo[data-playing] .pindo-product-protection .pindo-secure-badge .pindo-secure-badge__shield { animation:pindo-shield-arrive .65s .45s cubic-bezier(.22,1,.36,1) both; }
+.pindo-journey-demo[data-playing] .pindo-product-protection .pindo-secure-badge .pindo-secure-badge__check { animation:pindo-check-arrive .5s .62s cubic-bezier(.22,1,.36,1) both; }
 @keyframes pindo-shield-arrive { 0% { opacity:0; transform:scale(.7); } 60% { opacity:1; transform:scale(1.08); } 100% { opacity:1; transform:scale(1); } }
 @keyframes pindo-check-arrive { 0% { opacity:0; transform:scale(.55) translateY(3px); } 65% { opacity:1; transform:scale(1.12) translateY(-1px); } 100% { opacity:1; transform:scale(1) translateY(0); } }
 @media (prefers-reduced-motion:reduce) { .pindo-secure-badge__shield, .pindo-secure-badge__check { animation:none !important; } }
@@ -1417,7 +1426,7 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
 .pindo-shop-filter:hover:not([aria-pressed="true"]) { color:var(--pindo-ink); background:color-mix(in srgb, var(--pindo-ink) 8%, var(--pindo-bg)); }
 .pindo-shop-empty { padding:24px 0; text-align:center; font-size:12px; color:var(--pindo-muted); }
 .pindo-secure-badge__icon { width:15px; height:17px; }
-.pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__icon { width:19px; height:21px; }
+.pindo-product-protection .pindo-secure-badge .pindo-secure-badge__icon { width:19px; height:21px; }
 .pindo-shop-grid--journey .pindo-shop-item__title strong { font-size:14.4px; overflow-wrap:anywhere; }
 
 .pindo-secure-badge__icon { transition:transform .32s cubic-bezier(.22,1,.36,1), filter .32s ease; }
@@ -1452,13 +1461,12 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
   [data-mockup-expanded] .pindo-shop-item:hover .pindo-secure-badge::before { box-shadow:-7px -2px #8cc9ff, 7px -4px #bde2ff, 10px 3px #69b4ff; animation:pindo-secure-splash .65s .16s ease-out both; }
   [data-mockup-expanded] .pindo-shop-item:hover .pindo-secure-badge::after { box-shadow:-9px 5px #69b4ff, 5px 8px #bde2ff, -2px -9px #8cc9ff; animation:pindo-secure-splash .7s .2s ease-out both; }
 }
-.pindo-product-copy > .pindo-secure-badge { gap:8px; color:var(--pindo-ink); font-size:13px; font-weight:600; }
-.pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge > span { display:inline-block; animation:pindo-secure-label-enter .55s .68s cubic-bezier(.22,1,.36,1) both; }
+.pindo-journey-demo[data-playing] .pindo-product-protection strong { display:inline-block; animation:pindo-secure-label-enter .55s .68s cubic-bezier(.22,1,.36,1) both; }
 @keyframes pindo-secure-label-enter { 0% { opacity:0; transform:translateX(6px) scale(.93); } 65% { opacity:1; transform:translateX(-1px) scale(1.03); } 100% { opacity:1; transform:translateX(0) scale(1); } }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   [data-mockup-expanded] .pindo-product-copy > .pindo-secure-badge:hover > span { animation:pindo-secure-label-enter .5s .08s cubic-bezier(.22,1,.36,1) both; }
 }
-@media (prefers-reduced-motion:reduce) { .pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge > span { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .pindo-journey-demo[data-playing] .pindo-product-protection strong { animation:none; } }
 
 .pindo-secure-badge__drop { opacity:0; transform-box:fill-box; transform-origin:center; }
 @keyframes pindo-secure-hover-jump { 0% { transform:translateY(0) scale(1); } 16% { transform:translateY(1px) scale(1.12,.87); } 42% { transform:translateY(-3px) scale(.93,1.12) rotate(-5deg); filter:drop-shadow(0 0 7px rgba(80,171,255,.72)); } 68% { transform:translateY(1px) scale(1.08,.94) rotate(2deg); filter:drop-shadow(0 0 4px rgba(80,171,255,.4)); } 100% { transform:translateY(0) scale(1) rotate(0); } }
@@ -1478,11 +1486,11 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
 .pindo-secure-badge__drop--four { --drop-x:30px; --drop-y:8px; }
 @keyframes pindo-liquid-drop { 0% { opacity:0; transform:translate(0,0) scale(.25,.25); } 24% { opacity:1; transform:translate(calc(var(--drop-x) * .35),calc(var(--drop-y) * .35)) scale(.9,1.7) rotate(var(--drop-rotate)); } 56% { opacity:1; transform:translate(var(--drop-x),var(--drop-y)) scale(1.6,1.2) rotate(var(--drop-rotate)); } 100% { opacity:0; transform:translate(calc(var(--drop-x) * 1.25),calc(var(--drop-y) * 1.25 + 8px)) scale(.2,.2) rotate(var(--drop-rotate)); } }
 @media (prefers-reduced-motion:no-preference) {
-  .pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__icon { animation:pindo-secure-hover-jump .85s .45s cubic-bezier(.22,1,.36,1) both; }
-  .pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__shield { animation:none; }
-  .pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__check { animation:pindo-secure-hover-check .6s .59s cubic-bezier(.22,1,.36,1) both; }
-  .pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__drop { animation:pindo-liquid-drop .65s .59s cubic-bezier(.2,.8,.25,1) both; }
-  .pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__drop:nth-child(even) { animation-delay:.64s; }
+  .pindo-journey-demo[data-playing] .pindo-product-protection .pindo-secure-badge .pindo-secure-badge__icon { animation:pindo-secure-hover-jump .85s .45s cubic-bezier(.22,1,.36,1) both; }
+  .pindo-journey-demo[data-playing] .pindo-product-protection .pindo-secure-badge .pindo-secure-badge__shield { animation:none; }
+  .pindo-journey-demo[data-playing] .pindo-product-protection .pindo-secure-badge .pindo-secure-badge__check { animation:pindo-secure-hover-check .6s .59s cubic-bezier(.22,1,.36,1) both; }
+  .pindo-journey-demo[data-playing] .pindo-product-protection .pindo-secure-badge .pindo-secure-badge__drop { animation:pindo-liquid-drop .65s .59s cubic-bezier(.2,.8,.25,1) both; }
+  .pindo-journey-demo[data-playing] .pindo-product-protection .pindo-secure-badge .pindo-secure-badge__drop:nth-child(even) { animation-delay:.64s; }
 }
 
 .pindo-secure-badge__liquid-core { opacity:0; transform-box:fill-box; transform-origin:center; }
@@ -1492,7 +1500,7 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
   [data-mockup-expanded] .pindo-shop-item:hover .pindo-secure-badge__liquid-core, [data-mockup-expanded] .pindo-secure-badge:hover .pindo-secure-badge__liquid-core { animation:pindo-liquid-core .7s .08s cubic-bezier(.22,1,.36,1) both; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .pindo-journey-demo[data-playing] .pindo-product-copy > .pindo-secure-badge .pindo-secure-badge__liquid-core { animation:pindo-liquid-core .7s .53s cubic-bezier(.22,1,.36,1) both; }
+  .pindo-journey-demo[data-playing] .pindo-product-protection .pindo-secure-badge .pindo-secure-badge__liquid-core { animation:pindo-liquid-core .7s .53s cubic-bezier(.22,1,.36,1) both; }
 }
 
 .pindo-product-content { overscroll-behavior:contain; }
@@ -1501,8 +1509,6 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
 [data-mockup-expanded] .pindo-product-photo { cursor:grab; touch-action:pan-y; }
 [data-mockup-expanded] .pindo-product-photo:active { cursor:grabbing; }
 
-.pindo-product-copy > .pindo-secure-badge { color:#4d8fd5; }
-html:not(.dark) .pindo-product-copy > .pindo-secure-badge { color:#2469bd; }
 .pindo-product-related__list { margin-inline:-16px; padding:2px 16px 12px; scroll-padding-inline:16px; }
 .pindo-product-related__card { flex-basis:150px; padding:7px; gap:0; border-radius:12px; }
 .pindo-product-related__card img { border-radius:8px; aspect-ratio:1.28; object-fit:cover; }
@@ -1587,14 +1593,78 @@ html:not(.dark) .pindo-product-copy > .pindo-secure-badge { color:#2469bd; }
 .pindo-shipment-cart__heading span { color:var(--pindo-muted); font-size:10px; }
 .pindo-shipment-card { padding:13px; border:1px solid color-mix(in srgb,var(--pindo-ink) 9%,transparent); border-radius:12px; background:var(--pindo-surface); }
 .pindo-shipment-card__seller { display:flex; align-items:center; gap:8px; margin-bottom:13px; color:var(--pindo-ink); }
-.pindo-shipment-card__seller-icon,.pindo-shipment-card__delivery-icon { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:9px; background:color-mix(in srgb,var(--pindo-ink) 6%,transparent); }
-.pindo-shipment-card__seller > span:nth-child(2),.pindo-shipment-card__delivery > span:nth-child(2) { display:grid; gap:3px; }
+.pindo-shipment-card__seller-icon { flex:none; }
+.pindo-shipment-card__delivery-icon { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:9px; background:color-mix(in srgb,var(--pindo-ink) 6%,transparent); }
+.pindo-shipment-card__delivery > span:nth-child(2) { display:grid; gap:3px; }
 .pindo-shipment-card__seller strong,.pindo-shipment-card__delivery strong { font-size:11px; font-weight:600; }
 .pindo-shipment-card__seller small,.pindo-shipment-card__delivery small { color:var(--pindo-muted); font-size:10px; }
-.pindo-shipment-card__number { margin-inline-start:auto; color:var(--pindo-muted); font-size:10px; }
+.pindo-shipment-card__origin { margin-inline-start:auto; }
 .pindo-shipment-card__delivery { display:flex; align-items:center; gap:8px; margin-top:13px; padding:10px; border-radius:9px; background:color-mix(in srgb,#ffbb00 9%,var(--pindo-bg)); color:var(--pindo-ink); }
 .pindo-shipment-card__delivery-icon { color:#d79700; background:color-mix(in srgb,#ffbb00 16%,transparent); }
 .pindo-shipment-cart__footer { flex:none; display:flex; align-items:center; gap:12px; padding:12px 14px; border-top:1px solid var(--pindo-line); background:var(--pindo-bg); }
 .pindo-shipment-cart__footer > div { display:grid; gap:3px; flex:none; color:var(--pindo-ink); font-size:11px; }
 .pindo-shipment-cart__footer > div span { color:var(--pindo-muted); font-size:10px; }
 .pindo-shipment-cart__footer > button { flex:1; min-height:46px; border:0; border-radius:11px; background:#ffbb00; color:#171717; font-size:13px; font-weight:700; cursor:pointer; }
+.pindo-product-specs dl { overflow:hidden; margin:0; border:1px solid color-mix(in srgb,var(--pindo-ink) 7%,transparent); border-radius:10px; background:color-mix(in srgb,var(--pindo-surface) 40%,var(--pindo-bg)); }
+.pindo-product-copy .pindo-product-specs dl > div { align-items:center; gap:14px; min-height:36px; padding:8px 12px; font-size:11px; }
+.pindo-product-specs dl > div + div { border-top:1px solid color-mix(in srgb,var(--pindo-ink) 6%,transparent); }
+.pindo-product-specs dd { margin:0; text-align:left; color:var(--pindo-ink); }
+.pindo-product-specs dl { background:color-mix(in srgb,var(--pindo-surface) 20%,var(--pindo-bg)); }
+.pindo-product-copy .pindo-product-specs dl > div { min-height:43px; padding:11px 14px; font-size:13px; }
+.pindo-product-copy .pindo-product-specs > h3 { font-size:12px; margin-right:8px; }
+.pindo-shipment-card__delivery { background:color-mix(in srgb,var(--pindo-ink) 4%,var(--pindo-bg)); }
+.pindo-shipment-card__delivery-icon { color:var(--pindo-muted); background:color-mix(in srgb,var(--pindo-ink) 7%,transparent); }
+.pindo-shipment-cart__scroll > .pindo-card,
+.pindo-shipment-cart__scroll .pindo-shipment-card { background:color-mix(in srgb,var(--pindo-surface) 35%,var(--pindo-bg)); border-color:color-mix(in srgb,var(--pindo-ink) 7%,transparent); }
+.pindo-product-related__card img { box-sizing:border-box; padding:10px; object-fit:contain; background:color-mix(in srgb, var(--pindo-ink) 5%, var(--pindo-bg)); }
+.pindo-product-related__card img[src*="retro-console"] { background-color:#00dae3; }
+.pindo-product-related__card img[src*="retro-cassette"] { background-color:#8f7efc; }
+.pindo-product-related__card img[src*="retro-camera"] { background-color:#f9ac8e; }
+.pindo-product-related__card img[src*="retro-radio"] { background-color:#d7bfe8; }
+.pindo-product-related__card img[src*="retro-player"] { background-color:#fc8300; }
+.pindo-product-related__card img[src*="retro-tv"] { background-color:#33999f; }
+.pindo-product-card__artwork { width:100%; aspect-ratio:1.28; border-radius:8px; background-size:300% 200%; background-repeat:no-repeat; }
+.pindo-product-photo__art { width:100%; height:100%; background-position:center; background-size:cover; background-repeat:no-repeat; }
+.pindo-product-photo__art[data-active] { animation:pindo-photo-zoom 3s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion:reduce) { .pindo-product-photo__art[data-active] { animation:none; } }
+[data-mockup-expanded] .pindo-product-photo__art[data-active] { animation:none; transform:none; }
+
+.pindo-product-protection__icon {
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  height:34px;
+  border-radius:9px;
+}
+.pindo-product-protection strong { display:block; font-size:13px; font-weight:600; }
+.pindo-product-copy .pindo-product-protection p { margin-top:2px; font-size:11px; line-height:1.65; }
+
+.pindo-product-protection__icon > .pindo-secure-badge {
+  justify-self:center;
+  transform-origin:50% 75%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pindo-product-protection__icon > .pindo-secure-badge {
+    animation:pindo-protection-idle 7.5s ease-in-out infinite;
+  }
+}
+
+@keyframes pindo-protection-idle {
+  0%, 74%, 90%, 100% { transform:none; }
+  76% { transform:translateY(.6px) rotate(4deg) scale(1.03, .97); }
+  80% { transform:translateY(-2px) rotate(-8deg) scale(.98, 1.04); }
+  84% { transform:translateY(.3px) rotate(3deg); }
+  87% { transform:rotate(-1deg); }
+}
+
+[data-phone-drag-scroll] .pindo-product-related__list {
+  scroll-snap-type: none;
+}
+
+.pindo-product-copy > .pindo-product-summary {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
