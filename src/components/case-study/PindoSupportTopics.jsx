@@ -38,11 +38,11 @@ export default function PindoSupportTopics() {
         </motion.div>)}
       </div>
       </div>
-      <div className="pindo-support-topics__cards" aria-label="Support call topic values">
-        {topics.map(({ id, label, value, color }) => <button key={id} type="button" className="pindo-support-topics__card"
+      <div className="pindo-support-topics__cards" aria-label="Support call topics">
+        {topics.map(({ id, label, color }) => <button key={id} type="button" className="pindo-support-topics__card"
           data-active={active === id || undefined} data-dimmed={active !== null && active !== id || undefined}
           onMouseEnter={() => setActive(id)} onFocus={() => setActive(id)} onBlur={() => setActive(null)} onClick={() => setActive((current) => current === id ? null : id)}>
-          <span className="pindo-support-topics__card-label"><span className="pindo-support-topics__swatch" style={{ backgroundColor: color }} />{label}</span><strong>{value}</strong>
+          <span className="pindo-support-topics__card-label"><span className="pindo-support-topics__swatch" style={{ backgroundColor: color }} />{label}</span>
         </button>)}
       </div>
     </div>
