@@ -118,14 +118,18 @@ export default function PindoSellerFlow() {
   const reviewing = reviewOrderId === order.id;
 
   useEffect(() => {
-    const pending = Object.entries(receiptDeadlines).filter(([id]) => !deliveryStatuses[id]);
+    const pending = Object.entries(receiptDeadlines).filter(([id]) =>
+      orders.some((order) => order.id === id && getSaleStatus(order, deliveryStatuses) === "shipping")
+    );
     if (!pending.length) return;
     const next = Math.min(...pending.map(([, deadline]) => deadline));
     const timeout = window.setTimeout(() => {
       const expired = pending.filter(([, deadline]) => deadline <= Date.now());
       setDeliveryStatuses((previous) => ({
-        ...Object.fromEntries(expired.map(([id]) => [id, "delivered"])),
         ...previous,
+        ...Object.fromEntries(expired
+          .filter(([id]) => orders.some((order) => order.id === id && getSaleStatus(order, previous) === "shipping"))
+          .map(([id]) => [id, "delivered"])),
       }));
     }, Math.max(0, next - Date.now()));
     return () => window.clearTimeout(timeout);
