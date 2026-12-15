@@ -818,7 +818,7 @@ html:not(.dark) .pindo-metric-chips__item[aria-pressed="true"] { background:#fff
 
 .pindo-category-figure > header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
 .pindo-category-figure > header .cs-viz__heading { min-width:0; }
-.pindo-category-figure > header .pindo-metric-chips { display:flex; flex-wrap:nowrap; flex:none; }
+.pindo-category-figure > header .pindo-metric-chips { display:flex; flex-wrap:wrap; flex:0 1 auto; }
 @media (max-width:700px) { .pindo-category-figure > header { align-items:flex-start; flex-direction:column; gap:16px; } }
 .pindo-category-legend { display:flex; flex-wrap:wrap; gap:10px 24px; color:var(--color-zinc-500); font-size:11px; }
 .pindo-category-legend span { display:inline-flex; align-items:center; gap:7px; }
@@ -1179,14 +1179,52 @@ html.dark .pindo-address-confirm__map-art { opacity:.28; filter:grayscale(1); }
 .pindo-address-confirm__map-pin { position:absolute; left:50%; top:50%; transform:translate(-50%,-70%); color:#ffbb00; filter:drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 .pindo-address-confirm__edit { position:absolute; left:9px; bottom:9px; display:flex; align-items:center; gap:5px; padding:7px 9px; border:0; border-radius:8px; background:var(--pindo-surface); color:var(--pindo-ink); box-shadow:0 2px 10px rgba(0,0,0,.12); font-size:11px; cursor:pointer; }
 .pindo-address-confirm__field { min-width:0; display:grid; gap:7px; color:var(--pindo-ink); font-size:13px; font-weight:600; }
-.pindo-address-confirm__field input, .pindo-address-confirm__field textarea { width:100%; min-width:0; border:1px solid color-mix(in srgb, var(--pindo-ink) 9%, transparent); border-radius:10px; padding:11px 12px; outline:0; resize:none; background:color-mix(in srgb, var(--pindo-surface) 38%, var(--pindo-bg)); color:var(--pindo-ink); font:inherit; font-size:13px; font-weight:400; line-height:1.65; }
+.pindo-address-confirm__field input, .pindo-address-confirm__field textarea { width:100%; min-width:0; border:1px solid color-mix(in srgb, var(--pindo-ink) 7%, transparent); border-radius:10px; padding:11px 12px; outline:0; resize:none; background:color-mix(in srgb, var(--pindo-surface) 28%, var(--pindo-bg)); color:var(--pindo-ink); font:inherit; font-size:13px; font-weight:400; line-height:1.65; }
 .pindo-address-confirm__field input:focus, .pindo-address-confirm__field textarea:focus { border-color:var(--pindo-selection); }
 .pindo-address-confirm__field input::placeholder { color:var(--pindo-muted); }
 .pindo-address-confirm__row { display:grid; grid-template-columns:1fr 1.65fr; gap:10px; }
 .pindo-address-confirm__recipient { display:flex; flex-wrap:wrap; gap:8px 18px; padding:0; margin:0; border:0; font-size:12px; color:var(--pindo-ink); }
 .pindo-address-confirm__recipient legend { margin-bottom:6px; font-weight:600; }
-.pindo-address-confirm__recipient label { display:flex; align-items:center; gap:5px; cursor:pointer; }
-.pindo-address-confirm__recipient input { accent-color:#e4a300; }
+.pindo-address-confirm__recipient label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:36px;
+  cursor:pointer;
+}
+.pindo-address-confirm__recipient input {
+  appearance:none;
+  display:grid;
+  place-items:center;
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+  margin:0;
+  border:1px solid var(--pindo-muted);
+  border-radius:50%;
+  background:transparent;
+  cursor:pointer;
+}
+.pindo-address-confirm__recipient input::before {
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--pindo-selection);
+  opacity:0;
+  transform:scale(.3);
+}
+.pindo-address-confirm__recipient input:checked { border-color:var(--pindo-selection); }
+.pindo-address-confirm__recipient input:checked::before { opacity:1; transform:scale(1); }
+.pindo-address-confirm__recipient input:focus-visible { outline:2px solid var(--pindo-selection); outline-offset:3px; }
+@media (prefers-reduced-motion:no-preference) {
+  .pindo-address-confirm__recipient input { transition:border-color 220ms ease; }
+  .pindo-address-confirm__recipient input::before { transition:opacity 160ms ease, transform 260ms cubic-bezier(.22,1,.36,1); }
+}
+@media (forced-colors:active) {
+  .pindo-address-confirm__recipient input { appearance:auto; }
+  .pindo-address-confirm__recipient input::before { content:none; }
+}
 .pindo-address-confirm__footer { position:absolute; z-index:3; right:14px; bottom:14px; left:14px; }
 .pindo-address-confirm__footer button { width:100%; min-height:50px; border:0; border-radius:12px; background:#ffbb00; color:#171717; font-size:14px; font-weight:600; cursor:pointer; }
 .pindo-address-confirm__footer button[data-demo-pressed] { animation:pindo-confirm-press .7s cubic-bezier(.22,1,.36,1) both; }
@@ -1672,7 +1710,6 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
   overflow:hidden;
 }
 
-.pindo-listings-toggle--volume[aria-checked="true"] .pindo-listings-toggle__track { background:#c64f94; }
 .pindo-category-card .pindo-category-listings { color:#b52b79; }
 html.dark .pindo-category-card .pindo-category-listings { color:#f48bc3; }
 
@@ -1682,14 +1719,7 @@ html.dark .pindo-category-card .pindo-category-listings { color:#f48bc3; }
   align-items:center;
   gap:7px;
 }
-.pindo-radar-toggle--volume { --pindo-radar-accent:#b52b79; }
 html.dark .pindo-radar-toggle { --pindo-radar-accent:#82aef5; }
-html.dark .pindo-radar-toggle--volume { --pindo-radar-accent:#f48bc3; }
-html .pindo-radar-toggle[aria-checked="true"] {
-  color:var(--pindo-radar-accent);
-  border-color:color-mix(in srgb,var(--pindo-radar-accent) 32%,transparent);
-  background:color-mix(in srgb,var(--pindo-radar-accent) 11%,transparent);
-}
 .pindo-radar-toggle__dot {
   width:7px;
   height:7px;
@@ -1697,4 +1727,4 @@ html .pindo-radar-toggle[aria-checked="true"] {
   border:1px solid currentColor;
   border-radius:50%;
 }
-.pindo-radar-toggle[aria-checked="true"] .pindo-radar-toggle__dot { background:currentColor; }
+.pindo-radar-toggle[aria-checked="true"] .pindo-radar-toggle__dot { color:var(--pindo-radar-accent); background:currentColor; }

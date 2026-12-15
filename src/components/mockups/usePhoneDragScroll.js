@@ -36,15 +36,23 @@ export default function usePhoneDragScroll(enabled, expanded) {
     if (!enabled || !phone) return;
 
     function forwardWheel(event) {
-      if (event.ctrlKey || event.metaKey || !event.cancelable) return;
-      event.preventDefault();
+      if (event.ctrlKey || event.metaKey) return;
+      if (event.cancelable) event.preventDefault();
       event.stopPropagation();
-      if (expanded || !event.deltaY) return;
+      if (expanded) return;
 
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+      const { deltaMode } = event;
+      const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? window.innerHeight : 1;
       const delta = event.deltaY * unit;
-      if (lenis && !lenis.isStopped) lenis.scrollTo(lenis.targetScroll + delta);
-      else window.scrollBy({ top: delta, behavior: "instant" });
+      if (!delta) return;
+
+      if (lenis) {
+        const { duration, easing, lerp } = lenis.options;
+        // Accumulate wheel input against the pending destination while Lenis catches up.
+        lenis.scrollTo(lenis.targetScroll + delta, { programmatic: false, duration, easing, lerp });
+      } else {
+        window.scrollBy({ top: delta, behavior: "instant" });
+      }
     }
 
     phone.addEventListener("wheel", forwardWheel, { capture: true, passive: false });

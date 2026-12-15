@@ -1,12 +1,19 @@
 import { Fragment, useEffect, useId, useRef, useState } from "react";
-import { ArrowClockwise, MapPin, MapTrifold, Moped, XCircle } from "@phosphor-icons/react";
-import { SwappingText } from "@animate-ui/react/primitives/texts/swapping";
+import { ArrowClockwise, CheckCircle, HourglassMedium, MapPin, MapTrifold, Moped, Package, Wallet, XCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PindoHome } from "./PindoReviewFlow.jsx";
 import PindoSellerProfile, { OrderInfo, SellerScreen, getSaleStatus, orders } from "./PindoSellerProfile.jsx";
 import PindoStarRating from "./PindoStarRating.jsx";
 import PhoneFrame from "../mockups/PhoneFrame.jsx";
 import deliveryMap from "../../assets/pindo-address-map.svg";
+
+const orderStatusIcons = {
+  preparing: Package,
+  shipping: Moped,
+  delivered: CheckCircle,
+  settled: Wallet,
+  canceled: XCircle,
+};
 
 const buyerStages = [
   ["آماده‌سازی سفارش", "فروشنده در حال آماده‌سازی سفارش برای ارسال است."],
@@ -21,7 +28,6 @@ const confirmationWindow = 24 * 60 * 60 * 1000;
 
 function ReceiptCountdown({ deadline }) {
   const [now, setNow] = useState(Date.now);
-  const reduce = useReducedMotion();
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
@@ -32,11 +38,7 @@ function ReceiptCountdown({ deadline }) {
   return <div className="pindo-receipt-countdown">
     <span>زمان باقی‌مانده تا تأیید خودکار</span>
     <time dir="ltr" role="timer" aria-label={`زمان باقی‌مانده تا تأیید خودکار، ${display}`}>
-      <span className="pindo-receipt-countdown__digits" aria-hidden="true">
-        {Array.from(display, (value, index) => (
-          <span key={index}>{reduce || value === ":" ? value : <SwappingText text={value} stagger={0} />}</span>
-        ))}
-      </span>
+      {display}
     </time>
   </div>;
 }
@@ -134,9 +136,11 @@ export default function PindoSellerFlow() {
   const arrived = status === "delivered" || status === "settled";
   const sellerStages = ["آماده‌سازی", "در مسیر", "تحویل", "تسویه"];
   const sellerStage = needsDispatch ? 0 : status === "settled" ? 3 : arrived ? 2 : 1;
+  const SellerStatusIcon = receiptDeadline ? HourglassMedium : orderStatusIcons[status];
+  const BuyerStatusIcon = SellerStatusIcon;
   const [buyerTitle, buyerNote] = buyerStages[sellerStage];
   const dispatchTitle = status === "settled" ? "مبلغ فروش تسویه شد" :
-    arrived ? "سفارش تحویل داده شد" : "ارسال ثبت شد";
+    arrived ? "سفارش تحویل داده شد" : receiptDeadline ? "خریدار بسته را دریافت کرد" : "ارسال ثبت شد";
 
 
   const showConfirmation = confirmOpen && needsDispatch;
@@ -310,18 +314,19 @@ export default function PindoSellerFlow() {
                 <p>{order.buyer} · تهران، خیابان پیروزی</p>
                 <p>روش ارسال با پیک</p>
               </section>
-              {!needsDispatch && <section className="pindo-seller-flow__panel pindo-dispatch-status"
+              {!needsDispatch && <section className="pindo-seller-flow__panel pindo-dispatch-status" aria-live="polite"
                 ref={needsDispatch ? undefined : dispatchResult} tabIndex={needsDispatch ? undefined : -1}>
                 <div className="pindo-seller-flow__tracking-head">
-                  <h3>{canceled ? "سفارش لغو شد" : dispatchTitle}</h3>
+                  <h3><SellerStatusIcon size={20} aria-hidden="true" />{canceled ? "سفارش لغو شد" : dispatchTitle}</h3>
                 </div>
                 <p>{canceled ? "ارسال این سفارش لغو شد." : status === "settled" ? "مبلغ فروش به حسابت واریز شده است." :
                   arrived ? "خریدار دریافت سفارش را تأیید کرده است. حالا منتظر تسویهٔ مبلغ فروش باش." :
-                    "سفارش در راه است. منتظر بمان تا خریدار دریافت سفارش را تأیید کند."}</p>
+                    receiptDeadline ? "خریدار اعلام کرده بسته به دستش رسیده. حالا منتظر تأیید نهایی دریافت بمان." :
+                      "سفارش در راه است. منتظر بمان تا خریدار دریافت سفارش را تأیید کند."}</p>
               </section>}
               {needsDispatch && (
                 <section className="pindo-seller-flow__panel pindo-seller-flow__dispatch">
-                  <h3><Moped size={22} aria-hidden="true" /> قبل از ثبت ارسال</h3>
+                  <h3><Package size={20} aria-hidden="true" /> قبل از ثبت ارسال</h3>
                   <p>زمان تحویل را با خریدار هماهنگ کن و بسته را به پیک بده. بعد ارسال را اینجا ثبت کن.</p>
                   {checks.map((label, index) => (
                     <button key={label} type="button" className="pindo-listings-toggle pindo-seller-flow__check"
@@ -361,7 +366,7 @@ export default function PindoSellerFlow() {
               <OrderInfo order={order} />
               <section className="pindo-seller-flow__panel pindo-dispatch-status" aria-live="polite">
                 <div className="pindo-seller-flow__tracking-head">
-                  <h3><Moped size={22} aria-hidden="true" /> {canceled ? "سفارش لغو شد" : receiptDeadline ? "در انتظار تأیید دریافت" : buyerTitle}</h3>
+                  <h3><BuyerStatusIcon size={20} aria-hidden="true" /> {canceled ? "سفارش لغو شد" : receiptDeadline ? "در انتظار تأیید دریافت" : buyerTitle}</h3>
                 </div>
                 <p>{canceled ? "فروشنده سفارش را قبل از ارسال لغو کرد." : receiptDeadline ? "از زمان تحویل، ۲۴ ساعت فرصت داری دریافت را تأیید کنی. بعد از پایان مهلت، دریافت خودکار تأیید می‌شود." : buyerNote}</p>
                 {receiptDeadline && <ReceiptCountdown deadline={receiptDeadline} />}

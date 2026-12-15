@@ -359,6 +359,7 @@ function PindoAddressMap({ active, cue, playing, reduce, interactiveInline = fal
 }
 
 export function PindoAddressConfirmScreen({ addressChoices, form, setForm, onEditMap, onSave, onBack, active, playing, cue }) {
+  const recipientGroup = useId();
   const reduce = useReducedMotion();
   const generatedAddress = addressChoices.filter((value, index) => index === 0 || value !== addressChoices[index - 1]).join("، ") + "، خیابان پیروزی، کوچه نیلوفر";
   useEffect(() => {
@@ -384,8 +385,8 @@ export function PindoAddressConfirmScreen({ addressChoices, form, setForm, onEdi
     <label className="pindo-address-confirm__field"><span>آدرس پستی</span><textarea rows={2} value={form.address ?? generatedAddress} onChange={update("address")} /></label>
     <label className="pindo-address-confirm__field"><span>عنوان آدرس</span>{textInput("title", "مثلاً خانه")}</label>
     <div className="pindo-address-confirm__row"><label className="pindo-address-confirm__field"><span>پلاک</span>{textInput("building", "پلاک", true)}</label><label className="pindo-address-confirm__field"><span>کد پستی</span>{textInput("postalCode", "کد پستی", true)}</label></div>
-    <fieldset className="pindo-address-confirm__recipient"><legend>گیرنده سفارش</legend><label><input type="radio" name="pindo-recipient" checked={form.recipient === "self"} onChange={() => setForm((current) => ({ ...current, recipient: "self" }))} /> خودم هستم</label><label><input type="radio" name="pindo-recipient" checked={form.recipient === "other"} onChange={() => setForm((current) => ({ ...current, recipient: "other" }))} /> شخص دیگری است</label></fieldset>
-    {form.recipient === "other" && <div className="pindo-address-confirm__row"><label className="pindo-address-confirm__field"><span>نام گیرنده</span><input value={form.recipientName} onChange={update("recipientName")} /></label><label className="pindo-address-confirm__field"><span>شماره تماس</span><input inputMode="tel" value={form.recipientPhone} onChange={update("recipientPhone")} /></label></div>}
+    <fieldset className="pindo-address-confirm__recipient"><legend>گیرنده سفارش</legend><label><input type="radio" name={recipientGroup} checked={form.recipient === "self"} onChange={() => setForm((current) => ({ ...current, recipient: "self" }))} /> خودم هستم</label><label><input type="radio" name={recipientGroup} checked={form.recipient === "other"} onChange={() => setForm((current) => ({ ...current, recipient: "other" }))} /> شخص دیگری است</label></fieldset>
+    {form.recipient === "other" && <motion.div className="pindo-address-confirm__row" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : .26, ease: [0.22, 1, 0.36, 1] }}><label className="pindo-address-confirm__field"><span>نام گیرنده</span><input value={form.recipientName} onChange={update("recipientName")} /></label><label className="pindo-address-confirm__field"><span>شماره تماس</span><input inputMode="tel" value={form.recipientPhone} onChange={update("recipientPhone")} /></label></motion.div>}
   </div><div className="pindo-address-confirm__footer"><button type="button" data-demo-target="save" data-demo-pressed={active && playing && cue === 8 || undefined} onClick={onSave}>ثبت آدرس</button></div></PindoScreen>;
 }
 

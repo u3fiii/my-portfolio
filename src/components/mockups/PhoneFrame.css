@@ -106,8 +106,15 @@ html:has(.mockup-zoom__overlay[open]), body:has(.mockup-zoom__overlay[open]) { o
   cursor: grabbing;
 }
 
+.mockup-zoom:has(> .mockup-zoom__reset) > .mockup-zoom__trigger { bottom:-31px; }
 .mockup-zoom__reset[data-with-zoom] { right:19px; }
 .mockup-zoom__reset:active > svg { transform:rotate(-25deg); }
 @media (prefers-reduced-motion: no-preference) {
   .mockup-zoom__reset > svg { transition:transform 240ms ease; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mockup-zoom[data-zoom-near] > .mockup-zoom__reset[data-with-zoom]:not(:focus-visible) {
+    transition-delay:120ms, 0ms, 120ms;
+  }
 }

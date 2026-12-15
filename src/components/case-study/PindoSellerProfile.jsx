@@ -215,7 +215,8 @@ export default function PindoSellerProfile({ home, initialPage = "profile", deli
                   <button type="button" onClick={() => setDetail(id)}>
                     <span className="pindo-seller-flow__tile-icon"><Icon size={20} aria-hidden="true" /></span>
                     <strong>{label}</strong>
-                    {id === "sales" && pendingCount > 0 && <small className="pindo-seller-flow__pending">{pendingCount.toLocaleString("fa-IR")} در انتظار ارسال</small>}
+                    {id === "sales" && pendingCount > 0 && <span className="pindo-seller-flow__pending"
+                      role="img" aria-label={`${pendingCount.toLocaleString("fa-IR")} سفارش در انتظار ارسال`} />}
                     <CaretLeft size={15} aria-hidden="true" />
                   </button>
                 </li>
