@@ -13,6 +13,14 @@ const stageNotes = [
   "This is the share of the starting group that completed payment.",
 ];
 
+const stageChips = [
+  ["Cart visibility", "Add-to-cart feedback", "Direct link to cart"],
+  ["Simpler address entry", "Pin location first", "Single address form"],
+  ["Delivery estimates", "Cart grouped by shipment"],
+  ["Payment errors", "Payment gateway feedback"],
+  ["Order confirmation", "Next steps after payment"],
+];
+
 export default function PindoPurchaseFunnel({ stages, kicker, title }) {
   const reduce = useReducedMotion();
   const [hovered, setHovered] = useState(null);
@@ -86,6 +94,11 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
           {active === null ? <motion.div key="hint" className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .18 }}><span>Hover over a stage to explore questions worth investigating.</span></motion.div> :
             <motion.div key={active} className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -3 }} transition={{ duration: reduce ? 0 : .2 }}>
               <span>{stageNotes[active]}</span>
+              <div className="pindo-flow-funnel__questions" aria-label="Hypotheses and design ideas">
+                {stageChips[active].map((chip, index) => <motion.span key={chip} className="pindo-flow-funnel__question"
+                  initial={reduce ? false : { opacity: 0, y: 7, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: reduce ? 0 : .34, delay: reduce ? 0 : .08 + index * .06, ease: [0.22, 1, 0.36, 1] }}>{chip}</motion.span>)}
+              </div>
             </motion.div>}
         </AnimatePresence>
         </div>

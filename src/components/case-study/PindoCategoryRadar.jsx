@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { DeviceMobile, TShirt, House, Basketball, Sparkle, SquaresFour } from "@phosphor-icons/react";
+import { BookOpen, DeviceMobile, TShirt, House, Wrench, Basketball, Sparkle, SquaresFour } from "@phosphor-icons/react";
 import Lottie from "lottie-react";
 import { RippleButton, RippleButtonRipples } from "@animate-ui/react/primitives/buttons/ripple";
 import useTheme from "../../hooks/useTheme.js";
@@ -12,21 +12,37 @@ import sportsAnimation from "../../assets/lottie/IconlySports.json";
 import beautyAnimation from "../../assets/lottie/IconlyBeauty.json";
 import { VizFrame } from "./viz.jsx";
 
-// Illustrative placeholders, not actual category-level results.
+// Funnel rates and marked listing counts are illustrative.
 const categories = [
-  { id: "digital", icon: DeviceMobile, name: "Electronics", paid: 10, delivered: 5, confirmed: 5, listings: 18000 },
-  { id: "clothing", icon: TShirt, name: "Clothing", paid: 20, delivered: 15, confirmed: 10, listings: 14500 },
-  { id: "home", icon: House, name: "Home", paid: 15, delivered: 10, confirmed: 5, listings: 10000 },
-  { id: "sports", icon: Basketball, name: "Sports", paid: 20, delivered: 10, confirmed: 10, listings: 6500 },
-  { id: "beauty", icon: Sparkle, name: "Beauty", paid: 15, delivered: 5, confirmed: 5, listings: 8000 },
-  { id: "other", icon: SquaresFour, name: "Other", paid: 15, delivered: 10, confirmed: 5, listings: 11000 },
+  { id: "digital", icon: DeviceMobile, name: "Electronics", paid: 9, delivered: 8, confirmed: 7, listings: 196722, example: "Mobile & tablet accessories" },
+  { id: "clothing", icon: TShirt, name: "Clothing", paid: 8.2, delivered: 7, confirmed: 6, listings: 47810, example: "Women’s clothing" },
+  { id: "home", icon: House, name: "Home & kitchen", paid: 8, delivered: 7, confirmed: 6, listings: 42009, example: "Furniture & wooden furnishings" },
+  { id: "tools", icon: Wrench, name: "Tools", paid: 7.7, delivered: 6.8, confirmed: 5.8, listings: 39528, example: "Hand tools" },
+  { id: "sports", icon: Basketball, name: "Sports", paid: 5.5, delivered: 4.7, confirmed: 4, listings: 24500, estimate: true },
+  { id: "beauty", icon: Sparkle, name: "Beauty", paid: 6.4, delivered: 5.6, confirmed: 4.8, listings: 94151, example: "Cosmetics" },
+  { id: "media", icon: BookOpen, name: "Books & media", paid: 6.8, delivered: 5.9, confirmed: 5, listings: 42239, example: "Books, magazines & film" },
+  { id: "other", icon: SquaresFour, name: "Other", paid: 5.7, delivered: 4.9, confirmed: 4.2, listings: 65953, example: "Miscellaneous" },
 ];
+const successfulCategories = categories.flatMap((category, index) => category.listings ? [{ ...category, index }] : []);
+const highestListings = Math.max(...successfulCategories.map(({ listings }) => listings));
+
+const topCategoryBenchmarks = {
+  digital: { paid: 11.8, delivered: 10.1, confirmed: 8.9 },
+  clothing: { paid: 7.4, delivered: 6.8, confirmed: 6.1 },
+  home: { paid: 8.9, delivered: 7.5, confirmed: 6.7 },
+  tools: { paid: 12.6, delivered: 10.8, confirmed: 9.2 },
+  sports: { paid: 5.2, delivered: 4.5, confirmed: 3.8 },
+  beauty: { paid: 8.3, delivered: 7.1, confirmed: 5.9 },
+  media: { paid: 6.3, delivered: 5.6, confirmed: 4.9 },
+  other: { paid: 7.1, delivered: 6.1, confirmed: 5.2 },
+};
+
 const metrics = [
   { id: "paid", label: "Paid" },
   { id: "delivered", label: "Delivered" },
   { id: "confirmed", label: "Confirmed OK" },
 ];
-const cx = 220, cy = 150, radius = 105, max = 40;
+const cx = 220, cy = 150, radius = 105, max = 24;
 function position(index, value, extra = 0) {
   const angle = -Math.PI / 2 + index * 2 * Math.PI / categories.length;
   const distance = radius * value / max + extra;
@@ -59,64 +75,76 @@ function AnimatedPercent({ value }) {
   return <strong>{value}%</strong>;
 }
 
-function ListingsTrace({ isDark, reduce, idlePhase, dragIndex, dragSeries, pointer, active, activeSeries }) {
+function ListingsTrace({ enabled, series, pointsData, color, isDark, reduce, idlePhase, dragIndex, dragSeries, pointer, active, activeSeries }) {
   const maskId = `pindo-listings-mask-${useId().replace(/:/g, "")}`;
   const trace = useRef(null);
   const leader = useRef(null);
   const drawnLine = useRef(null);
-  const [reached, setReached] = useState(reduce ? categories.length - 1 : -1);
-  const [drawing, setDrawing] = useState(!reduce);
-  const highest = Math.max(...categories.map((category) => category.listings));
-  const coords = categories.map((category, index) => {
+  const [reached, setReached] = useState(-1);
+  const [drawing, setDrawing] = useState(false);
+  const progressRef = useRef(0);
+  const coords = pointsData.map(({ index, value }) => {
     const localPhase = idlePhase === null ? -1 : (idlePhase * 1.7 - index * .12) / .4;
     const ripple = localPhase > 0 && localPhase < 1 ? Math.sin(localPhase * Math.PI) * 2.2 : 0;
-    return dragSeries === "listings" && dragIndex === index && pointer
+    return dragSeries === series && dragIndex === index && pointer
       ? [pointer.x, pointer.y]
-      : position(index, category.listings / highest * max, ripple);
+      : position(index, value, ripple);
   });
-  const color = isDark ? "#82aef5" : "#326bb6";
-  const path = `${coords.map(([x, y], index) => `${index ? "L" : "M"} ${x} ${y}`).join(" ")} Z`;
-  useEffect(() => {
-    if (reduce) { setReached(categories.length - 1); setDrawing(false); return undefined; }
+  const isListings = series === "listings";
+  const path = coords.map(([x, y], index) => `${index ? "L" : "M"} ${x} ${y}`).join(" ") + " Z";
+  useLayoutEffect(() => {
+    const target = enabled ? 1 : 0;
+    if (reduce) {
+      progressRef.current = target;
+      setReached(enabled ? pointsData.length - 1 : -1);
+      setDrawing(false);
+      return;
+    }
     const line = trace.current;
     const head = leader.current;
-    if (!line || !head) return undefined;
+    if (!line || !head) return;
+    const startProgress = progressRef.current;
+    if (startProgress === target) { setDrawing(false); return; }
     const length = line.getTotalLength();
-    const vertices = categories.map((category, index) => position(index, category.listings / highest * max));
+    const vertices = pointsData.map(({ index, value }) => position(index, value));
     const distances = [0];
-    for (let i = 1; i < vertices.length; i++) distances.push(distances[i - 1] + Math.hypot(vertices[i][0] - vertices[i - 1][0], vertices[i][1] - vertices[i - 1][1]));
-    let frame, start, previous = -1;
+    for (let i = 1; i < vertices.length; i++) {
+      distances.push(distances[i - 1] + Math.hypot(vertices[i][0] - vertices[i - 1][0], vertices[i][1] - vertices[i - 1][1]));
+    }
+    setDrawing(true);
+    let frame, start;
     const tick = (time) => {
       start ??= time;
-      const t = Math.min((time - start) / 650, 1);
-      const progress = t * t * (3 - 2 * t);
+      const t = Math.min((time - start) / (650 * Math.max(.01, Math.abs(target - startProgress))), 1);
+      const eased = t * t * (3 - 2 * t);
+      const progress = startProgress + (target - startProgress) * eased;
+      progressRef.current = progress;
       line.setAttribute("stroke-dashoffset", String(1 - progress));
       if (drawnLine.current) {
-        drawnLine.current.setAttribute("stroke-width", String(.35 + progress * .55));
+        drawnLine.current.setAttribute("stroke-width", String(isListings ? .35 + progress * .55 : 1.5 + progress * .6));
         drawnLine.current.setAttribute("opacity", String(.3 + progress * .7));
         drawnLine.current.style.filter = `drop-shadow(0 0 ${progress * (isDark ? 3 : 1)}px ${color})`;
       }
       const point = line.getPointAtLength(length * progress);
       head.setAttribute("cx", String(point.x));
       head.setAttribute("cy", String(point.y));
-      const next = distances.reduce((last, distance, index) => progress * length >= distance ? index : last, -1);
-      if (next !== previous) { previous = next; setReached(next); }
+      setReached(progress === 0 ? -1 : distances.reduce((last, distance, index) => progress * length >= distance ? index : last, -1));
       if (t < 1) frame = requestAnimationFrame(tick);
       else setDrawing(false);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [reduce, highest]);
+  }, [enabled, reduce, isDark, color]);
   const transition = reduce || idlePhase !== null ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 16 };
-  return <motion.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .18 }} pointerEvents="none">
+  return <motion.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .18 }} pointerEvents="none" style={{ "--pindo-overlay-glow": color }}>
     <defs><mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="310"><path ref={trace} d={path} pathLength="1" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1" strokeDashoffset="1" /></mask></defs>
-    <motion.polygon ref={drawnLine} initial={false} animate={{ points: coords.map((point) => point.join(",")).join(" ") }} transition={transition} fill="none" stroke={color} strokeWidth=".9" strokeDasharray="4 3" strokeLinejoin="round" mask={drawing ? `url(#${maskId})` : undefined} />
-    {coords.map(([x, y], index) => <motion.g key={categories[index].id} className="pindo-listings-point" data-reached={index <= reached || undefined} initial={false} animate={{ x, y }} transition={transition} style={{ "--pulse-delay": `${index * .24}s` }}>
-      <circle className="pindo-listings-point__ripple" r="3" fill="none" stroke={color} strokeWidth="1" />
-      {activeSeries === "listings" && active === index && <circle r="5" fill="none" stroke={color} strokeWidth="1" opacity=".55" />}
-      <circle className="pindo-listings-point__dot" r={activeSeries === "listings" && active === index ? 3.2 : 2.2} fill={color} />
+    <motion.polygon ref={drawnLine} initial={false} animate={{ points: coords.map((point) => point.join(",")).join(" ") }} transition={transition} fill="none" stroke={color} strokeWidth={isListings ? ".9" : "2.1"} strokeDasharray={isListings ? "4 3" : "3 3"} strokeLinejoin="round" visibility={enabled || drawing ? "visible" : "hidden"} mask={drawing ? `url(#${maskId})` : undefined} />
+    {coords.map(([x, y], index) => <motion.g key={pointsData[index].id} className="pindo-listings-point" data-reached={index <= reached || undefined} initial={false} animate={{ x, y }} transition={transition} style={{ "--pulse-delay": `${index * .24}s` }}>
+      <circle className="pindo-listings-point__ripple" r="2.6" fill="none" stroke={color} strokeWidth=".65" vectorEffect="non-scaling-stroke" />
+      {activeSeries === series && active === pointsData[index].index && <circle r="5" fill="none" stroke={color} strokeWidth="1" opacity=".55" />}
+      <circle className="pindo-listings-point__dot" r={activeSeries === series && active === pointsData[index].index ? 3.2 : 2.2} fill={color} />
     </motion.g>)}
-    {drawing && <circle ref={leader} className="pindo-listings-leader" cx={coords[0][0]} cy={coords[0][1]} r="2.8" fill={color} />}
+    <circle visibility={drawing ? "visible" : "hidden"} ref={leader} className="pindo-listings-leader" cx={coords[0][0]} cy={coords[0][1]} r="2.8" fill={color} />
   </motion.g>;
 }
 
@@ -124,6 +152,7 @@ export default function PindoCategoryRadar() {
   const { isDark } = useTheme();
   const [metric, setMetric] = useState("paid");
   const [showListings, setShowListings] = useState(false);
+  const [showSuccessful, setShowSuccessful] = useState(false);
   const [active, setActive] = useState(null);
   const [activeSeries, setActiveSeries] = useState("conversion");
   const [dragSeries, setDragSeries] = useState(null);
@@ -169,6 +198,11 @@ export default function PindoCategoryRadar() {
   }, [visible, reduce]);
   const metricLabel = metrics.find((item) => item.id === metric).label;
   const values = categories.map((item) => item[metric]);
+  const successfulPoints = successfulCategories
+    .filter(({ id }) => topCategoryBenchmarks[id])
+    .map(({ id, index }) => ({ id, index, value: topCategoryBenchmarks[id][metric] }));
+  const listingPoints = successfulCategories.map(({ id, index, listings }) => ({ id, index, value: listings / highestListings * max }));
+
   function handlePointerMove(event) {
     if (event.pointerType === "touch" && dragging.current === null) return;
     const svg = event.currentTarget;
@@ -181,7 +215,7 @@ export default function PindoCategoryRadar() {
     if (dragging.current !== null) {
       const angle = -Math.PI / 2 + dragging.current * 2 * Math.PI / categories.length;
       const projection = (local.x - cx) * Math.cos(angle) + (local.y - cy) * Math.sin(angle);
-      const snapped = Math.max(0, Math.min(max, Math.round(projection / radius * max / 5) * 5));
+      const snapped = Math.max(0, Math.min(max, Math.round(projection / radius * max)));
       const [x, y] = position(dragging.current, snapped);
       setPointer({ x, y });
       if (dragSeries !== "listings" && snapped === max && !reachedOuter.current) setHighlightBurst((count) => count + 1);
@@ -189,9 +223,8 @@ export default function PindoCategoryRadar() {
       return;
     }
     let nearest = null, nearestSeries = "conversion", distance = 32;
-    const highest = Math.max(...categories.map((category) => category.listings));
     categories.forEach((category, index) => {
-      const candidates = [["conversion", category[metric]], ...(showListings ? [["listings", category.listings / highest * max]] : [])];
+      const candidates = [["conversion", category[metric]], ...(showListings && category.listings ? [["listings", category.listings / highestListings * max]] : [])];
       candidates.forEach(([series, value]) => {
         const [x, y] = position(index, value);
         const d = Math.hypot(local.x - x, local.y - y);
@@ -221,11 +254,11 @@ export default function PindoCategoryRadar() {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   }
   function clearPointer() { if (dragging.current === null) { setPointer(null); setActive(null); } }
-  const [anchorX, anchorY] = active === null ? [0, 0] : position(active, activeSeries === "listings" ? categories[active].listings / Math.max(...categories.map((category) => category.listings)) * max : categories[active][metric]);
+  const [anchorX, anchorY] = active === null ? [0, 0] : position(active, activeSeries === "listings" ? categories[active].listings / highestListings * max : categories[active][metric]);
   const dx = pointer && !reduce ? dragIndex === null ? Math.max(-6, Math.min(6, (pointer.x - anchorX) * .3)) : pointer.x - anchorX : 0;
   const dy = pointer && !reduce ? dragIndex === null ? Math.max(-6, Math.min(6, (pointer.y - anchorY) * .3)) : pointer.y - anchorY : 0;
   const previewValue = dragIndex !== null && dragSeries !== "listings" && pointer
-    ? Math.max(0, Math.min(max, Math.round(Math.hypot(pointer.x - cx, pointer.y - cy) / radius * max / 5) * 5))
+    ? Math.max(0, Math.min(max, Math.round(Math.hypot(pointer.x - cx, pointer.y - cy) / radius * max)))
     : null;
   const displayedPoints = values.map((value, index) => {
     const localPhase = idlePhase === null ? -1 : (idlePhase * 1.7 - index * .12) / .4;
@@ -233,12 +266,14 @@ export default function PindoCategoryRadar() {
     const [x, y] = position(index, value, ripple);
     return `${x + (index === dragIndex && dragSeries !== "listings" ? dx : 0)},${y + (index === dragIndex && dragSeries !== "listings" ? dy : 0)}`;
   }).join(" ");
-  return <VizFrame className="pindo-category-figure" kicker="Category comparison" title="Did the funnel look the same across categories?" caption="The solid line shows the share of carts at the selected stage (0–40%). The dashed line compares listing counts, scaled relative to the busiest category." headerActions={<div className="pindo-category-controls"><div className="pindo-metric-chips" role="group" aria-label="Funnel stage">
+  return <VizFrame className="pindo-category-figure" kicker="Category comparison" title="Did the funnel look the same across categories?" caption="The overall payment rate was 7.6%. Category rates are illustrative. Blue shows an illustrative benchmark across categories. Pink compares relative listing volumes for representative subcategories, with a sample count for Sports." headerActions={<div className="pindo-category-controls"><div className="pindo-metric-chips" role="group" aria-label="Funnel stage">
       {metrics.map((item) => <RippleButton key={item.id} type="button" className="pindo-metric-chips__item" aria-pressed={metric === item.id} whileTap={reduce ? undefined : { scale: .96 }} transition={{ type: "spring", stiffness: 440, damping: 28 }} onClick={() => { setMetric(item.id); scheduleIdle.current(); }}>{item.label}{!reduce && <RippleButtonRipples color="currentColor" />}</RippleButton>)}
-    </div><button type="button" className="pindo-listings-toggle" role="switch" aria-checked={showListings} onClick={() => setShowListings((current) => !current)}><span>Listings</span><span className="pindo-listings-toggle__track" aria-hidden="true"><span /></span></button></div>}>
+    </div><button type="button" className="pindo-metric-chips__item pindo-radar-toggle" role="switch" aria-label="Most successful categories" aria-checked={showSuccessful} onClick={() => setShowSuccessful((current) => !current)}><span className="pindo-radar-toggle__dot" aria-hidden="true" /><span>Top categories</span></button>
+    <button type="button" className="pindo-metric-chips__item pindo-radar-toggle pindo-radar-toggle--volume" role="switch" aria-label="Listing volume" aria-checked={showListings}
+      onClick={() => setShowListings((current) => !current)}><span className="pindo-radar-toggle__dot" aria-hidden="true" /><span>Listings</span></button></div>}>
     <div className="pindo-category-card" ref={cardRef} onPointerMoveCapture={() => scheduleIdle.current()} onPointerDownCapture={() => scheduleIdle.current()} onKeyDownCapture={() => scheduleIdle.current()} onFocusCapture={() => scheduleIdle.current()} onChangeCapture={() => scheduleIdle.current()}>
       <div className="pindo-category-card__body">
-      <svg viewBox="35 0 370 310" preserveAspectRatio="xMinYMid meet" className="pindo-category-card__chart" onPointerMove={handlePointerMove} onPointerDown={startDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={clearPointer} style={{ cursor: dragIndex !== null ? "grabbing" : active !== null ? "grab" : "default" }} role="img" aria-label={`${metricLabel} as a percentage of carts, and listing counts relative to the busiest category`}>
+      <svg viewBox="0 0 440 310" preserveAspectRatio="xMinYMid meet" className="pindo-category-card__chart" onPointerMove={handlePointerMove} onPointerDown={startDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={clearPointer} style={{ cursor: dragIndex !== null ? "grabbing" : active !== null ? "grab" : "default" }} role="img" aria-label={`${metricLabel}, illustrative share of carts. Pink overlay shows relative listing volume`}>
         <defs>
           <radialGradient id="pindo-category-spectrum" gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={radius}>
             <stop offset="0%" stopColor={isDark ? "#ef5550" : "#be3531"} />
@@ -246,10 +281,13 @@ export default function PindoCategoryRadar() {
             <stop offset="100%" stopColor={isDark ? "#a3e600" : "#377700"} />
           </radialGradient>
         </defs>
-        {[5,15,25,35].map((step) => <polygon key={`minor-${step}`} points={points(categories.map(() => step))} fill="none" stroke="#525256" strokeWidth=".8" strokeDasharray="2 4" opacity=".26" />)}
-        {[10,20,30,40].map((step) => <polygon key={step} points={points(categories.map(() => step))} fill="none" stroke="#525256" strokeWidth="1" opacity=".55" />)}
+        {[3,9,15,21].map((step) => <polygon key={`minor-${step}`} points={points(categories.map(() => step))} fill="none" stroke="#525256" strokeWidth=".8" strokeDasharray="2 4" opacity=".26" />)}
+        {[6,12,18,24].map((step) => <polygon key={step} points={points(categories.map(() => step))} fill="none" stroke="#525256" strokeWidth="1" opacity=".55" />)}
         {categories.map((category, index) => { const [x,y] = position(index,max); const [lx,ly] = position(index,max,18); return <g key={category.id}><line x1={cx} y1={cy} x2={x} y2={y} stroke="#525256" strokeWidth="1" opacity=".5" /><text className="pindo-category-card__axis-label" style={{ "--axis-x": `${(lx - cx) / Math.hypot(lx - cx, ly - cy) * 8}px`, "--axis-y": `${(ly - cy) / Math.hypot(lx - cx, ly - cy) * 8}px` }} data-active={active === index || undefined} data-peak={dragIndex === index && reachedOuter.current || undefined} data-low={dragIndex === index && previewValue !== null && previewValue <= 10 || undefined} x={lx} y={ly} textAnchor={Math.abs(lx-cx)<5 ? "middle" : lx>cx ? "start" : "end"} dominantBaseline="middle" fill="#a4a4a8" fontSize="11">{category.name}</text></g>; })}
-        <AnimatePresence>{showListings && (inView || reduce) && <ListingsTrace key="listings" isDark={isDark} reduce={reduce} idlePhase={idlePhase} dragIndex={dragIndex} dragSeries={dragSeries} pointer={pointer} active={active} activeSeries={activeSeries} />}</AnimatePresence>
+        <AnimatePresence>{(inView || reduce) && <ListingsTrace key="listings" series="listings" pointsData={listingPoints} color={isDark ? "#f48bc3" : "#b52b79"} enabled={showListings} isDark={isDark} reduce={reduce} idlePhase={idlePhase} dragIndex={dragIndex} dragSeries={dragSeries} pointer={pointer} active={active} activeSeries={activeSeries} />}</AnimatePresence>
+        {(inView || reduce) && <ListingsTrace enabled={showSuccessful} series="successful" pointsData={successfulPoints}
+          color={isDark ? "#82aef5" : "#326bb6"} isDark={isDark} reduce={reduce} idlePhase={idlePhase}
+          dragIndex={dragIndex} dragSeries={dragSeries} pointer={pointer} active={active} activeSeries={activeSeries} />}
         <motion.polygon className="pindo-category-card__chart-glow" fill="none" stroke="url(#pindo-category-spectrum)" strokeWidth="4" strokeLinejoin="round" pointerEvents="none"
           initial={reduce ? false : { points: points(categories.map(() => 0)), opacity: 0 }}
           animate={{ points: inView || reduce ? displayedPoints : points(categories.map(() => 0)), opacity: inView || reduce ? (previewValue === null ? 0 : .14 + previewValue / max * .14) : 0 }}
@@ -288,7 +326,7 @@ export default function PindoCategoryRadar() {
         })}
         </AnimatePresence>
       </svg>
-      <ul className="pindo-category-card__items">{categories.map((category,index) => <motion.li key={category.id} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: inView || reduce ? 1 : 0, y: inView || reduce ? 0 : 10 }} transition={{ duration: reduce ? 0 : .35, delay: reduce ? 0 : .25 + index * .065 }}><button type="button" style={{ "--category-color": spectrumColor(index === dragIndex && previewValue !== null ? previewValue : category[metric], isDark) }} data-active={active === index || undefined} data-peak={dragIndex === index && reachedOuter.current || undefined} onPointerEnter={() => { setPointer(null); setActiveSeries("conversion"); setActive(index); }} onPointerLeave={() => setActive(null)} onFocus={() => { setActiveSeries("conversion"); setActive(index); }} onBlur={() => setActive(null)}><CategoryIcon category={category} active={active === index} reduce={reduce} celebration={active === index ? highlightBurst : 0} /><span className="pindo-category-card__item-copy"><span className="pindo-category-card__item-label">{category.name}</span><AnimatedPercent value={index === dragIndex && previewValue !== null ? previewValue : category[metric]} />{showListings && <span className="pindo-category-listings">{category.listings.toLocaleString("en-US")} listings</span>}</span></button></motion.li>)}</ul>
+      <ul className="pindo-category-card__items">{categories.map((category,index) => <motion.li key={category.id} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: inView || reduce ? 1 : 0, y: inView || reduce ? 0 : 10 }} transition={{ duration: reduce ? 0 : .35, delay: reduce ? 0 : .25 + index * .065 }}><button type="button" style={{ "--category-color": spectrumColor(index === dragIndex && previewValue !== null ? previewValue : category[metric], isDark) }} data-active={active === index || undefined} data-peak={dragIndex === index && reachedOuter.current || undefined} onPointerEnter={() => { setPointer(null); setActiveSeries("conversion"); setActive(index); }} onPointerLeave={() => setActive(null)} onFocus={() => { setActiveSeries("conversion"); setActive(index); }} onBlur={() => setActive(null)}><CategoryIcon category={category} active={active === index} reduce={reduce} celebration={active === index ? highlightBurst : 0} /><span className="pindo-category-card__item-copy"><span className="pindo-category-card__item-label">{category.name}</span><AnimatedPercent value={index === dragIndex && previewValue !== null ? previewValue : category[metric]} /></span></button></motion.li>)}</ul>
       </div>
     </div>
   </VizFrame>;

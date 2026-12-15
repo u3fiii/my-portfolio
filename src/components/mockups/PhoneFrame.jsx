@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { ArrowsOut, BatteryFull, CellSignalFull, WifiHigh, X } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowsOut, BatteryFull, CellSignalFull, WifiHigh, X } from "@phosphor-icons/react";
 import "./PhoneFrame.css";
 import usePhoneDragScroll from "./usePhoneDragScroll.js";
 import { playUiSound } from "../../lib/uiSounds.js";
@@ -58,12 +58,14 @@ function updateNearestZoom(event) {
 }
 
 export const PhoneDragScrollContext = createContext(false);
+export const PhoneResetContext = createContext(null);
 
 export default function PhoneFrame({ expandable = false, ...props }) {
-  return expandable ? <ExpandablePhoneFrame {...props} /> : <PhoneBezel {...props} />;
+  const onReset = useContext(PhoneResetContext);
+  return expandable || onReset ? <ExpandablePhoneFrame {...props} allowZoom={expandable} onReset={onReset} /> : <PhoneBezel {...props} />;
 }
 
-function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewOpen, onPreviewClose, children, ...props }) {
+function ExpandablePhoneFrame({ allowZoom, onReset, width = 220, label, expandedChildren, onPreviewOpen, onPreviewClose, children, ...props }) {
   const inline = useRef(null);
   const enlarged = useRef(null);
   const dialog = useRef(null);
@@ -143,9 +145,13 @@ function ExpandablePhoneFrame({ width = 220, label, expandedChildren, onPreviewO
   return (
     <div className="mockup-zoom" onPointerUp={(event) => { if (previewOpen) event.stopPropagation(); }} style={{ width, height: (width - bezel * 2) * SCREEN_H / SCREEN_W + bezel * 2 }}>
       <div ref={inline} />
-      <button ref={trigger} className="mockup-zoom__trigger" type="button" aria-label={`Enlarge ${label || "screen"}`} aria-haspopup="dialog" onClick={openPreview}>
+      {onReset && <button className="mockup-zoom__trigger mockup-zoom__reset" type="button"
+        data-with-zoom={allowZoom || undefined} aria-label={`Reset ${label || "screen"}`} onClick={onReset}>
+        <ArrowClockwise size={14} weight="light" aria-hidden="true" />
+      </button>}
+      {allowZoom && <button ref={trigger} className="mockup-zoom__trigger" type="button" aria-label={`Enlarge ${label || "screen"}`} aria-haspopup="dialog" onClick={openPreview}>
         <ArrowsOut size={14} weight="light" aria-hidden="true" />
-      </button>
+      </button>}
       {createPortal(<dialog
         ref={dialog}
         className="mockup-zoom__overlay"

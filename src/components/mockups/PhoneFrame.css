@@ -105,3 +105,9 @@ html:has(.mockup-zoom__overlay[open]), body:has(.mockup-zoom__overlay[open]) { o
 [data-phone-drag-scroll] [data-phone-dragging] * {
   cursor: grabbing;
 }
+
+.mockup-zoom__reset[data-with-zoom] { right:19px; }
+.mockup-zoom__reset:active > svg { transform:rotate(-25deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .mockup-zoom__reset > svg { transition:transform 240ms ease; }
+}

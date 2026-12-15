@@ -1,4 +1,5 @@
-import { PhoneDragScrollContext } from "../components/mockups/PhoneFrame.jsx";
+import { useState } from "react";
+import { PhoneDragScrollContext, PhoneResetContext } from "../components/mockups/PhoneFrame.jsx";
 import CaseStudyLayout, { Chapter, P } from "../components/case-study/CaseStudyLayout.jsx";
 import { PindoPurchaseJourneyFigure, PindoAddressJourneyFigure } from "../components/case-study/PindoFigures.jsx";
 import PindoPurchaseFunnel from "../components/case-study/PindoPurchaseFunnel.jsx";
@@ -40,6 +41,13 @@ function handlePindoButtonFeedback(event) {
   button.animate([{ scale: "1" }, { scale: ".96", offset: .28 }, { scale: "1.015", offset: .72 }, { scale: "1" }], { duration: 380, easing: "cubic-bezier(.22, 1, .36, 1)" });
 }
 
+function ResettableDemo({ figure: Figure }) {
+  const [resetKey, setResetKey] = useState(0);
+  return <PhoneResetContext.Provider value={() => setResetKey((key) => key + 1)}>
+    <Figure key={resetKey} />
+  </PhoneResetContext.Provider>;
+}
+
 export default function CaseStudyPindoSecurePurchase() {
   return (
     <PhoneDragScrollContext.Provider value={true}>
@@ -65,19 +73,19 @@ export default function CaseStudyPindoSecurePurchase() {
     >
       <Chapter title="The original purchase flow" nav="Purchase journey">
         <P>Secure Purchase held the buyer’s payment while the order was being fulfilled. To understand how buyers got to payment, I went through the original flow myself, from browsing listings and adding an item to checking out and paying.</P>
-        <PindoPurchaseJourneyFigure />
+        <ResettableDemo figure={PindoPurchaseJourneyFigure} />
       </Chapter>
 
       <Chapter title="How buyers added an address" nav="Address flow">
         <P>Adding a delivery address meant choosing a province, city, and neighborhood before reaching the map and pinning a location. The second walkthrough shows that path in Tehran.</P>
-        <PindoAddressJourneyFigure />
+        <ResettableDemo figure={PindoAddressJourneyFigure} />
       </Chapter>
 
       <Chapter title="Where buyers dropped off" nav="Conversion funnel">
         <P>I worked with an engineer to build a Metabase dashboard from order records. Of everyone who added an item to their cart, 72.5% opened it, 16.2% entered a delivery address, 9.9% clicked purchase, and 7.6% completed payment. All four percentages use the same starting group.</P>
         <PindoPurchaseFunnel kicker="Before the redesign · share of buyers who added an item"
           title="From adding an item to completing payment" stages={checkoutStages} />
-        <P>The biggest drop was between opening the cart and entering an address. We also compared conversion across categories to see how much the pattern varied by product type.</P>
+        <P>The biggest drop was between opening the cart and entering an address. Electronics, home & kitchen, tools, and clothing were among Pindo’s successful categories. The inventory snapshot below shows one subcategory from each.</P>
         <PindoCategoryRadar />
       </Chapter>
 
@@ -94,15 +102,15 @@ export default function CaseStudyPindoSecurePurchase() {
 
       <Chapter title="Designing for the three checkout drops" nav="Checkout redesign">
         <P>Each before-and-after demo targets a specific transition in the funnel.</P>
-        <PindoCartAccess />
-        <PindoAddressSolution />
-        <PindoShipmentSolution />
+        <ResettableDemo figure={PindoCartAccess} />
+        <ResettableDemo figure={PindoAddressSolution} />
+        <ResettableDemo figure={PindoShipmentSolution} />
       </Chapter>
 
       <Chapter title="After payment" nav="Fulfilment & reviews">
         <P>The redesign also made the next action visible after checkout. Sellers can record dispatch, buyers can track and confirm receipt, and buyers can share an optional review once they confirm delivery.</P>
-        <PindoSellerFlow />
-        <PindoReviewFlow />
+        <ResettableDemo figure={PindoSellerFlow} />
+        <ResettableDemo figure={PindoReviewFlow} />
       </Chapter>
 
       <Chapter title="What the funnel gave us" nav="Conclusion">
