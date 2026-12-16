@@ -616,7 +616,7 @@ export function ShareShift({ kicker, title, rows, delta, footer = [], caption })
 }
 
 /** One headline number pair, e.g. "10% → 23%". */
-export function HeadlineStat({ before, after, label, kicker }) {
+export function HeadlineStat({ before, after, label, kicker, afterColor = BLUE_INK }) {
   const [ref, inView] = useInViewOnce();
   return (
     <VizFrame frameRef={ref} kicker={kicker}>
@@ -633,7 +633,7 @@ export function HeadlineStat({ before, after, label, kicker }) {
         >
           →
         </motion.span>
-        <p className="text-[2.75rem] font-semibold leading-none tracking-tight" style={{ color: BLUE_INK }}>
+        <p className="text-[2.75rem] font-semibold leading-none tracking-tight" style={{ color: afterColor }}>
           <CountUp value={after} active={inView} duration={1.4} />
         </p>
       </div>

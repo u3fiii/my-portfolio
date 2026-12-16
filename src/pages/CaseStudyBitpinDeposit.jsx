@@ -200,6 +200,7 @@ export default function CaseStudyBitpinDeposit() {
           kicker="First deposit within one month"
           before="8%"
           after="10%"
+          afterColor="#00c985"
           label="Share of new sign-ups who made at least one deposit within a month of signing up. The rate rose after the update, though exchange rates and market activity may also have contributed."
         />
         <P>
