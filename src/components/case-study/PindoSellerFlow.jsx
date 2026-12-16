@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useId, useRef, useState } from "react";
-import { ArrowClockwise, CheckCircle, HourglassMedium, MapPin, MapTrifold, Moped, Package, Wallet, XCircle } from "@phosphor-icons/react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
+import { CheckCircle, HourglassMedium, MapPin, MapTrifold, Moped, Package, Phone, Wallet, XCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PindoHome } from "./PindoReviewFlow.jsx";
-import PindoSellerProfile, { OrderInfo, SellerScreen, getSaleStatus, orders } from "./PindoSellerProfile.jsx";
+import PindoSellerProfile, { OrderInfo, SellerScreen, getSaleStatus, pastBuyerOrder, orders as sampleOrders } from "./PindoSellerProfile.jsx";
 import PindoStarRating from "./PindoStarRating.jsx";
 import PhoneFrame from "../mockups/PhoneFrame.jsx";
+import { formatDispatchSlot, makeDispatchDays } from "../mockups/PindoDispatchSchedule.jsx";
 import deliveryMap from "../../assets/pindo-address-map.svg";
 
 const orderStatusIcons = {
@@ -92,13 +93,27 @@ function OrderProgress({ stages, current, label, animationDelay = 0 }) {
   );
 }
 
-export default function PindoSellerFlow() {
+export default function PindoSellerFlow({ purchases = [] }) {
+  const [sampleSlot] = useState(() => {
+    const [today] = makeDispatchDays(Date.now(), 0);
+    return today.slots.filter(({ start }) => start <= Date.now()).at(-1) ?? { start: today.date, end: today.slots[0].start };
+  });
+  const orders = useMemo(() => [{ ...sampleOrders[0], dispatchSlot: sampleSlot }, ...sampleOrders.slice(1), ...purchases], [sampleSlot, purchases]);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const lastPurchaseCount = useRef(0);
   const [selected, setSelected] = useState(0);
+  const [buyerPage, setBuyerPage] = useState("tracking");
+  const [buyerOrderId, setBuyerOrderId] = useState(null);
   const [deliveryStatuses, setDeliveryStatuses] = useState({});
   const [receiptDeadlines, setReceiptDeadlines] = useState({});
   const [reviewOrderId, setReviewOrderId] = useState(null);
   const [reviews, setReviews] = useState({});
   const [mapOpen, setMapOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [cancelMode, setCancelMode] = useState(false);
   const cancelOrderButton = useRef(null);
@@ -112,10 +127,24 @@ export default function PindoSellerFlow() {
   const [confirmed, setConfirmed] = useState([false, false]);
   const coordinationCard = useRef(null);
   const coordinationHighlight = useRef(null);
+  useEffect(() => {
+    if (lastPurchaseCount.current >= purchases.length) return;
+    setSelected(sampleOrders.length + lastPurchaseCount.current);
+    setBuyerOrderId(null);
+    setBuyerPage("tracking");
+    lastPurchaseCount.current = purchases.length;
+    pendingDispatch.current = null;
+    setConfirmed([false, false]);
+    setConfirmOpen(false);
+    setMapOpen(false);
+    setContactOpen(false);
+    setReviewOrderId(null);
+  }, [purchases.length]);
   const order = orders[selected];
+  const dispatchSlot = order.dispatchSlot;
+  const dispatchDue = getSaleStatus(order, deliveryStatuses) === "preparing" && dispatchSlot?.start <= now;
   const status = getSaleStatus(order, deliveryStatuses);
   const receiptDeadline = status === "shipping" ? receiptDeadlines[order.id] : undefined;
-  const reviewing = reviewOrderId === order.id;
 
   useEffect(() => {
     const pending = Object.entries(receiptDeadlines).filter(([id]) =>
@@ -133,7 +162,7 @@ export default function PindoSellerFlow() {
       }));
     }, Math.max(0, next - Date.now()));
     return () => window.clearTimeout(timeout);
-  }, [receiptDeadlines, deliveryStatuses]);
+  }, [receiptDeadlines, deliveryStatuses, orders]);
 
   const canceled = status === "canceled";
   const needsDispatch = status === "preparing";
@@ -141,11 +170,20 @@ export default function PindoSellerFlow() {
   const sellerStages = ["آماده‌سازی", "در مسیر", "تحویل", "تسویه"];
   const sellerStage = needsDispatch ? 0 : status === "settled" ? 3 : arrived ? 2 : 1;
   const SellerStatusIcon = receiptDeadline ? HourglassMedium : orderStatusIcons[status];
-  const BuyerStatusIcon = SellerStatusIcon;
-  const [buyerTitle, buyerNote] = buyerStages[sellerStage];
   const dispatchTitle = status === "settled" ? "مبلغ فروش تسویه شد" :
     arrived ? "سفارش تحویل داده شد" : receiptDeadline ? "خریدار بسته را دریافت کرد" : "ارسال ثبت شد";
 
+
+  const buyerOrders = [orders[0], ...purchases, pastBuyerOrder];
+  const buyerOrder = buyerOrders.find(({ id }) => id === buyerOrderId) ?? order;
+  if (!buyerOrders.some(({ id }) => id === buyerOrder.id)) buyerOrders.unshift(buyerOrder);
+  const buyerStatus = getSaleStatus(buyerOrder, deliveryStatuses);
+  const buyerCanceled = buyerStatus === "canceled";
+  const buyerStage = ["preparing", "shipping", "delivered", "settled"].indexOf(buyerStatus);
+  const buyerDeadline = buyerStatus === "shipping" ? receiptDeadlines[buyerOrder.id] : undefined;
+  const BuyerStatusIcon = buyerDeadline ? HourglassMedium : orderStatusIcons[buyerStatus];
+  const [buyerTitle, buyerNote] = buyerStages[buyerStage] ?? [];
+  const reviewing = reviewOrderId === buyerOrder.id;
 
   const showConfirmation = confirmOpen && needsDispatch;
   useEffect(() => {
@@ -179,18 +217,6 @@ export default function PindoSellerFlow() {
     } else {
       (cancelMode ? cancelOrderButton : dispatchButton).current?.focus({ preventScroll: true });
     }
-  }
-
-  function resetDispatch() {
-    setConfirmOpen(false);
-    pendingDispatch.current = false;
-    coordinationHighlight.current?.cancel();
-    setSelected(0);
-    setConfirmed([false, false]);
-    setDeliveryStatuses({});
-    setReceiptDeadlines({});
-    setReviewOrderId(null);
-    setReviews({});
   }
 
   function pressConfirmation(event, index) {
@@ -238,8 +264,8 @@ export default function PindoSellerFlow() {
         <div className="pindo-review-flow__phone">
           <div className="pindo-review-flow__step"><span>01</span>Seller profile &amp; sales</div>
           <PhoneFrame width={232} label="Seller profile and sales" interactive expandable radius={20}>
-            <PindoSellerProfile home={<PindoHome />} deliveryStatuses={deliveryStatuses}
-              selected={selected} onOrderSelect={(index) => { setConfirmOpen(false); setMapOpen(false); setReviewOrderId(null); if (index !== selected) setConfirmed([false, false]); setSelected(index); }} />
+            <PindoSellerProfile home={<PindoHome />} saleOrders={orders} now={now} deliveryStatuses={deliveryStatuses}
+              selected={selected} onOrderSelect={(index) => { setConfirmOpen(false); setMapOpen(false); setContactOpen(false); setReviewOrderId(null); if (index !== selected) setConfirmed([false, false]); setSelected(index); }} />
           </PhoneFrame>
         </div>
         <div className="pindo-review-flow__phone">
@@ -257,12 +283,7 @@ export default function PindoSellerFlow() {
                   href="https://www.google.com/maps/search/?api=1&query=خیابان+پیروزی+تهران"
                   target="_blank" rel="noopener noreferrer">مشاهدهٔ خیابان پیروزی در گوگل مپ</a>
               </section>
-            </SellerScreen> : <SellerScreen dispatch previewBack stagger title="ارسال سفارش" headerEnd={
-              <button type="button" className="pindo-seller-flow__back pindo-seller-flow__reset"
-                aria-label="شروع دوبارهٔ ارسال سفارش" onClick={resetDispatch}>
-                <ArrowClockwise size={19} aria-hidden="true" />
-              </button>
-            } overlay={
+            </SellerScreen> : <SellerScreen dispatch previewBack stagger title="ارسال سفارش" overlay={
               <AnimatePresence onExitComplete={finishConfirmationExit}>
               {showConfirmation && <motion.div key="confirmation" className="pindo-dispatch-confirm" onKeyDown={(event) => {
                 if (event.key === "Escape") {
@@ -310,13 +331,24 @@ export default function PindoSellerFlow() {
               <section className="pindo-seller-flow__panel">
                 <div className="pindo-delivery-heading">
                   <h3><MapPin size={19} aria-hidden="true" /> اطلاعات تحویل</h3>
+                  <div className="pindo-delivery-actions">
+                    <button type="button" className="pindo-delivery-map-link" aria-label="تماس با خریدار"
+                      title="تماس با خریدار" aria-expanded={contactOpen} onClick={() => setContactOpen((open) => !open)}>
+                      <Phone size={19} aria-hidden="true" />
+                    </button>
                   <button type="button" className="pindo-delivery-map-link" onClick={() => setMapOpen(true)}
                     aria-label="مشاهده موقعیت تحویل روی نقشه" title="مشاهده روی نقشه">
                     <MapTrifold size={20} aria-hidden="true" />
                   </button>
+                  </div>
                 </div>
-                <p>{order.buyer} · تهران، خیابان پیروزی</p>
-                <p>روش ارسال با پیک</p>
+                <p>{order.buyer} · {order.address ?? "تهران، خیابان پیروزی"}</p>
+                {contactOpen && <p role="status">تماس با {order.buyer} · پیش‌نمایش تماس</p>}
+                <p>روش ارسال با {order.method ?? "پیک"}</p>
+                {dispatchSlot && !canceled && <p className="pindo-seller-dispatch-time" data-due={dispatchDue || undefined}>
+                  <strong>{dispatchDue ? "موعد ارسال" : "زمان ارسال"}</strong>
+                  <span>{formatDispatchSlot(dispatchSlot)}</span>
+                </p>}
               </section>
               {!needsDispatch && <section className="pindo-seller-flow__panel pindo-dispatch-status" aria-live="polite"
                 ref={needsDispatch ? undefined : dispatchResult} tabIndex={needsDispatch ? undefined : -1}>
@@ -331,8 +363,8 @@ export default function PindoSellerFlow() {
               {needsDispatch && (
                 <section className="pindo-seller-flow__panel pindo-seller-flow__dispatch">
                   <h3><Package size={20} aria-hidden="true" /> قبل از ثبت ارسال</h3>
-                  <p>زمان تحویل را با خریدار هماهنگ کن و بسته را به پیک بده. بعد ارسال را اینجا ثبت کن.</p>
-                  {checks.map((label, index) => (
+                  <p>{dispatchSlot ? "بسته را در بازهٔ انتخابی خریدار ارسال کن و بعد ارسال را اینجا ثبت کن." : "زمان تحویل را با خریدار هماهنگ کن و بسته را به پیک بده. بعد ارسال را اینجا ثبت کن."}</p>
+                  {(order.method === "پست" ? [checks[0], "بسته را به پست تحویل دادم."] : checks).map((label, index) => (
                     <button key={label} type="button" className="pindo-listings-toggle pindo-seller-flow__check"
                       ref={index === 0 ? coordinationCard : undefined}
                       role="switch" aria-checked={confirmed[index]} aria-disabled={index === 1 && !confirmed[0]}
@@ -351,33 +383,37 @@ export default function PindoSellerFlow() {
         <div className="pindo-review-flow__phone">
           <div className="pindo-review-flow__step"><span>03</span>Buyer tracking</div>
           <PhoneFrame width={232} label="Buyer order tracking" interactive expandable radius={20}>
-            {reviewing ? <BuyerReceiptReview key={order.id} order={order}
+            <PindoSellerProfile home={<PindoHome />} buyerPage={buyerPage} onBuyerPageChange={setBuyerPage}
+              buyerOrders={buyerOrders} deliveryStatuses={deliveryStatuses}
+              onBuyerOrderSelect={({ id }) => { setBuyerOrderId(id); setBuyerPage("tracking"); }} />
+            {buyerPage === "tracking" && (reviewing ? <BuyerReceiptReview key={buyerOrder.id} order={buyerOrder}
               onSkip={() => setReviewOrderId(null)} onSubmit={(review) => {
-                setReviews((previous) => ({ ...previous, [order.id]: review }));
+                setReviews((previous) => ({ ...previous, [buyerOrder.id]: review }));
                 setReviewOrderId(null);
-              }} /> : <SellerScreen previewBack title="پیگیری سفارش" stagger animationDelay={buyerAnimationDelay} footer={status === "shipping" && (
+              }} /> : <SellerScreen title="پیگیری سفارش" onBack={() => setBuyerPage("purchases")} backLabel="بازگشت به سفارش‌های من" stagger animationDelay={buyerAnimationDelay} footer={buyerStatus === "shipping" && (
               <button type="button" className="pindo-review-flow__primary" onClick={() => {
-                if (!receiptDeadline) {
-                  setReceiptDeadlines((previous) => ({ ...previous, [order.id]: Date.now() + confirmationWindow }));
+                if (!buyerDeadline) {
+                  setReceiptDeadlines((previous) => ({ ...previous, [buyerOrder.id]: Date.now() + confirmationWindow }));
                   return;
                 }
-                setDeliveryStatuses((previous) => ({ ...previous, [order.id]: "delivered" }));
-                setReviewOrderId(order.id);
-              }}>{receiptDeadline ? "تأیید دریافت سفارش" : "بسته به دستم رسید"}</button>
+                setDeliveryStatuses((previous) => ({ ...previous, [buyerOrder.id]: "delivered" }));
+                setReviewOrderId(buyerOrder.id);
+              }}>{buyerDeadline ? "تأیید دریافت سفارش" : "بسته به دستم رسید"}</button>
             )}>
-              {!canceled && <OrderProgress stages={buyerStages.map(([title]) => title)} current={sellerStage} label="پیشرفت خرید" animationDelay={buyerAnimationDelay} />}
-              <Fragment key={status}>
-              <OrderInfo order={order} />
+              {!buyerCanceled && <OrderProgress stages={buyerStages.map(([title]) => title)} current={buyerStage} label="پیشرفت خرید" animationDelay={buyerAnimationDelay} />}
+              <Fragment key={buyerStatus}>
+              <OrderInfo order={buyerOrder} />
               <section className="pindo-seller-flow__panel pindo-dispatch-status" aria-live="polite">
                 <div className="pindo-seller-flow__tracking-head">
-                  <h3><BuyerStatusIcon size={20} aria-hidden="true" /> {canceled ? "سفارش لغو شد" : receiptDeadline ? "در انتظار تأیید دریافت" : buyerTitle}</h3>
+                  <h3><BuyerStatusIcon size={20} aria-hidden="true" /> {buyerCanceled ? "سفارش لغو شد" : buyerDeadline ? "در انتظار تأیید دریافت" : buyerTitle}</h3>
                 </div>
-                <p>{canceled ? "فروشنده سفارش را قبل از ارسال لغو کرد." : receiptDeadline ? "از زمان تحویل، ۲۴ ساعت فرصت داری دریافت را تأیید کنی. بعد از پایان مهلت، دریافت خودکار تأیید می‌شود." : buyerNote}</p>
-                {receiptDeadline && <ReceiptCountdown deadline={receiptDeadline} />}
-                {reviews[order.id] && <small role="status">تجربهٔ خریدت ثبت شد.</small>}
+                <p>{buyerCanceled ? "فروشنده سفارش را قبل از ارسال لغو کرد." : buyerDeadline ? "از زمان تحویل، ۲۴ ساعت فرصت داری دریافت را تأیید کنی. بعد از پایان مهلت، دریافت خودکار تأیید می‌شود." : buyerNote}</p>
+                {buyerOrder.dispatchSlot && buyerStatus === "preparing" && <p className="pindo-seller-dispatch-time"><strong>زمان ارسال</strong><span>{formatDispatchSlot(buyerOrder.dispatchSlot)}</span></p>}
+                {buyerDeadline && <ReceiptCountdown deadline={buyerDeadline} />}
+                {reviews[buyerOrder.id] && <small role="status">تجربهٔ خریدت ثبت شد.</small>}
               </section>
               </Fragment>
-            </SellerScreen>}
+            </SellerScreen>)}
           </PhoneFrame>
         </div>
       </div>

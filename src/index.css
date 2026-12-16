@@ -754,6 +754,35 @@ html.dark .cta-pulse::after {
   }
 }
 
+html.dark .card-hover-ring {
+  position: relative;
+  isolation: isolate;
+}
+
+html.dark .card-hover-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 12%, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%) 65%, transparent);
+  opacity: 0;
+  transition: opacity .55s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+
+html.dark .card-hover-ring:hover::before,
+html.dark .card-hover-ring:focus-visible::before { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.dark .card-hover-ring::before { transition: none; }
+}
+
+html.dark .card-hover-ring:hover {
+  border-color: rgb(255 255 255 / 5%);
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 5%);
+}
+
 @utility btn-instagram {
   --instagram-ring-start: #fdba74;
   --instagram-ring-end: #f9a8d4;

@@ -49,7 +49,12 @@ export default function ProjectTeam({ id }) {
             "--avatar-color": ["#e8c99a", "#9ab0d9", "#d9b4d7", "#9dc9b9", "#e7ae9c", "#b8ca95"][person.portrait],
             "--portrait-top": person.image === aliPortrait ? "9px" : undefined,
           }}>
-            <span className="cs-project-team__crop"><span className="cs-project-team__portrait" style={person.image ? { backgroundImage: `url(${person.image})`, backgroundSize: person.imageSize ?? "100% 100%", backgroundPosition: person.imagePosition ?? "center" } : id === "bitpin-deposit" || person.bitpinPortrait ? { backgroundImage: `url(${bitpinPortraits})`, backgroundSize: "200% 200%", backgroundPosition: `${(person.portrait % 2) * 100}% ${Math.floor(person.portrait / 2) * 100}%` } : { backgroundImage: `url(${portraits})`, backgroundPosition: `${(person.portrait % 3) * 50}% ${Math.floor(person.portrait / 3) * 100}%` }} /></span>
+            <span className="cs-project-team__crop"><span className="cs-project-team__portrait" style={person.image ? { backgroundImage: `url(${person.image})`, backgroundSize: person.imageSize ?? "100% 100%", backgroundPosition: person.imagePosition ?? "center" } : id === "bitpin-deposit" || person.bitpinPortrait ? { backgroundImage: `url(${bitpinPortraits})`, backgroundSize: "200% 200%", backgroundPosition: `${(person.portrait % 2) * 100}% ${Math.floor(person.portrait / 2) * 100}%` } : { backgroundImage: `url(${portraits})`, backgroundPosition: `${(person.portrait % 3) * 50}% ${Math.floor(person.portrait / 3) * 100}%` }}>
+              {<>
+                <span className="cs-project-team__neck" />
+                <span className="cs-project-team__head" />
+              </>}
+            </span></span>
             <AvatarGroupTooltip className="cs-project-team__tooltip">
               <AvatarGroupTooltipArrow className="cs-project-team__arrow" />
               <strong>{person.name}</strong><span>{person.role}</span>

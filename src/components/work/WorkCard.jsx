@@ -1,6 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "@phosphor-icons/react";
-import { ICON_WEIGHT } from "../ui/icons.js";
 
 import { prefetchWork } from "../../routes/pageLoaders.js";
 
@@ -42,6 +40,7 @@ export default function WorkCard({
   href,
   external,
   image,
+  Thumbnail,
   imageSrcSet,
   imageSizes,
   comingSoon = false,
@@ -49,14 +48,14 @@ export default function WorkCard({
 }) {
   const cardClass = comingSoon
     ? "flex h-full flex-col rounded-2xl border border-zinc-200 bg-[color:var(--color-background-primary)] p-1.5"
-    : "card-hover-ring group flex h-full flex-col rounded-2xl border border-zinc-200 bg-[color:var(--color-background-primary)] p-1.5 no-underline";
+    : "card-hover-ring group flex h-full flex-col rounded-2xl border border-zinc-200 dark:border-transparent bg-[color:var(--color-background-primary)] p-1.5 no-underline";
 
   const content = (
     <>
       <div
-        className={`relative w-full shrink-0 overflow-hidden rounded-xl bg-[color:var(--color-background-secondary)] ${imageClassName}`}
+        className={`relative w-full shrink-0 ${Thumbnail ? "" : "overflow-hidden rounded-xl bg-[color:var(--color-background-secondary)]"} ${imageClassName}`}
       >
-        {image ? (
+        {Thumbnail ? <Thumbnail /> : image ? (
           <img
             src={image}
             srcSet={imageSrcSet}
@@ -77,16 +76,9 @@ export default function WorkCard({
             </span>
           </div>
         )}
-        {comingSoon ? (
+        {comingSoon && (
           <span className="absolute right-2 top-2 rounded-full bg-zinc-900/90 px-2 py-0.5 font-['DM_Sans',ui-sans-serif,sans-serif] text-[9px] lg:text-[10px] font-semibold uppercase tracking-[0.08em] text-white">
             Coming soon
-          </span>
-        ) : (
-          <span
-            className="absolute right-2 top-2 flex h-8 w-8 translate-y-1 items-center justify-center rounded-full bg-white text-zinc-900 opacity-0 shadow-sm transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
-            aria-hidden
-          >
-            <ArrowUpRight className="h-4 w-4" weight={ICON_WEIGHT} />
           </span>
         )}
       </div>

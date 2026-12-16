@@ -190,13 +190,12 @@ html.dark .pindo-invitation__sheet-product small,html.dark .pindo-invitation__sh
 .pindo-home-demo__products { display:flex; gap:10px; padding:2px 16px 16px; overflow:visible; cursor:grab; touch-action:pan-y pinch-zoom; }
 .pindo-home-demo__products:active { cursor:grabbing; }
 .pindo-home-demo__product { flex:0 0 150px; min-width:0; display:grid; overflow:hidden; padding:7px; color:#20242a; background:#f7f7f7; border:1px solid #e8e8e8; border-radius:12px; text-align:right; }
-.pindo-home-demo__product img { box-sizing:border-box; width:100%; aspect-ratio:1.28; object-fit:contain; padding:10px; border-radius:8px; background:#eeeeef; }
+.pindo-home-demo__product img { box-sizing:border-box; width:100%; aspect-ratio:1.28; object-fit:cover; border-radius:8px; }
 .pindo-home-demo__product > span { display:grid; gap:6px; padding:10px 3px 4px; }
 .pindo-home-demo__product strong { min-height:32px; font-size:11px; line-height:1.5; }
 .pindo-home-demo__product small { color:#898989; font-size:10px; }
 .pindo-home-demo__product b { font-size:11px; }
 html.dark .pindo-home-demo__product { color:#eee; background:#171718; border-color:#303032; }
-html.dark .pindo-home-demo__product img { background:#202022; }
 html.dark .pindo-home-demo__product small { color:#a5a5a5; }
 .pindo-home-demo__heading--newest,html.dark .pindo-home-demo__heading--newest { border-top:0; }
 .pindo-home-demo__story > span { background-size:400% 300%; }
@@ -207,11 +206,6 @@ html.dark .pindo-home-demo__product small { color:#a5a5a5; }
 @keyframes pindo-nav-glow { 0%,100% { opacity:.35; transform:scale(.94); } 50% { opacity:.8; transform:scale(1.08); } }
 html.dark .pindo-home-demo__nav { background:rgba(39,39,42,.72); border-color:rgba(255,255,255,.16); box-shadow:0 8px 26px #0006,inset 0 1px 0 #ffffff17; }
 @media (prefers-reduced-motion:reduce) { .pindo-home-demo__nav-add::before { animation:none; } }
-.pindo-home-demo__product img[src*="retro-console"],html.dark .pindo-home-demo__product img[src*="retro-console"] { background-color:#00dae3; }
-.pindo-home-demo__product img[src*="retro-cassette"],html.dark .pindo-home-demo__product img[src*="retro-cassette"] { background-color:#8f7efc; }
-.pindo-home-demo__product img[src*="retro-camera"],html.dark .pindo-home-demo__product img[src*="retro-camera"] { background-color:#f9ac8e; }
-.pindo-home-demo__product img[src*="retro-radio"],html.dark .pindo-home-demo__product img[src*="retro-radio"] { background-color:#d7bfe8; }
-.pindo-home-demo__product img[src*="retro-player"],html.dark .pindo-home-demo__product img[src*="retro-player"] { background-color:#fc8300; }
 .pindo-home-demo__dots button { transition:width .38s cubic-bezier(.22,1,.36,1), background-color .25s ease, transform .38s cubic-bezier(.22,1,.36,1); }
 .pindo-home-demo__dots button.active { transform:scaleY(1.12); }
 @media (prefers-reduced-motion:reduce) { .pindo-home-demo__dots button { transition:none; } }

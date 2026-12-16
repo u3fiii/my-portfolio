@@ -12,6 +12,8 @@ import caseStudiesAnimation from "../../assets/lottie/case-study-analysis.json";
 import Section from "../layout/Section.jsx";
 import JellyRadio from "../ui/JellyRadio.jsx";
 import LottieIcon, { prefersReducedMotion } from "../ui/LottieIcon.jsx";
+import BitpinDepositThumbnail from "../work/BitpinDepositThumbnail.jsx";
+import PindoStackThumbnail from "../work/PindoStackThumbnail.jsx";
 import WorkCard from "../work/WorkCard.jsx";
 import { WORK_CARDS } from "../../content/workCards.js";
 import useDesktopScroll from "../../hooks/useDesktopScroll.js";
@@ -94,6 +96,11 @@ const cardWidth =
  * On desktop, covers shrink with viewport height so two rows of cards plus
  * the header fit one screen on short laptops; more rows simply scroll.
  */
+const projectThumbnails = {
+  "pindo-secure-purchase": PindoStackThumbnail,
+  "bitpin-deposit": BitpinDepositThumbnail,
+};
+
 const COVER_CLASS =
   "aspect-[16/10] lg:aspect-auto lg:h-[clamp(6.5rem,16vh,11rem)]";
 
@@ -265,7 +272,7 @@ export default function Projects() {
                   layout
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={itemTransition}
-                  className={`min-h-0 min-w-0 ${cardWidth}`}
+                  className={`relative min-h-0 min-w-0 hover:z-30 focus-within:z-30 ${cardWidth}`}
                 >
                   <motion.div
                     className="h-full"
@@ -274,7 +281,7 @@ export default function Projects() {
                     initial={desktopScroll ? "hidden" : false}
                     animate={hasEntered || !desktopScroll ? "shown" : "hidden"}
                   >
-                    <WorkCard {...card} imageClassName={COVER_CLASS} imageSizes="(min-width: 1200px) 268px, (min-width: 1024px) 23vw, (min-width: 600px) 46vw, calc(100vw - 62px)" />
+                    <WorkCard {...card} Thumbnail={projectThumbnails[card.id]} imageClassName={COVER_CLASS} imageSizes="(min-width: 1200px) 268px, (min-width: 1024px) 23vw, (min-width: 600px) 46vw, calc(100vw - 62px)" />
                   </motion.div>
                 </motion.li>
               ))}

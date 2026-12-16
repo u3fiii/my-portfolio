@@ -37,8 +37,6 @@
   --pindo-gold-tint: #fff3cc;
   --pindo-gold-ink: #7a5a00;
   --pindo-thumb: #e3e0da;
-  --pindo-thumb-green: #e6eae2;
-  --pindo-thumb-ink: #74684f;
   --pindo-success: #1a9e5c;
   --pindo-verified: #3b82f6;
 }
@@ -55,8 +53,6 @@ html.dark .pindo-screen {
   --pindo-gold-tint: #3b301b;
   --pindo-gold-ink: #f1cb75;
   --pindo-thumb: #38332c;
-  --pindo-thumb-green: #2d3630;
-  --pindo-thumb-ink: #d6c5a6;
   --pindo-success: #6bcc9b;
   --pindo-verified: #8eb9fa;
 }
@@ -1117,7 +1113,7 @@ html:not(.dark) .pindo-address-flow__footer button[data-demo-pressed] { animatio
 .pindo-address-map__zoom button:disabled { opacity:.3; cursor:default; }
 .pindo-address-map__zoom button:focus-visible { outline:2px solid var(--pindo-selection); outline-offset:-3px; }
 
-.pindo-checkout-product-image { display:block; width:44px; height:44px; flex:none; object-fit:cover; border-radius:9px; background:var(--pindo-thumb); }
+.pindo-checkout-product-image { display:block; width:44px; height:44px; flex:none; object-fit:cover; border-radius:9px; }
 .pindo-checkout-products > div + div { margin-top:8px; padding-top:14px; }
 
 
@@ -1307,7 +1303,6 @@ html.dark .pindo-address-confirm .pindo-screen__status, html.dark .pindo-address
 
 .pindo-address-checkout .pindo-paybar > button { border:0; border-radius:12px; cursor:pointer; }
 
-.pindo-product-photo img { object-fit:contain; background:#ffa48c; }
 .pindo-product-action button[data-demo-pressed] { animation:pindo-add-cart-bounce .7s cubic-bezier(.22,1,.36,1) both; }
 .pindo-product-action button[data-demo-pressed] span { display:inline-block; animation:pindo-add-cart-label .7s .04s cubic-bezier(.22,1,.36,1) both; }
 .pindo-product-action button:active { transform:scale(.97); }
@@ -1598,7 +1593,7 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
 .pindo-journey-demo[data-phase] .pindo-shop-cart--legacy.pindo-shop-cart--added > span { animation:none; }
 .pindo-shop-cart--legacy.pindo-shop-cart--added::after { display:none; }
 .pindo-product-related__list[data-dragging] { scroll-snap-type:none; scroll-behavior:auto; }
-.pindo-product-action__primary { position:relative; }
+.pindo-product-action__primary { position:relative; display:grid; place-items:center; text-align:center; }
 .pindo-product-action__ripple { position:absolute; width:220%; aspect-ratio:1; border-radius:50%; pointer-events:none; background:currentColor; animation:pindo-button-ripple .58s cubic-bezier(.22,1,.36,1) both; }
 .pindo-product-related__all { display:inline-flex; align-items:center; gap:3px; border:0; padding:4px 0; color:#e4a300; background:transparent; font-family:inherit; font-size:11px; font-weight:700; line-height:1.4; cursor:pointer; }
 .pindo-product-related__all:hover { color:#ffbb00; }
@@ -1619,10 +1614,6 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
  100% { opacity:1; transform:translateY(0) scale(1); }
 }
 @media (prefers-reduced-motion:reduce) { .pindo-shop-cart--added:has(.pindo-shop-cart__lottie) > span { animation:none; } }
-.pindo-product-action__view-cart { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
-.pindo-product-action__basket-icon { width:21px; height:21px; color:#171717; pointer-events:none; }
-.pindo-product-action__basket-icon svg [fill]:not([fill="none"]) { fill:currentColor !important; }
-.pindo-product-action__basket-icon svg [stroke]:not([stroke="none"]) { stroke:currentColor !important; }
 .pindo-product-action__primary[data-cart-ready] { animation:pindo-product-action-glow 1s ease-out both; }
 @keyframes pindo-product-action-glow { 0%,100% { box-shadow:0 0 0 rgba(255,187,0,0); } 38% { box-shadow:0 0 17px rgba(255,187,0,.32); } 70% { box-shadow:0 0 9px rgba(255,187,0,.14); } }
 @media (prefers-reduced-motion:reduce) { .pindo-product-action__primary[data-cart-ready] { animation:none; } }
@@ -1657,15 +1648,9 @@ html.dark .pindo-secure-badge__icon { filter:drop-shadow(0 0 4px rgba(67,154,255
 .pindo-shipment-card__delivery-icon { color:var(--pindo-muted); background:color-mix(in srgb,var(--pindo-ink) 7%,transparent); }
 .pindo-shipment-cart__scroll > .pindo-card,
 .pindo-shipment-cart__scroll .pindo-shipment-card { background:color-mix(in srgb,var(--pindo-surface) 35%,var(--pindo-bg)); border-color:color-mix(in srgb,var(--pindo-ink) 7%,transparent); }
-.pindo-product-related__card img { box-sizing:border-box; padding:10px; object-fit:contain; background:color-mix(in srgb, var(--pindo-ink) 5%, var(--pindo-bg)); }
-.pindo-product-related__card img[src*="retro-console"] { background-color:#00dae3; }
-.pindo-product-related__card img[src*="retro-cassette"] { background-color:#8f7efc; }
-.pindo-product-related__card img[src*="retro-camera"] { background-color:#f9ac8e; }
-.pindo-product-related__card img[src*="retro-radio"] { background-color:#d7bfe8; }
-.pindo-product-related__card img[src*="retro-player"] { background-color:#fc8300; }
-.pindo-product-related__card img[src*="retro-tv"] { background-color:#33999f; }
+.pindo-product-related__card img { object-fit:cover; }
 .pindo-product-card__artwork { width:100%; aspect-ratio:1.28; border-radius:8px; background-size:300% 200%; background-repeat:no-repeat; }
-.pindo-product-photo__art { width:100%; height:100%; background-position:center; background-size:cover; background-repeat:no-repeat; }
+.pindo-product-photo__frame .pindo-product-photo__art { display:block; width:100%; height:100%; object-fit:cover; transform:none; pointer-events:none; user-select:none; }
 .pindo-product-photo__art[data-active] { animation:pindo-photo-zoom 3s cubic-bezier(.16,1,.3,1) both; }
 @media (prefers-reduced-motion:reduce) { .pindo-product-photo__art[data-active] { animation:none; } }
 [data-mockup-expanded] .pindo-product-photo__art[data-active] { animation:none; transform:none; }
@@ -1728,3 +1713,25 @@ html.dark .pindo-radar-toggle { --pindo-radar-accent:#82aef5; }
   border-radius:50%;
 }
 .pindo-radar-toggle[aria-checked="true"] .pindo-radar-toggle__dot { color:var(--pindo-radar-accent); background:currentColor; }
+
+.pindo-dispatch-schedule__trigger { display:flex; align-items:center; gap:9px; width:100%; min-height:42px; padding:8px 10px; text-align:start; border:1px solid var(--pindo-line); border-radius:10px; background:color-mix(in srgb, var(--pindo-surface) 45%, var(--pindo-bg)); color:var(--pindo-ink); cursor:pointer; }
+.pindo-dispatch-schedule__trigger > span { display:grid; gap:3px; flex:1; }
+.pindo-dispatch-schedule__trigger small { color:var(--pindo-muted); }
+.pindo-dispatch-schedule__trigger svg { flex:none; }
+.pindo-shipment-card .pindo-dispatch-schedule__trigger { margin-top:10px; }
+.pindo-dispatch-schedule__overlay { position:absolute; inset:0; z-index:12; display:grid; align-items:end; }
+.pindo-dispatch-schedule__scrim { position:absolute; inset:0; background:#0008; }
+.pindo-dispatch-schedule__sheet { position:relative; display:grid; gap:14px; padding:18px 16px 16px; outline:none; border:1px solid var(--pindo-line); border-radius:22px 22px 0 0; background:var(--pindo-bg); color:var(--pindo-ink); }
+.pindo-dispatch-schedule__heading { display:flex; align-items:center; justify-content:space-between; }
+.pindo-dispatch-schedule__heading h2 { font-size:17px; font-weight:700; }
+.pindo-dispatch-schedule__heading button { display:grid; place-items:center; width:32px; height:32px; border-radius:8px; background:var(--pindo-surface); cursor:pointer; }
+.pindo-dispatch-schedule__sheet p { color:var(--pindo-muted); font-size:13px; }
+.pindo-dispatch-schedule__days, .pindo-dispatch-schedule__slots { display:grid; gap:7px; }
+.pindo-dispatch-schedule__days { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.pindo-dispatch-schedule__slots { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pindo-dispatch-schedule__days button, .pindo-dispatch-schedule__slots button { display:grid; place-items:center; gap:3px; min-height:42px; padding:6px; border:1px solid var(--pindo-line); border-radius:9px; background:var(--pindo-surface); font-size:13px; cursor:pointer; }
+.pindo-dispatch-schedule__days small { color:var(--pindo-muted); }
+.pindo-dispatch-schedule__slots button { display:flex; justify-content:center; gap:6px; }
+.pindo-dispatch-schedule__sheet button[aria-pressed="true"] { border-color:#ffbb00; background:var(--pindo-gold-tint); }
+.pindo-dispatch-schedule__save { min-height:46px; border-radius:10px; background:#ffbb00; color:#171400; font-weight:700; cursor:pointer; }
+.pindo-dispatch-schedule__save:disabled { opacity:.45; cursor:default; }

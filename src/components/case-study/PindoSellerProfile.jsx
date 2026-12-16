@@ -1,8 +1,10 @@
+import { formatDispatchSlot } from "../mockups/PindoDispatchSchedule.jsx";
 import { useId, useState } from "react";
-import { ArrowRight, Bag, CaretLeft, CheckCircle, Heart, MapPin, Moped, Package, PencilSimple, SignOut, Storefront, Wallet, XCircle } from "@phosphor-icons/react";
+import { ArrowRight, Bag, CaretLeft, CheckCircle, CreditCard, Heart, MapPin, Moped, Package, PencilSimple, Plus, Receipt, SignOut, Storefront, Wallet, XCircle } from "@phosphor-icons/react";
 import { StatusBar } from "../mockups/PhoneFrame.jsx";
 import PindoBottomNav from "./PindoBottomNav.jsx";
-import portraits from "../../assets/illustrations/pindo-story-portraits.png";
+import buyerPortrait from "../../assets/illustrations/pindo-cover-buyer.jpg";
+import sellerPortrait from "../../assets/illustrations/pindo-cover-profiles.jpg";
 import camera from "../../assets/pindo-products/retro-camera.png";
 import cassette from "../../assets/pindo-products/retro-cassette.jpg";
 import consoleImage from "../../assets/pindo-products/retro-console.jpg";
@@ -53,11 +55,11 @@ const saleDetails = {
   settled: { label: "واریز انجام شد", icon: Wallet, caption: "مبلغ واریزشده" },
 };
 
-function SellerSales({ deliveryStatuses, selected, onOrderSelect }) {
+function SellerSales({ saleOrders, now, deliveryStatuses, selected, onOrderSelect }) {
   const id = useId();
   const [activeTab, setActiveTab] = useState(0);
   const tab = salesTabs[activeTab];
-  const visibleOrders = orders.filter((order) => tab.statuses.includes(getSaleStatus(order, deliveryStatuses)));
+  const visibleOrders = saleOrders.filter((order) => tab.statuses.includes(getSaleStatus(order, deliveryStatuses)));
 
   function handleTabKey(event) {
     const destinations = {
@@ -76,15 +78,16 @@ function SellerSales({ deliveryStatuses, selected, onOrderSelect }) {
   function renderOrder(order) {
     const status = getSaleStatus(order, deliveryStatuses);
     const { label, icon: Icon, caption } = saleDetails[status];
-    const orderIndex = orders.indexOf(order);
+    const orderIndex = saleOrders.indexOf(order);
+    const due = status === "preparing" && order.dispatchSlot?.start <= now;
     const content = <>
       <span className="pindo-seller-sales__card-top">
         <OrderInfo order={order} />
         {onOrderSelect && <CaretLeft size={16} aria-hidden="true" />}
       </span>
       <span className="pindo-seller-sales__card-meta">
-        <span className="pindo-seller-sales__status" data-status={status}>
-          <Icon size={16} aria-hidden="true" />{label}
+        <span className="pindo-seller-sales__status" data-status={due ? "dispatch-due" : status}>
+          <Icon size={16} aria-hidden="true" />{due ? "موعد ارسال" : label}
         </span>
         <span className="pindo-seller-sales__value">
           <small>{caption}</small>
@@ -92,6 +95,7 @@ function SellerSales({ deliveryStatuses, selected, onOrderSelect }) {
           {status === "settled" && <small>{order.eventDate}</small>}
         </span>
       </span>
+      {status === "preparing" && order.dispatchSlot && <small className="pindo-seller-dispatch-time" data-due={due || undefined}>{formatDispatchSlot(order.dispatchSlot)}</small>}
     </>;
     return onOrderSelect ? (
       <button key={order.id} type="button" className="pindo-seller-sales__card"
@@ -140,44 +144,133 @@ export function OrderInfo({ order }) {
 }
 
 const initialAccount = { name: "آرش نادری", phone: "۰۹۱۲ ۵۸۳ ۷۴۲۶" };
+const buyerAccount = { name: "سارا ک.", phone: "۰۹۱۲ ۰۰۰ ۰۰۰۰" };
+export const pastBuyerOrder = { id: "۴۷۵۱۳", name: orders[0].name, image: camera, status: "delivered" };
+const buyerOrderLabels = {
+  preparing: "در انتظار ارسال",
+  shipping: "در مسیر تحویل",
+  delivered: "تحویل داده شد",
+  settled: "تکمیل شد",
+  canceled: "لغو شد",
+};
 const accountItems = [
   { id: "listings", label: "آگهی‌های من", icon: Storefront },
   { id: "sales", label: "فروش‌های من", icon: Package },
   { id: "purchases", label: "سفارش‌های من", icon: Bag },
+  { id: "finance", label: "مالی", icon: Wallet },
   { id: "favorites", label: "موردعلاقه‌ها", icon: Heart },
   { id: "addresses", label: "آدرس‌های من", icon: MapPin },
 ];
 
-export default function PindoSellerProfile({ home, initialPage = "profile", deliveryStatuses, selected, onOrderSelect }) {
-  const [detail, setDetail] = useState(null);
-  const [account, setAccount] = useState(initialAccount);
+const sampleCards = [
+  { id: "sample-1", lastFour: "۴۸۲۱", bank: "بانک ملت" },
+  { id: "sample-2", lastFour: "۷۳۱۹", bank: "بانک سامان" },
+  { id: "sample-3", lastFour: "۲۶۵۰", bank: "بانک ملی" },
+];
+
+function SellerTransactions({ saleOrders, deliveryStatuses }) {
+  const transactions = saleOrders.filter((order) => order.amount &&
+    ["delivered", "settled"].includes(getSaleStatus(order, deliveryStatuses)));
+  return transactions.length ? <ul className="pindo-seller-finance__list" aria-label="تراکنش‌های فروش">
+    {transactions.map((order) => {
+      const paid = getSaleStatus(order, deliveryStatuses) === "settled";
+      return <li key={order.id} className="pindo-seller-flow__panel pindo-seller-finance__transaction">
+        <h3><Receipt size={17} aria-hidden="true" />{order.name}</h3>
+        <div><small>سفارش {order.id}{order.eventDate && ` · ${order.eventDate}`}</small><strong>{order.amount} تومان</strong></div>
+        <span data-paid={paid || undefined}>{paid ? "واریز شد" : "در انتظار تسویه"}</span>
+      </li>;
+    })}
+  </ul> : <p className="pindo-seller-flow__panel">هنوز تراکنشی برای فروش‌ها ثبت نشده.</p>;
+}
+
+export default function PindoSellerProfile({ home, initialPage = "profile", saleOrders = orders, now = Date.now(), deliveryStatuses, selected, onOrderSelect, buyerPage, onBuyerPageChange, buyerOrders, onBuyerOrderSelect }) {
+  const isBuyer = !!onBuyerPageChange;
+  const [sellerDetail, setSellerDetail] = useState(null);
+  const detail = isBuyer ? buyerPage : sellerDetail;
+  const setDetail = isBuyer ? onBuyerPageChange : setSellerDetail;
+  const [cards, setCards] = useState([]);
+  const [cardDraft, setCardDraft] = useState("");
+  const availableCards = sampleCards.filter((card) => !cards.includes(card));
+  const [account, setAccount] = useState(isBuyer ? buyerAccount : initialAccount);
   const [signedIn, setSignedIn] = useState(true);
   const [sellerPage, setSellerPage] = useState(initialPage);
 
-  const pendingCount = orders.filter((order) => getSaleStatus(order, deliveryStatuses) === "preparing").length;
+  const pendingCount = saleOrders.filter((order) => getSaleStatus(order, deliveryStatuses) === "preparing").length;
   const returnToProfile = () => setDetail(null);
   const title = accountItems.find(({ id }) => id === detail)?.label ??
-    (detail === "edit" ? "ویرایش پروفایل" : detail === "logout" ? "خروج از حساب" : "پروفایل");
+    (detail === "transactions" ? "تراکنش‌ها" : detail === "add-card" ? "افزودن کارت بانکی" : detail === "edit" ? "ویرایش پروفایل" : detail === "logout" ? "خروج از حساب" : "پروفایل");
+
+  if (buyerPage === "tracking") return null;
 
   return (
     <div className="pindo-seller-flow__main" dir="rtl" lang="fa">
       {sellerPage === "home" ? home : (
-        <SellerScreen key={detail ?? "profile"} profile={!detail} title={title} onBack={detail ? returnToProfile : undefined}>
-          {detail === "sales" && <SellerSales deliveryStatuses={deliveryStatuses} selected={selected} onOrderSelect={onOrderSelect} />}
+        <SellerScreen key={detail ?? "profile"} profile={!detail} title={title} onBack={detail ? () => {
+          if (detail === "add-card" || detail === "transactions") setDetail("finance");
+          else returnToProfile();
+        } : undefined}>
+          {detail === "sales" && <SellerSales saleOrders={saleOrders} now={now} deliveryStatuses={deliveryStatuses} selected={selected} onOrderSelect={onOrderSelect} />}
           {detail === "listings" && orders.slice(0, 2).map((order) => (
             <div className="pindo-seller-flow__panel pindo-seller-flow__listing" key={order.id}>
               <img src={order.image} alt="" /><strong>{order.name}</strong>
             </div>
           ))}
-          {detail === "purchases" && <div className="pindo-seller-flow__panel">
-            <OrderInfo order={{ id: "۴۷۵۱۳", name: orders[0].name, image: camera }} />
-            <small>تحویل داده شد</small>
-          </div>}
+          {detail === "purchases" && (isBuyer ? (
+            <ul className="pindo-buyer-orders" aria-label="سفارش‌های من">
+              {buyerOrders.map((order) => (
+                <li key={order.id}>
+                  <button type="button" className="pindo-seller-flow__panel pindo-buyer-orders__item" onClick={() => onBuyerOrderSelect(order)}>
+                    <OrderInfo order={order} />
+                    <span className="pindo-buyer-orders__status">
+                      <small>{buyerOrderLabels[getSaleStatus(order, deliveryStatuses)]}</small>
+                      <CaretLeft size={15} aria-hidden="true" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : <div className="pindo-seller-flow__panel">
+            <OrderInfo order={pastBuyerOrder} />
+            <small>{buyerOrderLabels.delivered}</small>
+          </div>)}
           {detail === "favorites" && <p className="pindo-seller-flow__panel">هنوز آگهی‌ای ذخیره نکرده‌ای.</p>}
           {detail === "addresses" && <div className="pindo-seller-flow__panel">
             <h3><MapPin size={18} aria-hidden="true" /> خانه</h3>
             <p>تهران، خیابان پیروزی، کوچه نیلوفر، پلاک ۱۲</p>
           </div>}
+          {detail === "finance" && <>
+            <section className="pindo-seller-flow__panel">
+              <h3><CreditCard size={19} aria-hidden="true" /> کارت‌های بانکی</h3>
+              {cards.length ? <ul className="pindo-seller-finance__list" aria-label="کارت‌های ثبت‌شده">
+                {cards.map((card) => <li key={card.id} className="pindo-seller-finance__card">
+                  <strong>{card.bank}</strong><bdi dir="ltr">•••• {card.lastFour}</bdi>
+                </li>)}
+              </ul> : <p>هنوز کارت بانکی اضافه نکردی.</p>}
+              {availableCards.length > 0 && <button type="button" className="pindo-seller-finance__action" onClick={() => {
+                setCardDraft("");
+                setDetail("add-card");
+              }}><Plus size={18} aria-hidden="true" /> افزودن کارت بانکی</button>}
+            </section>
+            {!isBuyer && <button type="button" className="pindo-seller-finance__action" onClick={() => setDetail("transactions")}><Receipt size={18} aria-hidden="true" /> تراکنش‌ها <CaretLeft size={15} aria-hidden="true" /></button>}
+          </>}
+          {detail === "add-card" && <form className="pindo-seller-flow__panel pindo-seller-flow__edit-form" onSubmit={(event) => {
+            event.preventDefault();
+            const card = availableCards.find(({ id }) => id === cardDraft);
+            if (!card) return;
+            setCards((current) => [...current, card]);
+            setDetail("finance");
+          }}>
+            <p>برای پیش‌نمایش، یکی از کارت‌های نمونه را انتخاب کن.</p>
+            <fieldset className="pindo-seller-finance__list">
+              <legend className="sr-only">کارت بانکی نمونه</legend>
+              {availableCards.map((card) => <label key={card.id} className="pindo-seller-finance__choice">
+                <input type="radio" name="sample-card" value={card.id} checked={cardDraft === card.id} onChange={() => setCardDraft(card.id)} />
+                <span>{card.bank}</span><bdi dir="ltr">•••• {card.lastFour}</bdi>
+              </label>)}
+            </fieldset>
+            <button type="submit" className="pindo-review-flow__primary" disabled={!cardDraft}>ثبت کارت</button>
+          </form>}
+          {detail === "transactions" && <SellerTransactions saleOrders={saleOrders} deliveryStatuses={deliveryStatuses} />}
           {detail === "edit" && <form className="pindo-seller-flow__panel pindo-seller-flow__edit-form" onSubmit={(event) => {
             event.preventDefault();
             const fields = new FormData(event.currentTarget);
@@ -200,7 +293,7 @@ export default function PindoSellerProfile({ home, initialPage = "profile", deli
           </div>}
           {!detail && (signedIn ? <>
             <div className="pindo-seller-flow__profile">
-              <span className="pindo-seller-flow__avatar" style={{ backgroundImage: `url(${portraits})` }} aria-hidden="true" />
+              <span className="pindo-seller-flow__avatar" style={{ backgroundImage: `url(${isBuyer ? buyerPortrait : sellerPortrait})`, backgroundSize: isBuyer ? "cover" : undefined, backgroundPosition: isBuyer ? "center" : undefined }} aria-hidden="true" />
               <div className="pindo-seller-flow__identity">
                 <h2>{account.name}</h2>
                 <small><bdi dir="ltr">{account.phone}</bdi></small>
@@ -210,7 +303,7 @@ export default function PindoSellerProfile({ home, initialPage = "profile", deli
               </button>
             </div>
             <ul className="pindo-seller-flow__account-menu" aria-label="امکانات حساب" data-pindo-stagger>
-              {accountItems.map(({ id, label, icon: Icon }) => (
+              {accountItems.filter(({ id }) => !isBuyer || id !== "sales").map(({ id, label, icon: Icon }) => (
                 <li key={id}>
                   <button type="button" onClick={() => setDetail(id)}>
                     <span className="pindo-seller-flow__tile-icon"><Icon size={20} aria-hidden="true" /></span>

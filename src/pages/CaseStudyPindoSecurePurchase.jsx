@@ -11,6 +11,7 @@ import PindoCartAccess from "../components/case-study/PindoCartAccess.jsx";
 import PindoAddressSolution from "../components/case-study/PindoAddressSolution.jsx";
 import PindoShipmentSolution from "../components/case-study/PindoShipmentSolution.jsx";
 import PindoReviewFlow from "../components/case-study/PindoReviewFlow.jsx";
+import PindoPurchaseCover from "../components/case-study/PindoPurchaseCover.jsx";
 import PindoSellerFlow from "../components/case-study/PindoSellerFlow.jsx";
 
 const checkoutStages = [
@@ -41,14 +42,23 @@ function handlePindoButtonFeedback(event) {
   button.animate([{ scale: "1" }, { scale: ".96", offset: .28 }, { scale: "1.015", offset: .72 }, { scale: "1" }], { duration: 380, easing: "cubic-bezier(.22, 1, .36, 1)" });
 }
 
-function ResettableDemo({ figure: Figure }) {
+function ResettableDemo({ figure: Figure, ...props }) {
   const [resetKey, setResetKey] = useState(0);
   return <PhoneResetContext.Provider value={() => setResetKey((key) => key + 1)}>
-    <Figure key={resetKey} />
+    <Figure key={resetKey} {...props} />
   </PhoneResetContext.Provider>;
 }
 
 export default function CaseStudyPindoSecurePurchase() {
+  const [purchases, setPurchases] = useState([]);
+  function recordPurchase(shipments) {
+    setPurchases((current) => [...current, ...shipments.map((item, index) => ({
+      ...item,
+      id: (48214 + current.length + index).toLocaleString("fa-IR", { useGrouping: false }),
+      buyer: "خریدار نمونه",
+      status: "preparing",
+    }))]);
+  }
   return (
     <PhoneDragScrollContext.Provider value={true}>
     <div className="pindo-case-study" onClickCapture={handlePindoButtonFeedback}>
@@ -58,13 +68,9 @@ export default function CaseStudyPindoSecurePurchase() {
       title="Making Secure Purchase clearer for buyers"
       deck="We measured how many buyers went from adding an item to paying, investigated where they stopped, and redesigned three parts of checkout."
       role="Lead Product Designer · Pindo"
-      cover={{
-        src: "/images/work/scenes/secure-purchase-1536.webp",
-        srcSet: "/images/work/scenes/secure-purchase-384.webp 384w, /images/work/scenes/secure-purchase.webp 768w, /images/work/scenes/secure-purchase-1536.webp 1536w",
-        alt: "A package and a coin kept apart until the buyer confirms the order",
-        width: 1536,
-        height: 864,
-      }}
+      cover={{ node: <PindoPurchaseCover /> }}
+      hideByline
+      groupProjectDetails
       meta={[
         ["Role", "Lead Product Designer"],
         ["Timeframe", "Apr – Jun 2023 · 2 months"],
@@ -102,14 +108,14 @@ export default function CaseStudyPindoSecurePurchase() {
 
       <Chapter title="Designing for the three checkout drops" nav="Checkout redesign">
         <P>Each before-and-after demo targets a specific transition in the funnel.</P>
-        <ResettableDemo figure={PindoCartAccess} />
-        <ResettableDemo figure={PindoAddressSolution} />
-        <ResettableDemo figure={PindoShipmentSolution} />
+        <ResettableDemo figure={PindoCartAccess} stages={checkoutStages} onPurchase={recordPurchase} />
+        <ResettableDemo figure={PindoAddressSolution} stages={checkoutStages} onPurchase={recordPurchase} />
+        <ResettableDemo figure={PindoShipmentSolution} stages={checkoutStages} onPurchase={recordPurchase} />
       </Chapter>
 
       <Chapter title="After payment" nav="Fulfilment & reviews">
         <P>The redesign also made the next action visible after checkout. Sellers can record dispatch, buyers can track and confirm receipt, and buyers can share an optional review once they confirm delivery.</P>
-        <ResettableDemo figure={PindoSellerFlow} />
+        <ResettableDemo figure={PindoSellerFlow} purchases={purchases} />
         <ResettableDemo figure={PindoReviewFlow} />
       </Chapter>
 

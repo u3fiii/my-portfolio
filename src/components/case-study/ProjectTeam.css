@@ -4,7 +4,7 @@
 .cs-project-team__heading { margin-top: 9px; color: var(--color-zinc-900); font: 500 18px/1.35 var(--font-case-ui); }
 .cs-project-team__avatars { display: flex; align-items: center; flex: none; padding: 10px 0; }
 .cs-project-team__avatars > div + div { margin-left: -10px; }
-.cs-project-team__avatar { position: relative; width: 41px; height: 41px; border: 2.5px solid var(--page-bg); border-radius: 50%; background: var(--avatar-color); outline: none; cursor: default; }
+.cs-project-team__avatar { --team-head-turn: -4deg; --team-neck-turn: -1.5deg; position: relative; width: 41px; height: 41px; border: 2.5px solid var(--page-bg); border-radius: 50%; background: var(--avatar-color); outline: none; cursor: default; }
 .cs-project-team__avatar:focus-visible { outline: 2px solid var(--color-zinc-700); outline-offset: 3px; }
 .cs-project-team__crop { position: absolute; inset: -14px 0 0; overflow: hidden; clip-path: path("M 0 0 H 36 V 32 A 18 18 0 0 1 0 32 Z"); }
 .cs-project-team__portrait { position: absolute; top: var(--portrait-top, 11px); left: 50%; display: block; width: 49px; height: 49px; margin-left: -24.5px; background-size: 300% 200%; background-repeat: no-repeat; transform-origin: 50% 100%; transition: transform 300ms cubic-bezier(.2, 1.4, .4, 1); }
@@ -23,3 +23,64 @@
   .cs-facts:has(+ .cs-project-team) .cs-fact-card dd { grid-column: 2; }
 }
 @media (max-width: 560px) { .cs-project-team { align-items: flex-start; flex-direction: column; gap: 14px; } }
+
+.cs-project-team__neck,
+.cs-project-team__head {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  pointer-events: none;
+}
+
+.cs-project-team__neck {
+  mask-image: linear-gradient(transparent 46%, black 57% 69%, transparent 81%);
+  transform-origin: 50% 73%;
+}
+
+.cs-project-team__head {
+  mask-image: linear-gradient(black 54%, transparent 73%);
+  transform-origin: 50% 62%;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cs-project-team__avatar:hover .cs-project-team__neck { animation: cs-team-neck-settle .42s ease-in-out; }
+  .cs-project-team__avatar:hover .cs-project-team__head { animation: cs-team-head-settle .54s ease-in-out .025s; }
+}
+
+.cs-project-team__avatar:nth-child(3n + 2) { --team-head-turn: 4deg; --team-neck-turn: 1.5deg; }
+.cs-project-team__avatar:nth-child(3n) { --team-head-turn: -2.5deg; --team-neck-turn: 1deg; }
+
+@keyframes cs-team-neck-settle {
+  32% { transform: rotate(var(--team-neck-turn)); }
+  68% { transform: rotate(calc(var(--team-neck-turn) * -.4)); }
+}
+
+@keyframes cs-team-head-settle {
+  28% { transform: translateY(1px) rotate(var(--team-head-turn)); }
+  64% { transform: translateY(-.5px) rotate(calc(var(--team-head-turn) * -.42)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-project-team__avatar { --team-idle-offset: 0s; }
+  .cs-project-team__avatar:nth-child(2) { --team-idle-offset: -2.1s; }
+  .cs-project-team__avatar:nth-child(3) { --team-idle-offset: -4.3s; }
+
+  .cs-project-team__avatar:not(:hover) .cs-project-team__neck {
+    animation: cs-team-neck-idle 6.4s ease-in-out var(--team-idle-offset) infinite;
+  }
+
+  .cs-project-team__avatar:not(:hover) .cs-project-team__head {
+    animation: cs-team-head-idle 6.4s ease-in-out calc(var(--team-idle-offset) + .16s) infinite;
+  }
+}
+
+@keyframes cs-team-neck-idle {
+  0%, 28%, 65%, 100% { transform: none; }
+  46% { transform: translateY(-.5px) rotate(1.2deg); }
+}
+
+@keyframes cs-team-head-idle {
+  0%, 28%, 68%, 100% { transform: none; }
+  44% { transform: translateY(-1.3px) rotate(3deg); }
+  56% { transform: rotate(-1.2deg); }
+}

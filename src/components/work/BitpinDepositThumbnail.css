@@ -1,0 +1,98 @@
+.bitpin-deposit-thumb {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50% 45%;
+}
+
+.bitpin-deposit-thumb .card-swap-slot {
+  pointer-events: none;
+  box-shadow: 0 10px 24px -12px #0005, 0 4px 10px -6px #0004;
+}
+
+html:not(.dark) .bitpin-deposit-thumb .card-swap-slot {
+  box-shadow: 0 8px 20px -12px #0002, 0 3px 8px -6px #0002;
+}
+
+.bitpin-deposit-thumb__receipt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: linear-gradient(145deg, #242427, #111113);
+  color: #f0f0f1;
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
+}
+
+html:not(.dark) .bitpin-deposit-thumb__receipt {
+  background: linear-gradient(145deg, #ffffff, #e9edeb);
+  color: #202b27;
+}
+
+/* A soft neutral veil keeps the rear cards distinct on light surfaces. */
+html:not(.dark) .bitpin-deposit-thumb .card-swap-shade {
+  background: #a4aaa7;
+}
+
+.bitpin-deposit-thumb__icon {
+  display: grid;
+  flex: 0 0 32px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 9px;
+  color: #00c985;
+}
+
+
+
+html:not(.dark) .bitpin-deposit-thumb__icon {
+  color: #00c985;
+}
+
+.bitpin-deposit-thumb__copy { display: grid; gap: 5px; min-width: 0; }
+.bitpin-deposit-thumb__copy > span { font-size: 12px; line-height: 1.25; color: #b6bbb9; }
+.bitpin-deposit-thumb__copy strong { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+
+html:not(.dark) .bitpin-deposit-thumb__copy > span { color: #65746d; }
+
+.bitpin-deposit-thumb__lottie { width: 21px; height: 21px; }
+.bitpin-deposit-thumb__lottie svg [stroke]:not([stroke="none"]) { stroke: currentColor; }
+.bitpin-deposit-thumb__lottie svg [fill]:not([fill="none"]) { fill: currentColor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bitpin-deposit-thumb { container-type: inline-size; }
+
+  .bitpin-deposit-thumb .card-swap-slot {
+    transition: width .65s cubic-bezier(.22, 1.22, .36, 1), height .65s cubic-bezier(.22, 1.22, .36, 1), margin .65s cubic-bezier(.22, 1.22, .36, 1), filter .5s ease;
+  }
+
+  .bitpin-deposit-thumb[data-active] .card-swap-slot:not([data-front]) {
+    filter: blur(1px);
+  }
+
+  .bitpin-deposit-thumb[data-active] { z-index: 1; }
+
+  .bitpin-deposit-thumb[data-active] .card-swap-slot {
+    width: var(--swap-expanded-width);
+    margin-left: calc(var(--swap-expanded-width) / -2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bitpin-deposit-thumb [data-front] .bitpin-deposit-thumb__copy > span,
+  .bitpin-deposit-thumb [data-front] .bitpin-deposit-thumb__copy > strong {
+    animation: bitpin-copy-arrival .42s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .bitpin-deposit-thumb [data-front] .bitpin-deposit-thumb__copy > span { animation-delay: .08s; }
+  .bitpin-deposit-thumb [data-front] .bitpin-deposit-thumb__copy > strong { animation-delay: .2s; }
+}
+
+@keyframes bitpin-copy-arrival {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bitpin-deposit-thumb__swapping { display: block; min-height: 1.2em; }
+.bitpin-deposit-thumb__swapping > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

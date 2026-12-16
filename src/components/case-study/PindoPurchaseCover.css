@@ -1,0 +1,290 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap");
+
+.cs-cover:has(> .pindo-purchase-cover) { margin-top: clamp(8px, 1.4vw, 14px); }
+
+
+.pindo-purchase-cover {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 2.12;
+  font-family: Manrope, sans-serif;
+  color: #242328;
+}
+
+html.dark .pindo-purchase-cover { color: #efedf0; }
+
+.pindo-purchase-cover__art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.pindo-purchase-cover__title {
+  white-space: nowrap;
+  font-size: 12.6cqw;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: .9;
+  user-select: none;
+}
+
+.pindo-purchase-cover__title span { display: inline-block; }
+
+.pindo-purchase-cover__position {
+  position: absolute;
+  width: min(192px, 24cqw);
+  aspect-ratio: 4 / 5;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.pindo-purchase-cover__position--back { margin: 12px 0 0 -18px; }
+.pindo-purchase-cover__position--front { margin: -12px 0 0 18px; }
+
+.pindo-purchase-cover__position > div {
+  height: 100%;
+  animation: pindo-technology-float 8s 1.6s ease-in-out infinite;
+}
+
+.pindo-purchase-cover__position--front > div { animation-duration: 7.2s; animation-delay: 1.8s; }
+
+.pindo-purchase-cover__card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 7%;
+  padding: 8%;
+  color: #302e34;
+  text-align: center;
+  position: relative;
+  height: 100%;
+}
+
+.pindo-purchase-cover__glass {
+  position: relative;
+  border-radius: min(22px, 3cqw);
+  background: radial-gradient(ellipse at 18% 0%, #ffffffe0 0%, transparent 62%),
+    radial-gradient(ellipse at 86% 105%, #cfc8dde0 0%, transparent 66%), #edebf1e0;
+  box-shadow: 0 12px 32px #28233122, inset 0 0 0 1px #fffd, inset 0 1px 5px #fff9;
+}
+
+html.dark .pindo-purchase-cover__glass {
+  background: radial-gradient(ellipse at 22% 0%, #66616de0 0%, transparent 68%),
+    radial-gradient(ellipse at 85% 102%, #45404ee0 0%, transparent 63%), #2e2c34e0;
+  box-shadow: 0 12px 32px #0005, 0 0 28px #e6dcfc13, inset 0 0 0 1px #ffffff38, inset 0 1px 5px #ffffff26;
+}
+
+html.dark .pindo-purchase-cover__card { color: #efedf0; }
+
+.pindo-purchase-cover__avatar {
+  --portrait: url("../../assets/illustrations/pindo-cover-profiles.jpg") left top / 200% 200% no-repeat;
+  position: relative;
+  width: 52%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid #fff9;
+  background: #abc2ad;
+  box-shadow: 0 6px 16px #15121929;
+}
+
+.pindo-purchase-cover__position--front .pindo-purchase-cover__avatar {
+  --portrait: url("../../assets/illustrations/pindo-cover-buyer.jpg") center / cover no-repeat;
+  background: #c4afd3;
+}
+
+.pindo-purchase-cover__avatar-part,
+.pindo-purchase-cover__avatar-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.pindo-purchase-cover__avatar-part--torso,
+.pindo-purchase-cover__avatar-image { background: var(--portrait); }
+
+.pindo-purchase-cover__avatar-part--torso { mask-image: linear-gradient(transparent 62%, #000 76%); }
+
+.pindo-purchase-cover__avatar-part--neck {
+  mask-image: linear-gradient(transparent 47%, #000 58% 72%, transparent 83%);
+  transform-origin: 50% 75%;
+}
+
+.pindo-purchase-cover__avatar-part--head {
+  mask-image: linear-gradient(#000 56%, transparent 72%);
+  transform-origin: 50% 64%;
+}
+
+.pindo-purchase-cover__position--front .pindo-purchase-cover__avatar-part--head {
+  mask-image: linear-gradient(#000 63%, transparent 78%);
+}
+
+.pindo-purchase-cover__profile {
+  display: grid;
+  gap: .3em;
+  font-size: clamp(8px, 1.65cqw, 14px);
+  line-height: 1.25;
+}
+
+.pindo-purchase-cover__profile strong { font-size: 1.34em; font-weight: 800; }
+
+.pindo-purchase-cover__role {
+  justify-self: center;
+  padding: .3em .8em;
+  border-radius: 999px;
+  background: #ffbf00;
+  color: #221800;
+  font-size: .95em;
+  font-weight: 850;
+  animation: pindo-role-glow 3.8s ease-in-out infinite;
+}
+
+.pindo-purchase-cover__position--back .pindo-purchase-cover__role { animation-delay: 1.1s; }
+
+@keyframes pindo-role-glow {
+  0%, 100% { box-shadow: 0 0 3px #ffbf0026; }
+  50% { box-shadow: 0 0 12px 2px #ffbf0059; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pindo-purchase-cover__card:hover .pindo-purchase-cover__role {
+    animation-name: pindo-role-glow, pindo-role-scale;
+    animation-duration: 3.8s, .74s;
+    animation-delay: 0s, 0s;
+    animation-timing-function: ease-in-out, cubic-bezier(.4, 0, .35, 1);
+    animation-iteration-count: infinite, 1;
+  }
+
+  .pindo-purchase-cover__position--back .pindo-purchase-cover__card:hover .pindo-purchase-cover__role {
+    animation-delay: 1.1s, 0s;
+  }
+}
+
+@keyframes pindo-role-scale {
+  0%, 100% { scale: 1; }
+  17% { scale: .99; }
+  45% { scale: 1.034; }
+  76% { scale: .995; }
+}
+
+.pindo-purchase-cover__note {
+  position: absolute;
+  top: 17%;
+  font-size: clamp(10px, 1.75cqw, 14px);
+  line-height: 1.5;
+}
+
+.pindo-purchase-cover__note--payment { left: 2%; }
+.pindo-purchase-cover__note--delivery { right: 2%; text-align: right; }
+
+.pindo-purchase-cover__note span {
+  display: block;
+  padding: 1em 1.43em;
+  border-radius: 18px 18px 18px 4px;
+  background: #f0eff0;
+  color: #625e65;
+  rotate: -3deg;
+  box-shadow: 0 7px 22px #2420260b, inset 0 0 0 1px #24202608;
+  animation: pindo-technology-float 6s 1.2s ease-in-out infinite;
+}
+
+.pindo-purchase-cover__note--delivery span {
+  border-radius: 18px 18px 4px 18px;
+  rotate: 3deg;
+  animation-delay: 1.4s;
+}
+
+html.dark .pindo-purchase-cover__note span {
+  background: #ffffff0b;
+  color: #bcb8c0;
+  box-shadow: 0 0 22px #d8cde309, inset 0 0 0 1px #ffffff12;
+}
+
+.pindo-purchase-cover__note strong { display: block; margin-top: 2px; font-weight: 600; }
+
+@keyframes pindo-technology-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pindo-purchase-cover__role,
+  .pindo-purchase-cover__position > div,
+  .pindo-purchase-cover__note span { animation: none; }
+}
+
+.pindo-case-study .cs-project-details {
+  display: grid;
+  gap: 17px;
+  margin-top: clamp(10px, 1.4vw, 14px);
+  padding: clamp(14px, 2.4vw, 22px);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-zinc-900) 2.5%, transparent);
+}
+
+.pindo-case-study .cs-project-details .cs-facts {
+  margin-top: 0;
+  border-bottom: 0;
+}
+
+.pindo-case-study .cs-project-details .cs-fact-card { padding: 0; }
+
+.pindo-case-study .cs-project-details .cs-project-team {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 2.4vw, 22px);
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-zinc-900) 5%, transparent);
+}
+
+.pindo-case-study .cs-project-details .cs-project-team__avatars {
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pindo-purchase-cover__avatar {
+    --portrait-idle-duration: 8.6s;
+    --portrait-idle-offset: -.4s;
+    --portrait-idle-tilt: 2.8deg;
+  }
+
+  .pindo-purchase-cover__position--front .pindo-purchase-cover__avatar {
+    --portrait-idle-duration: 10.3s;
+    --portrait-idle-offset: -3.1s;
+    --portrait-idle-tilt: -2.5deg;
+  }
+
+  .pindo-purchase-cover__card:not(:hover) .pindo-purchase-cover__avatar-part--torso {
+    transform-origin: 50% 100%;
+    animation: pindo-portrait-breathe 4.8s var(--portrait-idle-offset) ease-in-out infinite;
+  }
+
+  .pindo-purchase-cover__card:not(:hover) .pindo-purchase-cover__avatar-part--neck {
+    animation: pindo-portrait-neck-idle var(--portrait-idle-duration) var(--portrait-idle-offset) ease-in-out infinite;
+  }
+
+  .pindo-purchase-cover__card:not(:hover) .pindo-purchase-cover__avatar-part--head {
+    animation: pindo-portrait-head-idle var(--portrait-idle-duration) calc(var(--portrait-idle-offset) + .14s) ease-in-out infinite;
+  }
+}
+
+@keyframes pindo-portrait-breathe {
+  0%, 100% { scale: 1; }
+  44% { scale: 1.008 1.025; }
+}
+
+@keyframes pindo-portrait-neck-idle {
+  0%, 24%, 69%, 100% { rotate: 0deg; }
+  41%, 50% { rotate: calc(var(--portrait-idle-tilt) * .35); }
+}
+
+@keyframes pindo-portrait-head-idle {
+  0%, 24%, 72%, 100% { rotate: 0deg; translate: 0 0; }
+  33% { rotate: calc(var(--portrait-idle-tilt) * -.23); }
+  46%, 54% { rotate: var(--portrait-idle-tilt); translate: 0 -.8px; }
+  64% { rotate: calc(var(--portrait-idle-tilt) * -.2); }
+}

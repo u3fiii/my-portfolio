@@ -128,6 +128,8 @@ export default function CaseStudyLayout({
   deck,
   role,
   cover,
+  hideByline = false,
+  groupProjectDetails = false,
   meta = [],
   children,
 }) {
@@ -176,6 +178,46 @@ export default function CaseStudyLayout({
     return () => cleanups.forEach((fn) => fn());
   }, []);
 
+  const byline = (
+    <div className="case-study__ui detail-reveal detail-reveal--text mt-6 cs-byline flex items-center gap-3">
+      <span
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[11px] font-semibold text-white"
+        aria-hidden
+      >
+        {AUTHOR.initials}
+      </span>
+      <p className="text-sm leading-snug text-zinc-500">
+        <span className="font-medium text-zinc-900">{AUTHOR.name}</span>
+        {role ? <span> · {role}</span> : null}
+        {minutes ? (
+          <>
+            <br className="min-[480px]:hidden" />
+            <span className="max-[479px]:hidden"> · </span>
+            {minutes} min read
+          </>
+        ) : null}
+      </p>
+    </div>
+  );
+
+  const projectDetails = (
+    <>
+      {meta.length ? (
+        <dl className="cs-facts case-study__ui detail-mobile-stagger mt-8">
+          {meta.filter(([label]) => label.toLowerCase() !== "team" || !hasProjectTeam(id)).map(([label, value]) => (
+            <FactCard
+              key={label}
+              label={label}
+              value={value}
+              Icon={FACT_ICONS[label.toLowerCase()] ?? Info}
+            />
+          ))}
+        </dl>
+      ) : null}
+      <ProjectTeam id={id} />
+    </>
+  );
+
   return (
     <div className="cs-page relative min-h-screen">
       <ReadingProgress />
@@ -199,25 +241,7 @@ export default function CaseStudyLayout({
             </p>
           ) : null}
 
-          <div className="case-study__ui detail-reveal detail-reveal--text mt-6 flex items-center gap-3">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[11px] font-semibold text-white"
-              aria-hidden
-            >
-              {AUTHOR.initials}
-            </span>
-            <p className="text-sm leading-snug text-zinc-500">
-              <span className="font-medium text-zinc-900">{AUTHOR.name}</span>
-              {role ? <span> · {role}</span> : null}
-              {minutes ? (
-                <>
-                  <br className="min-[480px]:hidden" />
-                  <span className="max-[479px]:hidden"> · </span>
-                  {minutes} min read
-                </>
-              ) : null}
-            </p>
-          </div>
+          {!hideByline && byline}
 
           <figure
             ref={coverRef}
@@ -236,19 +260,9 @@ export default function CaseStudyLayout({
             />}
           </figure>
 
-          {meta.length ? (
-            <dl className="cs-facts case-study__ui detail-mobile-stagger mt-8">
-              {meta.filter(([label]) => label.toLowerCase() !== "team" || !hasProjectTeam(id)).map(([label, value]) => (
-                <FactCard
-                  key={label}
-                  label={label}
-                  value={value}
-                  Icon={FACT_ICONS[label.toLowerCase()] ?? Info}
-                />
-              ))}
-            </dl>
-          ) : null}
-          <ProjectTeam id={id} />
+          {groupProjectDetails ? (
+            <div className="cs-project-details">{projectDetails}</div>
+          ) : projectDetails}
         </header>
 
         <div ref={bodyRef} className="cs-body">
