@@ -1033,13 +1033,13 @@ html:not(.dark) .pindo-address-flow__option[data-selected] > span:first-child { 
 
 .pindo-address-checkout .pindo-story-scroll { padding-bottom:110px; }
 .pindo-address-checkout .pindo-paybar { position:absolute; z-index:3; right:12px; bottom:12px; left:12px; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > *,
-.pindo-address-checkout[data-playing] .pindo-paybar { animation:pindo-journey-enter .5s cubic-bezier(.22,1,.36,1) both; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(1) { animation-delay:.08s; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(2) { animation-delay:.17s; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(3) { animation-delay:.26s; }
-.pindo-address-checkout[data-playing] .pindo-paybar { animation-delay:.35s; }
-@media (prefers-reduced-motion:reduce) { .pindo-address-checkout[data-playing] .pindo-story-scroll > *, .pindo-address-checkout[data-playing] .pindo-paybar { animation:none; } }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > *,
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-paybar { animation:pindo-journey-enter .5s cubic-bezier(.22,1,.36,1) both; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(1) { animation-delay:.08s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(2) { animation-delay:.17s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(3) { animation-delay:.26s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-paybar { animation-delay:.35s; }
+@media (prefers-reduced-motion:reduce) { .pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > *, .pindo-address-checkout:is([data-playing], [data-enter]) .pindo-paybar { animation:none; } }
 
 
 .pindo-address-map__street-wave { position:absolute; inset:0; overflow:hidden; pointer-events:none; opacity:.34; -webkit-mask-image:linear-gradient(115deg, transparent 37%, rgba(0,0,0,.8) 49%, transparent 61%); mask-image:linear-gradient(115deg, transparent 37%, rgba(0,0,0,.8) 49%, transparent 61%); -webkit-mask-size:300% 100%; mask-size:300% 100%; animation:pindo-street-wave 7s ease-in-out infinite; mix-blend-mode:screen; }
@@ -1254,32 +1254,32 @@ html.dark .pindo-address-confirm .pindo-screen__status, html.dark .pindo-address
 @media (prefers-reduced-motion:reduce) { .pindo-address-confirm__demo-caret i { animation:none; } }
 
 /* Reveal each part of the checkout in sequence, including both product rows. */
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(1) { animation-delay:0s; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(2) { animation-delay:.12s; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(3) { animation-delay:.28s; }
-.pindo-address-checkout[data-playing] .pindo-card > p,
-.pindo-address-checkout[data-playing] .pindo-address-flow__selected,
-.pindo-address-checkout[data-playing] .pindo-address-flow__add,
-.pindo-address-checkout[data-playing] .pindo-checkout-products > *,
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(3) > :not(p) {
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(1) { animation-delay:0s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(2) { animation-delay:.12s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(3) { animation-delay:.28s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-card > p,
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-address-flow__selected,
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-address-flow__add,
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-checkout-products > *,
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(3) > :not(p) {
   animation:pindo-journey-enter .45s cubic-bezier(.22,1,.36,1) both;
 }
-.pindo-address-checkout[data-playing] .pindo-card > p { animation-delay:.12s; }
-.pindo-address-checkout[data-playing] .pindo-address-flow__selected { animation-delay:.20s; }
-.pindo-address-checkout[data-playing] .pindo-address-flow__add { animation-delay:.29s; }
-.pindo-address-checkout[data-playing] .pindo-checkout-products > :nth-child(1) { animation-delay:.34s; }
-.pindo-address-checkout[data-playing] .pindo-checkout-products > :nth-child(2) { animation-delay:.46s; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(3) > :nth-child(2) { animation-delay:.42s; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(3) > :nth-child(3) { animation-delay:.49s; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(3) > :nth-child(4) { animation-delay:.56s; }
-.pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(3) > :nth-child(5) { animation-delay:.63s; }
-.pindo-address-checkout[data-playing] .pindo-paybar { animation-delay:.55s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-card > p { animation-delay:.12s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-address-flow__selected { animation-delay:.20s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-address-flow__add { animation-delay:.29s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-checkout-products > :nth-child(1) { animation-delay:.34s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-checkout-products > :nth-child(2) { animation-delay:.46s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(3) > :nth-child(2) { animation-delay:.42s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(3) > :nth-child(3) { animation-delay:.49s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(3) > :nth-child(4) { animation-delay:.56s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(3) > :nth-child(5) { animation-delay:.63s; }
+.pindo-address-checkout:is([data-playing], [data-enter]) .pindo-paybar { animation-delay:.55s; }
 @media (prefers-reduced-motion:reduce) {
-  .pindo-address-checkout[data-playing] .pindo-card > p,
-  .pindo-address-checkout[data-playing] .pindo-address-flow__selected,
-  .pindo-address-checkout[data-playing] .pindo-address-flow__add,
-  .pindo-address-checkout[data-playing] .pindo-checkout-products > *,
-  .pindo-address-checkout[data-playing] .pindo-story-scroll > :nth-child(3) > :not(p) { animation:none; }
+  .pindo-address-checkout:is([data-playing], [data-enter]) .pindo-card > p,
+  .pindo-address-checkout:is([data-playing], [data-enter]) .pindo-address-flow__selected,
+  .pindo-address-checkout:is([data-playing], [data-enter]) .pindo-address-flow__add,
+  .pindo-address-checkout:is([data-playing], [data-enter]) .pindo-checkout-products > *,
+  .pindo-address-checkout:is([data-playing], [data-enter]) .pindo-story-scroll > :nth-child(3) > :not(p) { animation:none; }
 }
 
 .pindo-shop-list { scrollbar-width:none; overscroll-behavior:contain; }

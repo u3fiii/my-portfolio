@@ -6,10 +6,16 @@
 .pindo-support-topics__badge { padding:6px 10px; border:1px solid #3a3a3e; border-radius:8px; background:#222224; color:#b6b6ba; font-size:11px; }
 .pindo-support-topics__list { display:grid; gap:9px; }
 .pindo-support-topics__row { display:grid; grid-template-columns:104px minmax(0, 1fr); align-items:center; gap:10px; width:100%; padding:0; border:0; background:none; text-align:left; color:#f4f4f5; cursor:pointer; transition:opacity .3s ease; }
-.pindo-support-topics__label { color:#85858b; font-size:11px; line-height:1.2; text-align:right; }
-.pindo-support-topics__track { overflow:hidden; border-radius:999px; background:rgba(255,255,255,.075); }
-.pindo-support-topics__bar { display:flex; align-items:center; min-width:17px; height:20px; padding:0 4px; border-radius:999px; background:var(--topic-color); color:#141414; transform-origin:left center; transition:filter .25s ease; }
-.pindo-support-topics__row[data-active] .pindo-support-topics__bar { filter:brightness(1.12); }
+.pindo-support-topics__label { color:#85858b; font-size:11px; line-height:1.2; text-align:right; transition:color .26s ease; }
+.pindo-support-topics__track { overflow:hidden; border-radius:999px; background:rgba(255,255,255,.04); transition:translate .32s cubic-bezier(.22,1,.36,1); }
+.pindo-support-topics__bar { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; min-width:20px; height:20px; padding:0 4px; border-radius:999px; background:var(--topic-color); color:#141414; transform-origin:left center; transition:filter .26s ease; }
+.pindo-support-topics__row[data-active] .pindo-support-topics__label { color:var(--color-zinc-900); }
+.pindo-support-topics__row[data-active] .pindo-support-topics__track { translate:0 -1px; }
+.pindo-support-topics__row[data-active] .pindo-support-topics__bar { filter:brightness(1.07); }
+.pindo-support-topics__row:active .pindo-support-topics__track { translate:0 1px; }
+.pindo-support-topics__sheen { position:absolute; inset:0; opacity:0; background:linear-gradient(110deg, transparent 20%, #fff 50%, transparent 80%); pointer-events:none; }
+.pindo-support-topics__icon { position:relative; display:grid; place-items:center; flex:none; width:14px; height:14px; }
+.pindo-support-topics__icon > div { width:100%; height:100%; filter:brightness(0); opacity:.92; }
 .pindo-support-topics__value { font-size:12px; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .pindo-support-topics__value span { color:#66666b; font-size:10px; }
 .pindo-support-topics__cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:8px; margin:0; }
@@ -21,8 +27,11 @@
 html:not(.dark) .pindo-support-topics { color:#202023; }
 html:not(.dark) .pindo-support-topics__total, html:not(.dark) .pindo-support-topics__value { color:#202023; }
 html:not(.dark) .pindo-support-topics__badge, html:not(.dark) .pindo-support-topics__card { background:rgba(20,20,25,.035); color:#202023; border-color:#d4d4d8; }
-html:not(.dark) .pindo-support-topics__track { background:rgba(24,24,27,.07); }
+html:not(.dark) .pindo-support-topics__track { background:rgba(24,24,27,.045); }
 html:not(.dark) .pindo-support-topics__card[data-active] { background:#dedee1; }
 @media (max-width:700px) { .pindo-support-topics { grid-template-columns:minmax(0,1fr); } .pindo-support-topics__cards { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto; margin:0; } }
 @media (max-width:480px) { .pindo-support-topics__row { grid-template-columns:92px minmax(0,1fr); gap:6px; } .pindo-support-topics__label { font-size:10px; } .pindo-support-topics__card-label { font-size:10px; } }
-@media (prefers-reduced-motion:reduce) { .pindo-support-topics__row, .pindo-support-topics__bar, .pindo-support-topics__card { transition:none; } }
+@media (prefers-reduced-motion:reduce) {
+  .pindo-support-topics :is(.pindo-support-topics__row, .pindo-support-topics__track, .pindo-support-topics__bar, .pindo-support-topics__label, .pindo-support-topics__card) { transition:none; }
+  .pindo-support-topics .pindo-support-topics__row .pindo-support-topics__track { translate:none; }
+}

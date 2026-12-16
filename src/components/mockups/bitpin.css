@@ -1134,8 +1134,8 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-card-amount > label:first-child { font-size:17px; font-weight:700; }
 .bitpin-card-amount__input { display:flex; align-items:center; gap:12px; padding:16px; border:1px solid #00c985; border-radius:12px; color:var(--bp-muted); }
 .bitpin-card-amount__input input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--bp-ink); font-size:19px; text-align:left; direction:ltr; }
-.bitpin-card-amount__presets { display:flex; flex-wrap:wrap; gap:7px; }
-.bitpin-card-amount__presets button { border:0; border-radius:999px; padding:7px 12px; background:var(--bp-raised); color:var(--bp-ink); font-size:12px; cursor:pointer; }
+.bitpin-card-amount__presets { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px; }
+.bitpin-card-amount__presets button { min-width:0; border:0; border-radius:999px; padding:7px 4px; background:var(--bp-raised); color:var(--bp-ink); font-size:12px; white-space:nowrap; cursor:pointer; }
 .bitpin-card-amount .bitpin-card-transfer__copy:disabled { opacity:.4; cursor:not-allowed; }
 .bitpin-card-transfer { display:flex; flex:1; min-height:0; flex-direction:column; padding:12px 20px 20px; gap:10px; }
 .bitpin-card-transfer__amount { display:flex; justify-content:space-between; align-items:center; color:var(--bp-muted); font-size:12px; }

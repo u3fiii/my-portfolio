@@ -1,22 +1,21 @@
-import { DonutChart, DonutChartCenter, DonutChartLegend, DonutChartPlot } from "../../beui/components/charts/donut-chart";
+import SurveyDonut from "./SurveyDonut.jsx";
 import { VizFrame } from "./viz.jsx";
-import "./BitpinParticipants.css";
+import userAnimation from "../../assets/lottie/iconly/user.json";
+import calendarAnimation from "../../assets/lottie/iconly/calendar.json";
+import targetAnimation from "../../assets/lottie/iconly/target.json";
+import globeAnimation from "../../assets/lottie/iconly/globe.json";
 
 const groups = [
-  { id: "new", name: "New to Bitpin", value: 6, color: "#15ae83", detail: "Used other exchanges before" },
-  { id: "older", name: "New users over 50", value: 2, color: "#6598e8", detail: "Also new to Bitpin" },
-  { id: "experienced", name: "More experienced", value: 2, color: "#e7ae4b", detail: "Professional users" },
+  { id: "new", name: "New to Bitpin", value: 6, color: "#15ae83", detail: "Used other exchanges before", short: "New users", animation: userAnimation },
+  { id: "older", name: "New users over 50", value: 2, color: "#6598e8", detail: "Also new to Bitpin", short: "Over 50", animation: calendarAnimation },
+  { id: "experienced", name: "Experienced user", value: 1, color: "#e7ae4b", detail: "Familiar with crypto trading", short: "Experienced", animation: targetAnimation },
+  { id: "professional", name: "Professional trader", value: 1, color: "#aa85e7", detail: "Used international exchanges", short: "Pro trader", animation: globeAnimation },
 ];
 
 export default function BitpinParticipants() {
   return (
     <VizFrame kicker="Usability study" title="Ten participants, different experiences with crypto.">
-      <DonutChart segments={groups} thickness={15} label="Usability study participants" className="bitpin-participants">
-        <div className="bitpin-participants__layout">
-          <DonutChartPlot><DonutChartCenter totalLabel="Participants" formatCaption={(segment) => ({ new: "New users", older: "Over 50", experienced: "Experienced" })[segment.id]} /></DonutChartPlot>
-          <DonutChartLegend renderDetail={(segment) => segment.detail} renderValue={(segment) => <strong>{segment.value}</strong>} />
-        </div>
-      </DonutChart>
+      <SurveyDonut segments={groups} label="Usability study participants" totalLabel="Participants" />
     </VizFrame>
   );
 }

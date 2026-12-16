@@ -106,3 +106,7 @@ html.dark .pindo-cart-access__screen { background:#111113; }
 @keyframes pindo-cart-settle { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
 @keyframes pindo-cart-content-settle { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion:reduce) { .pindo-address-solution__screen.pindo-address-checkout[data-playing] :is(.pindo-story-scroll > *, .pindo-paybar, .pindo-card > p, .pindo-address-flow__selected, .pindo-address-flow__add, .pindo-checkout-products > *, .pindo-story-scroll > :nth-child(3) > :not(p)) { animation:none; } }
+
+.pindo-cart-access__phone-screen.pindo-address-checkout[data-enter] .pindo-story-scroll > :nth-child(2) > p { animation-delay:.22s; }
+.pindo-cart-access__phone-screen.pindo-address-checkout[data-enter] .pindo-story-scroll > :nth-child(3) > p { animation-delay:.35s; }
+.pindo-cart-access__phone-screen.pindo-address-checkout[data-enter] .pindo-paybar { animation-delay:.72s; }
