@@ -9,8 +9,8 @@ const cards = [
   { id: "front", role: "Buyer", name: "Sara K.", detail: "Payment protected", depth: 1.15, spread: 140, tilt: 8 },
 ];
 const notes = [
-  { id: "payment", lines: ["Payment held", "by Pindo"] },
-  { id: "delivery", lines: ["Released after", "delivery confirmation"] },
+  { id: "payment", lines: ["I want to ship", "and get paid safely."] },
+  { id: "delivery", lines: ["I want to check it", "before payment is released."] },
 ];
 
 function CoverCard({ card, index, pointerX, pointerY, progress, reduce }) {
