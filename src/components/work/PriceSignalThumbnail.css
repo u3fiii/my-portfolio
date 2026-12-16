@@ -1,0 +1,74 @@
+.price-signal-thumb {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.price-signal-thumb__gauge {
+  position: absolute;
+  width: 320px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(.36);
+  transform-origin: center;
+  transition: transform .75s cubic-bezier(.22, 1, .36, 1), top .75s cubic-bezier(.22, 1, .36, 1);
+}
+
+.price-signal-thumb__gauge > div {
+  background: transparent;
+  color: #202b27;
+  box-shadow: none;
+  isolation: isolate;
+}
+html.dark .price-signal-thumb__gauge > div {
+  --price-gauge-active: #fff;
+  --price-gauge-glow: #ffffff66;
+  --price-gauge-inactive: rgba(255,255,255,.14);
+  background: transparent;
+  color: #f0f0f1;
+  box-shadow: none;
+}
+
+.price-signal-thumb__gauge > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #fff, #e9edeb);
+  box-shadow: 0 8px 20px -12px #0002, 0 3px 8px -6px #0002;
+  opacity: 0;
+  transition: opacity .75s ease;
+}
+html.dark .price-signal-thumb__gauge > div::before {
+  background: linear-gradient(145deg, #242427, #111113);
+  box-shadow: 0 10px 24px -12px #0005, 0 4px 10px -6px #0004;
+}
+.group:hover .price-signal-thumb__gauge > div::before,
+.group:focus-visible .price-signal-thumb__gauge > div::before { opacity: 1; }
+html.dark .price-signal-thumb__gauge p { color: #f0f0f1; }
+.price-signal-thumb__gauge span > svg { color: #438ce0; }
+.price-signal-fair-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: .38em .9em;
+  background: #20cc79;
+  color: #082c1a;
+  font-size: 14px;
+  font-weight: 650;
+}
+html.dark .price-signal-fair-chip { background: #20cc79; color: #082c1a; }
+
+.group:hover .price-signal-thumb__gauge,
+.group:focus-visible .price-signal-thumb__gauge {
+  top: 43%;
+  transform: translate(-50%, -50%) scale(.46);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-signal-thumb__gauge { transition: none; }
+  .price-signal-thumb__gauge > div::before { transition: none; }
+}

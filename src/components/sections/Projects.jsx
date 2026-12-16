@@ -14,6 +14,7 @@ import JellyRadio from "../ui/JellyRadio.jsx";
 import LottieIcon, { prefersReducedMotion } from "../ui/LottieIcon.jsx";
 import BitpinDepositThumbnail from "../work/BitpinDepositThumbnail.jsx";
 import PindoStackThumbnail from "../work/PindoStackThumbnail.jsx";
+import PriceSignalThumbnail from "../work/PriceSignalThumbnail.jsx";
 import WorkCard from "../work/WorkCard.jsx";
 import { WORK_CARDS } from "../../content/workCards.js";
 import useDesktopScroll from "../../hooks/useDesktopScroll.js";
@@ -97,6 +98,7 @@ const cardWidth =
  * the header fit one screen on short laptops; more rows simply scroll.
  */
 const projectThumbnails = {
+  "price-signal": PriceSignalThumbnail,
   "pindo-secure-purchase": PindoStackThumbnail,
   "bitpin-deposit": BitpinDepositThumbnail,
 };
