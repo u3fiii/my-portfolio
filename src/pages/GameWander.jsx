@@ -5,6 +5,7 @@ export default function GameWander() {
   return (
     <CaseStudyLayout
       projectHeader={false}
+      showBackToTop={false}
       id="wander"
       eyebrow="Game · Independent project"
       title="Wander: building a little world worth driving around"

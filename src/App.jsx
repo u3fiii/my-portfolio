@@ -7,7 +7,6 @@ import { LenisProvider } from "./hooks/useLenis.jsx";
 import DesignStyles from "./design-editor/DesignStyles.jsx";
 import SiteScrollThumb from "./components/layout/SiteScrollThumb.jsx";
 import PageSkeleton from "./components/layout/PageSkeleton.jsx";
-import BackToTop from "./components/ui/BackToTop.jsx";
 import { playUiSound } from "./lib/uiSounds.js";
 
 import { pageLoaders } from "./routes/pageLoaders.js";
@@ -74,7 +73,6 @@ export default function App() {
           </Suspense>
         </div>
         <SiteScrollThumb />
-        <BackToTop />
         <DesignStyles />
       </BrowserRouter>
     </LenisProvider>

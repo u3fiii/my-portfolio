@@ -4,6 +4,7 @@
  */
 
 const ENDPOINT = "https://api.web3forms.com/submit";
+export const isContactFormPreview = import.meta.env.DEV;
 
 export function isContactFormConfigured() {
   return Boolean(import.meta.env.VITE_WEB3FORMS_ACCESS_KEY);
@@ -13,6 +14,11 @@ export function isContactFormConfigured() {
  * @param {{ email: string, message: string }} data
  */
 export async function sendContactMessage({ email, message }) {
+  if (isContactFormPreview) {
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    return { success: true };
+  }
+
   const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
 
   if (!accessKey) {

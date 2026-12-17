@@ -3,6 +3,7 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import { Info } from "@phosphor-icons/react";
 import { useLenis } from "../../hooks/useLenis.jsx";
 import RelatedWorkSection from "../work/RelatedWorkSection.jsx";
+import BackToTop from "../ui/BackToTop.jsx";
 import FactCard from "./FactCard.jsx";
 import ProjectTeam, { hasProjectTeam } from "./ProjectTeam.jsx";
 
@@ -129,6 +130,7 @@ export default function CaseStudyLayout({
   role,
   cover,
   projectHeader = true,
+  showBackToTop = true,
   meta = [],
   children,
 }) {
@@ -221,6 +223,7 @@ export default function CaseStudyLayout({
 
   return (
     <div className="cs-page relative min-h-screen">
+      {showBackToTop && <BackToTop />}
       <ReadingProgress />
       <ChapterNav articleRef={articleRef} coverRef={coverRef} />
       <div className="cs-paper" aria-hidden />

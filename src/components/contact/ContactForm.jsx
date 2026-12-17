@@ -10,6 +10,7 @@ import { playUiSound } from "../../lib/uiSounds.js";
 import { FORM, FORM_FEEDBACK } from "../../content/contact.js";
 import {
   isContactFormConfigured,
+  isContactFormPreview,
   sendContactMessage,
 } from "../../lib/contactForm.js";
 import {
@@ -48,7 +49,7 @@ export default function ContactForm() {
     }
   };
 
-  const configured = isContactFormConfigured();
+  const formAvailable = isContactFormPreview || isContactFormConfigured();
   const isSubmitting = status === "submitting";
 
   // Caret to restore after a value was rewritten to English (React would
@@ -112,7 +113,7 @@ export default function ContactForm() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!configured || isSubmitting) return;
+    if (!formAvailable || isSubmitting) return;
     if (!validate()) {
       playUiSound("purr");
       return;
@@ -133,7 +134,7 @@ export default function ContactForm() {
     }
   }
 
-  if (!configured) {
+  if (!formAvailable) {
     return (
       <p className={`${FONT_UI} rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200`}>
         {FORM_FEEDBACK.notConfigured}
@@ -167,10 +168,10 @@ export default function ContactForm() {
           >
             <CheckCircle className="h-11 w-11 text-emerald-500" weight="fill" aria-hidden />
             <p className="font-['Source_Serif_4',Georgia,serif] text-xl font-bold tracking-[-0.01em] text-zinc-900">
-              {FORM_FEEDBACK.successTitle}
+              {isContactFormPreview ? "Preview complete" : FORM_FEEDBACK.successTitle}
             </p>
             <p className={`${FONT_UI} max-w-xs text-sm text-zinc-500`}>
-              {FORM_FEEDBACK.success}
+              {isContactFormPreview ? "This was a local preview. No message was sent." : FORM_FEEDBACK.success}
             </p>
             <button
               type="button"
@@ -289,12 +290,13 @@ export default function ContactForm() {
                 onMouseEnter={playSendIcon}
                 onFocus={playSendIcon}
                 onClick={playSendIcon}
-                className={`${FONT_UI} w-full cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
+                style={{ borderRadius: 9999 }}
+                className={`${FONT_UI} w-full cursor-pointer focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
               >
-                <FlipButtonFront className="w-full min-w-[155px] gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white">
+                <FlipButtonFront style={{ borderRadius: "inherit" }} className="w-full min-w-[155px] gap-2 bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white">
                   {isSubmitting ? FORM.submitting : "Let’s talk"}
                 </FlipButtonFront>
-                <FlipButtonBack className="w-full min-w-[155px] gap-2 rounded-full bg-zinc-700 px-5 py-2.5 text-sm font-semibold text-white">
+                <FlipButtonBack style={{ borderRadius: "inherit" }} className="w-full min-w-[155px] gap-2 bg-zinc-700 px-5 py-2.5 text-sm font-semibold text-white">
                   {isSubmitting ? FORM.submitting : FORM.submit}
                   <LottieIcon animationData={sendAnimation} lottieRef={sendLottieRef} className="h-[1.125rem] w-[1.125rem]" />
                 </FlipButtonBack>

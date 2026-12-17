@@ -5,6 +5,7 @@ export default function GameMote() {
   return (
     <CaseStudyLayout
       projectHeader={false}
+      showBackToTop={false}
       id="mote"
       eyebrow="Game · Independent prototype"
       title="Mote: making a small journey feel alive"

@@ -220,8 +220,26 @@ body {
 }
 
 html.dark .contact-marker {
-  --marker-color: #9c7200;
-  color: #fff;
+  --marker-color: #ffe13f;
+  --contact-marker-ink: #221a05;
+}
+
+.contact-marker.is-active { color: var(--contact-marker-ink, inherit); }
+
+html.dark .contact-marker.is-active {
+  filter: drop-shadow(0 0 .22em rgb(255 216 50 / 24%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-marker.is-active {
+    animation: contact-marker-ink var(--marker-duration, 600ms)
+      var(--marker-delay, 300ms) both;
+  }
+}
+
+@keyframes contact-marker-ink {
+  from { color: inherit; }
+  to { color: var(--contact-marker-ink, inherit); }
 }
 
 .marker-highlight::before,
@@ -289,7 +307,7 @@ html.dark .contact-marker {
 }
 
 html.dark .contact-marker::before {
-  opacity: 0.84;
+  opacity: 0.97;
 }
 
 html.dark .contact-marker::after {

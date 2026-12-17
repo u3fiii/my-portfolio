@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 
 import ContentBody from "../components/work/ContentBody.jsx";
 import RelatedWorkSection from "../components/work/RelatedWorkSection.jsx";
+import BackToTop from "../components/ui/BackToTop.jsx";
 
 import { TAG_LABELS, getWorkItemById } from "../content/work.js";
 
@@ -70,6 +71,7 @@ export default function WorkDetailPage() {
   return (
 
     <div className="min-h-screen font-content">
+      {(item.tag === "article" || item.tag === "case-study") && <BackToTop />}
 
       <article className="mx-auto max-w-[748px] px-6 pb-24 pt-24 md:pt-28">
 
