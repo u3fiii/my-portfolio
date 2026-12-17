@@ -84,3 +84,79 @@
   44% { transform: translateY(-1.3px) rotate(3deg); }
   56% { transform: rotate(-1.2deg); }
 }
+
+.cs-project-details {
+  display: grid;
+  gap: 17px;
+  margin-top: clamp(10px, 1.4vw, 14px);
+  padding: clamp(14px, 2.4vw, 22px);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-zinc-900) 2.5%, transparent);
+}
+
+.cs-project-details .cs-facts {
+  margin-top: 0;
+  border-bottom: 0;
+}
+
+.cs-project-details .cs-fact-card,
+html.dark .cs-project-details .cs-fact-card,
+.cs-project-details .cs-fact-card:hover,
+html.dark .cs-project-details .cs-fact-card:hover {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.cs-project-details .cs-facts { gap: 14px; }
+
+.cs-project-details .cs-facts__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-zinc-200) 55%, transparent);
+}
+
+@media (min-width: 600px) {
+  .cs-project-details .cs-fact-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-content: start;
+  }
+
+  .cs-project-details .cs-facts__icon {
+    grid-area: 1 / 1 / span 2;
+    align-self: center;
+    margin: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .cs-project-details .cs-fact-card :is(dt, dd) { grid-column: 2; }
+}
+
+.cs-project-details .cs-project-team {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 2.4vw, 22px);
+  padding: 0;
+  border: 0;
+}
+
+.cs-project-details .cs-facts + .cs-project-team {
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--color-zinc-900) 5%, transparent);
+}
+
+.cs-project-details .cs-project-team__avatars {
+  padding: 0;
+}
+
+@media (max-width: 380px) {
+  .cs-project-details .cs-project-team {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}

@@ -69,8 +69,6 @@ export default function CaseStudyPindoSecurePurchase() {
       deck="We measured how many buyers went from adding an item to paying, investigated where they stopped, and redesigned three parts of checkout."
       role="Lead Product Designer · Pindo"
       cover={{ node: <PindoPurchaseCover /> }}
-      hideByline
-      groupProjectDetails
       meta={[
         ["Role", "Lead Product Designer"],
         ["Timeframe", "Apr – Jun 2023 · 2 months"],

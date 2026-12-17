@@ -1,0 +1,6 @@
+@media (prefers-reduced-motion: no-preference) {
+  .case-study-tilt-layer {
+    translate: calc(var(--tc-px, 0) * var(--tilt-layer-depth, 0px))
+      calc(var(--tc-py, 0) * var(--tilt-layer-depth, 0px));
+  }
+}

@@ -134,6 +134,7 @@ function SquareFrame({ src, title }) {
 export default function ArticleBitpinMotion() {
   return (
     <CaseStudyLayout
+      projectHeader={false}
       id="bitpin-motion"
       eyebrow="Article · Bitpin · 2024"
       title="Motion at Bitpin: product and campaign loops"

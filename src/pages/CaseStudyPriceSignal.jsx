@@ -1,13 +1,11 @@
 import CaseStudyLayout, {
   Chapter,
-  H3,
-  Interlude,
   P,
-  PullQuote,
 } from "../components/case-study/CaseStudyLayout.jsx";
 import SheypoorFinalFormScreen from "../components/case-study/SheypoorFinalFormScreen.jsx";
 import SheypoorFeedComparison from "../components/case-study/SheypoorFeedComparison.jsx";
 import SheypoorFormComparison from "../components/case-study/SheypoorFormComparison.jsx";
+import PriceSignalCover from "../components/case-study/PriceSignalCover.jsx";
 import {
   FormReorder,
   PriceSignalPlayground,
@@ -21,69 +19,27 @@ export default function CaseStudyPriceSignal() {
       id="price-signal"
       eyebrow="Case Study · Sheypoor · 2020"
       title="Designing Price Signal: helping buyers and sellers find fair ground"
-      deck="How Sheypoor helped buyers and sellers find fair ground in a volatile market."
+      deck="Moving price feedback before publishing helped more sellers list at a fair price."
       role="Product Designer · Sheypoor"
-      cover={{
-        src: "/images/work/scenes/price-signal.webp",
-        alt: "A small blue car driving past a market price gauge",
-        width: 1100,
-        height: 688,
-      }}
+      cover={{ node: <PriceSignalCover /> }}
       meta={[
         ["Role", "Product Designer"],
         ["Team", "PM, Eng, Support, Sales"],
         ["Timeline", "~2 months, idea to results"],
       ]}
     >
-      <Chapter title="Buyers stopped trusting prices" nav="The problem">
+      <Chapter title="Could buyers trust the asking price?" nav="The problem">
         <P>
-          In 2020, Iran&apos;s used-car market was full of rumors. People said
-          dealers were working together to push prices up on classifieds sites.
-          True or not, the effect was real. Buyers didn&apos;t trust the prices
-          they saw, fewer deals closed, and the market slowed down.
-        </P>
-        <P>
-          On Sheypoor, a buyer had no way to know if a price was fair. They could
-          only trust the seller, and Sheypoor said nothing either way.
+          We interviewed 20 buyers who had browsed listings without contacting a seller.
+          They told us high prices made them give up. Sheypoor already had a model
+          that estimated a fair price, but buyers never saw that estimate.
         </P>
       </Chapter>
 
-      <Interlude>
-        <PullQuote>
-          What if Sheypoor just told people whether a price is fair?
-        </PullQuote>
-        <P>
-          The idea came up over lunch: a small label on every listing that says
-          if the price is too high, about right, or a good deal.
-        </P>
-        <P>
-          Kourosh, our PM, liked it right away, and we found an engineer the same
-          afternoon. We already had a machine learning model that estimated a fair
-          price from a car&apos;s model, year, mileage and condition. We had the
-          data. We just weren&apos;t showing it to anyone.
-        </P>
-        <P>
-          First, we wanted to check that the problem was real. Kourosh and I
-          called 20 users who had looked at many listings but never contacted a
-          seller. They all told us something similar: when prices felt far too
-          high, they simply gave up. As one of them said, &ldquo;There&apos;s no
-          point calling when the prices are like this.&rdquo;
-        </P>
-        <P>
-          Sales and support were against it. They expected angry sellers and a
-          flood of support calls. The idea was put on hold.
-        </P>
-      </Interlude>
-
       <Chapter title="A two-day test" nav="First test">
         <P>
-          A few weeks later, the slowdown was clear to everyone. The same people
-          who had said no came back and said: &ldquo;Let&apos;s do a small test.
-          Minimum effort.&rdquo;
-        </P>
-        <P>
-          We built it quickly and showed it to 20% of users. Once a listing was
-          approved, a colored badge appeared under its price:
+          We showed 20% of users a badge under each approved listing’s price,
+          based on how it compared with similar cars.
         </P>
         <PriceSignalPlayground
           captionStyle={{ marginTop: 4, fontSize: 11 }}
@@ -104,74 +60,44 @@ export default function CaseStudyPriceSignal() {
           ]}
         />
         <P>
-          The badge compared the price with similar cars and put it in one of
-          four groups, from a good deal to far too high. It was just one word and
-          one color, so buyers could read it at a glance. In a long feed, it gave
-          them a reason to stop on some listings:
+          The badge had to be readable in a scrolling feed. A short label and
+          color let buyers compare prices without opening every listing.
         </P>
         <SheypoorFeedComparison />
         <P>
-          After two days, seller complaints forced us to turn it off. But two
-          days was enough to learn three things:
+          Seller complaints ended the test after two days. Even in that short
+          window, fair-priced listings drew more contact clicks, and some
+          sellers lowered their prices after speaking with support.
         </P>
         <StatCards
           kicker="Two-day test · 20% of users"
-          title="Small numbers, but enough to restart the conversation."
+          title="What we learned in two days"
           items={[
             { value: "23%", label: "of listings were fairly priced — our starting point" },
             { value: "6%", label: "of sellers who complained lowered their price after a support call" },
             { value: "+10%", label: "more contact clicks on fair-price listings" },
           ]}
         />
-        <P>
-          We also saw sellers quietly delete their listings and post them again
-          at a lower price. We shared these numbers, and the idea was back on the
-          table.
-        </P>
       </Chapter>
 
       <Chapter title="The feedback came too late" nav="The real issue">
         <P>
-          The real problem was timing. Sellers filled in the whole form, published
-          their listing, and only then saw that their price was flagged. It felt
-          like a punishment, not advice, and the only way to fix it was to go back
-          and edit.
-        </P>
-        <PullQuote>The feedback had to arrive before the listing went live.</PullQuote>
-        <P>
-          The form was one single page, and we wanted to keep it that way. The
-          price field was near the top, so I moved it to the end. By the time
-          sellers got there, they had already entered the model, year, mileage and
-          condition. That was everything we needed for a good estimate, at the
-          exact moment they chose a price.
+          Sellers only saw the badge after publishing. I moved the price field
+          below the car details so Sheypoor could suggest a price while sellers
+          were still filling out the form.
         </P>
         <FormReorder />
         <P>
-          We also removed the &ldquo;Good deal&rdquo; label. Very few cars were
-          really priced below market, so three labels were enough and easier to
-          understand.
-        </P>
-        <P>
-          My first design for the new form was a slider from red to green that
-          showed where the seller&apos;s price landed. I tested a prototype with
-          people from other teams, and nobody understood what the slider was for.
-          So we dropped it.
+          People in a prototype test didn’t understand the price slider, so
+          we dropped it. We also dropped the “Good deal” badge because few listings qualified.
         </P>
         <SheypoorFormComparison />
       </Chapter>
 
       <Chapter title="A fair price by default" nav="Smart default">
         <P>
-          Instead of a slider, we filled in the price field for the seller with
-          our suggested fair price, and added one line under it:
-        </P>
-        <PullQuote>
-          Based on current market conditions, Sheypoor suggests this price for your
-          listing.
-        </PullQuote>
-        <P>
-          Sellers could keep it or change it. It was still their listing. But now
-          the easiest choice was also a fair one.
+          We prefilled the price with Sheypoor’s estimate. Sellers could change
+          it and see the badge buyers would see before publishing.
         </P>
         <PriceSignalPlayground
           states={[
@@ -181,18 +107,17 @@ export default function CaseStudyPriceSignal() {
           ]}
         />
         <P>
-          If a seller typed a higher price, they saw the label their listing would
-          get, while they could still change it. Buyers saw the same labels in the
-          feed.
+          The estimate gave sellers a starting point. If they entered a
+          higher price, the badge preview showed how their listing would
+          appear in the feed.
         </P>
         <SheypoorFinalFormScreen />
       </Chapter>
 
       <Chapter title="Fair prices almost doubled" nav="Results">
         <P>
-          Two weeks after launch, fairly priced listings went from 23% to 41%.
-          Changing when and how sellers got feedback was enough to change what
-          they did.
+          Two weeks after launch, 41% of listings were fairly priced, up from
+          23% in the initial test.
         </P>
         <ShareShift
           kicker="Fair-priced listings"
@@ -205,39 +130,15 @@ export default function CaseStudyPriceSignal() {
           footer={[
             { value: "6%", label: "of complaining sellers lowered their price" },
             { value: "+10%", label: "more contact clicks on fair-price listings" },
-            { value: "~2 months", label: "from a lunch idea to a live feature" },
+            { value: "~2 months", label: "from idea to launch" },
           ]}
         />
-        <P>
-          A few months later, the government told all classifieds sites to remove
-          car prices completely, and the feature went down with them. We brought
-          it back when the rule was lifted. But the important part had already
-          happened: an idea from lunch became a working, data-backed feature in
-          about two months.
-        </P>
       </Chapter>
 
       <Chapter title="What I learned" nav="Learnings">
         <P>
-          The first version had the right idea in the wrong place. The same
-          information, shown while sellers could still act on it, gave completely
-          different results.
-        </P>
-        <PullQuote>Two days of real data did more than two weeks of debate.</PullQuote>
-        <P>
-          Pre-filling the price also worked better than any explanation. We
-          didn&apos;t try to convince sellers. We made the fair option the easy
-          one. And timing matters for ideas too: the same idea that was rejected
-          before the slowdown got full support once everyone could see the
-          problem.
-        </P>
-        <P>
-          If I did it again, I would get the starting number before the test. The
-          pricing model already existed, so we could have scored every listing
-          offline, with no launch and no angry sellers. We would still need a live
-          test to see how sellers react. But walking into the first meeting with
-          &ldquo;only 23% of our listings are fairly priced&rdquo; might have kept
-          the idea alive from the start.
+          Put feedback where people can still act on it. If I ran the test again,
+          I’d score existing listings offline first to establish a stronger baseline.
         </P>
       </Chapter>
     </CaseStudyLayout>

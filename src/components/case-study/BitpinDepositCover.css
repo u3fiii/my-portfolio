@@ -1,0 +1,144 @@
+.bitpin-deposit-cover__card {
+  --card-rim: #ffffff38;
+  --card-light: #d7eee5;
+  --card-wave: #cedbd5;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 10%;
+  border: 1px solid var(--card-rim);
+  border-radius: 1.8cqw;
+  background:
+    radial-gradient(ellipse at 2% 0%, #ffffff23, transparent 55%),
+    linear-gradient(153deg, #252826, #101211 53%, #1c211e);
+  color: #f5f7f6;
+  font-size: clamp(8px, 1.7cqw, 14px);
+  line-height: 1.15;
+  box-shadow: inset 0 1px #ffffff32, 0 2px 0 #090b0a, 0 15px 26px -9px #0008;
+}
+
+[data-side="source"] .bitpin-deposit-cover__card {
+  --stripe-inset: 8%;
+  --stripe-width: 21%;
+}
+
+[data-side="source"] .bitpin-deposit-cover__card::before {
+  inset: 0 auto 0 var(--stripe-inset);
+  width: var(--stripe-width);
+  border-radius: 0;
+  background: linear-gradient(90deg, #0d0f0e, #040504 22%, #070807 82%, #111311);
+  box-shadow: inset 1px 0 #ffffff12, inset -1px 0 #ffffff0b;
+  mask-image: none;
+  opacity: 1;
+  rotate: none;
+}
+
+[data-side="destination"] .bitpin-deposit-cover__card {
+  --card-rim: #8cffc380;
+  --card-light: #b7ffdf;
+  --card-wave: #d3ffe4;
+  background:
+    radial-gradient(ellipse at 106% 58%, #45ff8e88, transparent 66%),
+    linear-gradient(157deg, #00764a 0%, #009e58 44%, #007347 100%);
+}
+
+.bitpin-deposit-cover__card::before,
+.bitpin-deposit-cover__card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bitpin-deposit-cover__card::before {
+  inset: 14% -54% -13% 13%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse at 100% 52%, transparent 0 5px, var(--card-wave) 6px, transparent 7px 11px);
+  mask-image: radial-gradient(ellipse at 70% 45%, #000 8%, transparent 68%);
+  opacity: .13;
+  rotate: -26deg;
+}
+
+.bitpin-deposit-cover__card::after {
+  inset: -18% -40%;
+  background: linear-gradient(112deg, transparent 35%, var(--card-light) 49%, transparent 63%);
+  opacity: 0;
+  transform: translateX(-82%);
+}
+
+.bitpin-deposit-cover__card-role {
+  --tilt-layer-depth: 8px;
+  color: #effff5;
+  font-size: .79em;
+  font-weight: 650;
+}
+
+.bitpin-deposit-cover__brand {
+  --tilt-layer-depth: 8px;
+  display: grid;
+  gap: .55em;
+  font-size: .86em;
+  font-weight: 550;
+}
+
+.bitpin-deposit-cover__mark {
+  --tilt-layer-depth: 18px;
+  display: block;
+  width: 4.4em;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.bitpin-deposit-cover__card-details {
+  --tilt-layer-depth: 7px;
+  position: absolute;
+  top: 92%;
+  left: calc(var(--stripe-inset) + var(--stripe-width) + 10px);
+  width: 120%;
+  rotate: -90deg;
+  transform-origin: top left;
+  display: grid;
+  align-content: center;
+  gap: .85em;
+  font: 500 clamp(4.5px, 1.28cqw, 10.5px)/1.2 "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.bitpin-deposit-cover__card-details dt {
+  margin-bottom: .15em;
+  color: #adb9b3;
+  font-size: .79em;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.bitpin-deposit-cover__number {
+  font-size: 1.6em;
+  letter-spacing: .045em;
+  white-space: nowrap;
+}
+.bitpin-deposit-cover__card-owner { display: flex; justify-content: space-between; gap: .8em; }
+.bitpin-deposit-cover__card-owner dd { text-transform: uppercase; }
+
+@keyframes bitpin-cover-sheen {
+  0%, 18% { opacity: 0; transform: translateX(-82%); }
+  27% { opacity: .26; }
+  42%, 100% { opacity: 0; transform: translateX(82%); }
+}
+
+@container (max-width: 480px) {
+  .bitpin-deposit-cover__card { padding: 7%; }
+  .bitpin-deposit-cover__number { font-size: 1.45em; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bitpin-deposit-cover__card::after {
+    animation: bitpin-cover-sheen 10s var(--card-idle-offset) cubic-bezier(.45, 0, .35, 1) infinite;
+  }
+
+}

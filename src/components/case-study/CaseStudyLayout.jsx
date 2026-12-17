@@ -128,8 +128,7 @@ export default function CaseStudyLayout({
   deck,
   role,
   cover,
-  hideByline = false,
-  groupProjectDetails = false,
+  projectHeader = true,
   meta = [],
   children,
 }) {
@@ -145,13 +144,14 @@ export default function CaseStudyLayout({
   }, [lenis]);
 
   useEffect(() => {
+    if (projectHeader) return;
     const body = bodyRef.current;
     if (!body) return;
     const clone = body.cloneNode(true);
     clone.querySelectorAll("figure, svg, [data-related]").forEach((node) => node.remove());
     const words = clone.textContent.trim().split(/\s+/).length;
     setMinutes(Math.max(1, Math.round(words / WORDS_PER_MINUTE)));
-  }, []);
+  }, [projectHeader]);
 
   // Every screenshot in the article loses its flat backdrop so it sits on the
   // grey tray; illustrations (bleed figures) keep theirs.
@@ -200,11 +200,12 @@ export default function CaseStudyLayout({
     </div>
   );
 
+  const projectFacts = meta.filter(([label]) => label.toLowerCase() !== "team" || !hasProjectTeam(id));
   const projectDetails = (
     <>
-      {meta.length ? (
-        <dl className="cs-facts case-study__ui detail-mobile-stagger mt-8">
-          {meta.filter(([label]) => label.toLowerCase() !== "team" || !hasProjectTeam(id)).map(([label, value]) => (
+      {projectFacts.length ? (
+        <dl className="cs-facts case-study__ui detail-mobile-stagger">
+          {projectFacts.map(([label, value]) => (
             <FactCard
               key={label}
               label={label}
@@ -241,7 +242,7 @@ export default function CaseStudyLayout({
             </p>
           ) : null}
 
-          {!hideByline && byline}
+          {!projectHeader && byline}
 
           <figure
             ref={coverRef}
@@ -260,9 +261,9 @@ export default function CaseStudyLayout({
             />}
           </figure>
 
-          {groupProjectDetails ? (
-            <div className="cs-project-details">{projectDetails}</div>
-          ) : projectDetails}
+          {(projectFacts.length > 0 || hasProjectTeam(id)) && (
+            <div className={projectHeader ? "cs-project-details" : "mt-8"}>{projectDetails}</div>
+          )}
         </header>
 
         <div ref={bodyRef} className="cs-body">

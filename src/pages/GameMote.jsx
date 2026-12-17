@@ -4,6 +4,7 @@ import { GameImage, ProcessStrip, PlayGame } from "../components/case-study/Game
 export default function GameMote() {
   return (
     <CaseStudyLayout
+      projectHeader={false}
       id="mote"
       eyebrow="Game · Independent prototype"
       title="Mote: making a small journey feel alive"

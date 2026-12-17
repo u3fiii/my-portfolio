@@ -1,0 +1,105 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap");
+
+.cs-cover:has(> .paired-card-cover) {
+  margin-top: clamp(8px, 1.4vw, 14px);
+}
+
+.paired-card-cover {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 2.12;
+  color: #242927;
+  font-family: "DM Sans", sans-serif;
+}
+
+html.dark .paired-card-cover { color: #eef0ef; }
+
+.paired-card-cover__art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.paired-card-cover__title {
+  font-family: Manrope, sans-serif;
+  font-size: 12.6cqw;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: .9;
+  white-space: nowrap;
+}
+
+.paired-card-cover__title span { display: inline-block; }
+
+.paired-card-cover__position {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(192px, 24cqw);
+  margin: 12px 0 0 -18px;
+  translate: -50% -50%;
+}
+
+.paired-card-cover__position[data-side="destination"] {
+  margin: -12px 0 0 18px;
+  z-index: 1;
+}
+
+.paired-card-cover__tilt {
+  --card-idle-offset: -1s;
+  aspect-ratio: 1 / 1.428;
+  --tc-rim-color: #ffffff10;
+}
+
+[data-side="destination"] .paired-card-cover__tilt { --card-idle-offset: -5s; }
+
+.paired-card-cover__tilt > .tilted-card__body {
+  position: absolute;
+  inset: 0;
+}
+
+.paired-card-cover__note {
+  position: absolute;
+  top: 12%;
+  left: 3%;
+  padding: .8em 1.12em;
+  border-radius: 1.9cqw 1.9cqw 1.9cqw .55cqw;
+  rotate: -3deg;
+  background: #edf1ef;
+  color: #46534d;
+  font-size: clamp(9px, 1.65cqw, 14px);
+  line-height: 1.4;
+  box-shadow: inset 0 0 0 1px #17251e09, 0 5px 16px #13231b0b;
+}
+
+.paired-card-cover__note[data-side="destination"] {
+  right: 3%;
+  left: auto;
+  border-radius: 1.9cqw 1.9cqw .55cqw 1.9cqw;
+  rotate: 3deg;
+}
+
+html.dark .paired-card-cover__note {
+  background: #ffffff0d;
+  color: #c4cfca;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+
+.paired-card-cover__note strong { display: block; font-weight: 650; }
+
+@keyframes paired-cover-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+
+@container (max-width: 480px) {
+  .paired-card-cover__note { top: 8%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paired-card-cover__tilt {
+    animation: paired-cover-float 7s var(--card-idle-offset) ease-in-out infinite;
+  }
+}

@@ -64,11 +64,17 @@ html.dark .pindo-purchase-cover { color: #efedf0; }
 
 .pindo-purchase-cover__glass {
   position: relative;
+  height: 100%;
   border-radius: min(22px, 3cqw);
   background: radial-gradient(ellipse at 18% 0%, #ffffffe0 0%, transparent 62%),
     radial-gradient(ellipse at 86% 105%, #cfc8dde0 0%, transparent 66%), #edebf1e0;
   box-shadow: 0 12px 32px #28233122, inset 0 0 0 1px #fffd, inset 0 1px 5px #fff9;
 }
+
+.pindo-purchase-cover__tilt { aspect-ratio: 4 / 5; }
+.pindo-purchase-cover__tilt > .tilted-card__body { position: absolute; inset: 0; }
+.pindo-purchase-cover__position--back { z-index: 0; }
+.pindo-purchase-cover__position--front { z-index: 1; }
 
 html.dark .pindo-purchase-cover__glass {
   background: radial-gradient(ellipse at 22% 0%, #66616de0 0%, transparent 68%),
@@ -79,6 +85,7 @@ html.dark .pindo-purchase-cover__glass {
 html.dark .pindo-purchase-cover__card { color: #efedf0; }
 
 .pindo-purchase-cover__avatar {
+  --tilt-layer-depth: 15px;
   --portrait: url("../../assets/illustrations/pindo-cover-profiles.jpg") left top / 200% 200% no-repeat;
   position: relative;
   width: 52%;
@@ -122,6 +129,7 @@ html.dark .pindo-purchase-cover__card { color: #efedf0; }
 }
 
 .pindo-purchase-cover__profile {
+  --tilt-layer-depth: 7px;
   display: grid;
   gap: .3em;
   font-size: clamp(8px, 1.65cqw, 14px);
@@ -129,6 +137,7 @@ html.dark .pindo-purchase-cover__card { color: #efedf0; }
 }
 
 .pindo-purchase-cover__profile strong { font-size: 1.34em; font-weight: 800; }
+.pindo-purchase-cover__profile .pindo-purchase-cover__role { --tilt-layer-depth: 20px; }
 
 .pindo-purchase-cover__role {
   justify-self: center;
@@ -213,36 +222,6 @@ html.dark .pindo-purchase-cover__note span {
   .pindo-purchase-cover__role,
   .pindo-purchase-cover__position > div,
   .pindo-purchase-cover__note span { animation: none; }
-}
-
-.pindo-case-study .cs-project-details {
-  display: grid;
-  gap: 17px;
-  margin-top: clamp(10px, 1.4vw, 14px);
-  padding: clamp(14px, 2.4vw, 22px);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--color-zinc-900) 2.5%, transparent);
-}
-
-.pindo-case-study .cs-project-details .cs-facts {
-  margin-top: 0;
-  border-bottom: 0;
-}
-
-.pindo-case-study .cs-project-details .cs-fact-card { padding: 0; }
-
-.pindo-case-study .cs-project-details .cs-project-team {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(12px, 2.4vw, 22px);
-  padding: 18px 0 0;
-  border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--color-zinc-900) 5%, transparent);
-}
-
-.pindo-case-study .cs-project-details .cs-project-team__avatars {
-  padding: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {

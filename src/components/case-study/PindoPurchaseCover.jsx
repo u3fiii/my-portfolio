@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import CaseStudyTilt from "./CaseStudyTilt.jsx";
 import "./PindoPurchaseCover.css";
 
 const spring = { stiffness: 105, damping: 22 };
@@ -17,9 +18,6 @@ function CoverCard({ card, index, pointerX, pointerY, progress, reduce }) {
   const x = useTransform(() => pointerX.get() * card.depth + progress.get() * card.spread);
   const y = useTransform(() => pointerY.get() * card.depth - progress.get() * (12 + index * 6));
 
-  const rotateX = useSpring(0, spring);
-  const rotateY = useSpring(0, spring);
-  const scale = useSpring(1, spring);
   const neckTurn = useSpring(0, { stiffness: 185, damping: 22 });
   const headTurn = useSpring(0, { stiffness: 125, damping: 16 });
   const neckRotation = useTransform(() => neckTurn.get() * .45);
@@ -28,26 +26,24 @@ function CoverCard({ card, index, pointerX, pointerY, progress, reduce }) {
   function tilt(event) {
     if (reduce || event.pointerType !== "mouse") return;
     const rect = event.currentTarget.getBoundingClientRect();
-    rotateX.set((.5 - (event.clientY - rect.top) / rect.height) * 14);
     const horizontal = (event.clientX - rect.left) / rect.width - .5;
-    rotateY.set(horizontal * 14);
     neckTurn.set(horizontal * 3);
     headTurn.set(horizontal * 9);
-    scale.set(1.04);
   }
 
   return (
     <motion.div className={`pindo-purchase-cover__position pindo-purchase-cover__position--${card.id}`}
       style={reduce ? undefined : { x, y }}>
-      <motion.div className="pindo-purchase-cover__glass"
+      <motion.div
         initial={reduce ? false : { y: 30, scale: .86, rotate: 0 }}
         whileInView={{ y: 0, scale: 1, rotate: card.tilt }}
         viewport={{ once: true }} transition={{ duration: reduce ? 0 : .72, delay: reduce ? 0 : .07 * index, ease }}
         style={{ rotate: card.tilt }}>
-        <motion.div className="pindo-purchase-cover__card"
-          style={reduce ? undefined : { rotateX, rotateY, scale, transformPerspective: 800 }}
-          onPointerMove={tilt} onPointerLeave={() => { rotateX.set(0); rotateY.set(0); scale.set(1); neckTurn.set(0); headTurn.set(0); }}>
-          <motion.span className="pindo-purchase-cover__avatar"
+        <CaseStudyTilt className="pindo-purchase-cover__tilt" radius="min(22px, 3cqw)"
+          onPointerMove={tilt} onPointerLeave={() => { neckTurn.set(0); headTurn.set(0); }}>
+        <div className="pindo-purchase-cover__glass">
+        <div className="pindo-purchase-cover__card">
+          <motion.span className="pindo-purchase-cover__avatar case-study-tilt-layer"
             initial={reduce ? false : "rest"} whileInView="settled" viewport={{ once: true }}>
             <span className="pindo-purchase-cover__avatar-part pindo-purchase-cover__avatar-part--torso" />
             <motion.span className="pindo-purchase-cover__avatar-part pindo-purchase-cover__avatar-part--neck"
@@ -64,11 +60,13 @@ function CoverCard({ card, index, pointerX, pointerY, progress, reduce }) {
             </motion.span>
           </motion.span>
           <div className="pindo-purchase-cover__profile">
-            <span className="pindo-purchase-cover__role">{card.role}</span>
-            <strong>{card.name}</strong>
-            <span>{card.detail}</span>
+            <span className="pindo-purchase-cover__role case-study-tilt-layer">{card.role}</span>
+            <strong className="case-study-tilt-layer">{card.name}</strong>
+            <span className="case-study-tilt-layer">{card.detail}</span>
           </div>
-        </motion.div>
+        </div>
+        </div>
+        </CaseStudyTilt>
       </motion.div>
     </motion.div>
   );

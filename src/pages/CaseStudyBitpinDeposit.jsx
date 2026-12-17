@@ -5,6 +5,7 @@ import CaseStudyLayout, {
 } from "../components/case-study/CaseStudyLayout.jsx";
 import { HeadlineStat, JourneyLine } from "../components/case-study/viz.jsx";
 import BitpinParticipants from "../components/case-study/BitpinParticipants.jsx";
+import BitpinDepositCover from "../components/case-study/BitpinDepositCover.jsx";
 import BitpinDepositScenarios from "../components/case-study/BitpinDepositScenarios.jsx";
 import {
   BitpinBridgeFigure,
@@ -24,13 +25,7 @@ export default function CaseStudyBitpinDeposit() {
       title="Rebuilding Trust in a Broken Deposit Flow"
       deck="What Bitpin’s first usability study taught us about trust, readability, and the first deposit."
       role="Usability Research & Design Collaboration"
-      cover={{
-        src: "/images/work/scenes/deposit-flow-1536.webp",
-        srcSet: "/images/work/scenes/deposit-flow-384.webp 384w, /images/work/scenes/deposit-flow.webp 768w, /images/work/scenes/deposit-flow-1536.webp 1536w",
-        alt: "A paused payment terminal with a green transfer path to a digital wallet",
-        width: 1536,
-        height: 864,
-      }}
+      cover={{ node: <BitpinDepositCover /> }}
       meta={[
         ["Role", "Research lead, design input"],
         ["Focus", "Trust in first-time use"],
