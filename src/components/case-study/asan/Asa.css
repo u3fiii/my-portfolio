@@ -1,42 +1,47 @@
 .asa { width:36px; height:36px; flex:none; overflow:visible; }
-.asa-head { transform-origin:40px 58px; }
-.asa-eyes { transform-origin:40px 42px; }
-.asa-mouth { transform-origin:40px 49px; }
-.asa-aerial { transform-origin:40px 22px; }
-.asa-look { transition:transform .28s cubic-bezier(.18,.9,.3,1.35); }
+.asa-head { transform-origin:40px 64px; }
+.asa-eyes,.asa-ears { transform-origin:40px 43px; }
+.asa-mouth { transform-origin:40px 50px; }
+.asa-star { transform-origin:51px 9px; }
 .asa-mouth,.asa-happy,
-.asa[data-mood=done] .asa-eyes,
+.asa:is([data-mood=done],[data-mood=delighted]) .asa-eyes,
 .asa:is([data-mood=thinking],[data-mood=speaking]) .asa-smile { opacity:0; }
-.asa[data-mood=done] .asa-happy,.asa[data-mood=speaking] .asa-mouth { opacity:1; }
-.asa[data-mood=listening] .asa-look { transform:translate(1px,3px); }
-.asa[data-mood=thinking] .asa-look { transform:translate(3px,-3px); }
+.asa:is([data-mood=done],[data-mood=delighted]) .asa-happy,.asa[data-mood=speaking] .asa-mouth { opacity:1; }
+.asa[data-mood=listening] .asa-look { transform:translate(1px,4px); }
+.asa[data-mood=thinking] .asa-look { transform:translate(3px,-4px); }
 @media (prefers-reduced-motion:no-preference) {
-  .asa:is([data-mood=welcome],[data-mood=idle]) .asa-head { animation:asa-float 4.8s ease-in-out infinite; }
-  .asa[data-mood=welcome] { animation:asa-hello .82s cubic-bezier(.25,.8,.25,1) both; }
-  .asa[data-mood=welcome] .asa-look { animation:asa-glance 5.2s ease-in-out infinite; }
-  .asa-eyes { animation:asa-blink 4.6s ease-in-out infinite; }
-  .asa[data-mood=listening] .asa-head { animation:asa-listen .6s ease-out both; }
-  .asa[data-mood=thinking] .asa-head { animation:asa-ponder .65s ease-in-out both; }
+  .asa-look { transition:transform .28s cubic-bezier(.18,.9,.3,1.35); }
+  .asa:is([data-mood=welcome],[data-mood=idle]) .asa-head { animation:asa-float 4.4s ease-in-out infinite; }
+  .asa[data-mood=welcome] { animation:asa-hello .72s cubic-bezier(.25,.8,.25,1) backwards; }
+  .asa:is([data-mood=idle],[data-mood=welcome]) .asa-look { animation:asa-glance 6s ease-in-out infinite; }
+  .asa-eyes { animation:asa-blink 4.9s ease-in-out infinite; }
+  .asa[data-mood=listening] .asa-head { animation:asa-listen .56s ease-out both; }
+  .asa[data-mood=thinking] .asa-head { animation:asa-ponder .58s ease-in-out both; }
+  .asa[data-mood=thinking] .asa-star { animation:asa-twirl .68s ease infinite; }
   .asa[data-mood=speaking] .asa-mouth { animation:asa-talk .42s ease-in-out infinite; }
   .asa[data-mood=speaking] .asa-head { animation:asa-nod .68s ease-in-out infinite; }
-  .asa[data-mood=done] .asa-head { animation:asa-yes .56s ease-in-out; }
-  .asa:is([data-mood=welcome],[data-mood=done],[data-mood=listening]) .asa-aerial { animation:asa-spring .75s .12s both; }
-  :is(.asa-trigger,.asa-portrait,.asan-choices button):is(:hover,:focus-visible) .asa[data-mood=idle] .asa-head { animation:asa-yes .52s ease-in-out; }
-  :is(.asa-trigger,.asa-portrait,.asan-choices button):is(:hover,:focus-visible) .asa:is([data-mood=idle],[data-mood=welcome]) .asa-happy { opacity:1; }
-  :is(.asa-trigger,.asa-portrait,.asan-choices button):is(:hover,:focus-visible) .asa:is([data-mood=idle],[data-mood=welcome]) .asa-eyes { opacity:0; }
+  .asa:is([data-mood=done],[data-mood=delighted]) .asa-head { animation:asa-yes .62s ease-in-out; }
+  .asa[data-mood=delighted] .asa-ears { animation:asa-flap .55s .08s ease-out; }
+  .asa:is([data-mood=welcome],[data-mood=done],[data-mood=delighted],[data-mood=listening]) .asa-star { animation:asa-spring .75s .09s backwards; }
+  .asa[data-mood=idle] .asa-star { animation:asa-shine 4.4s ease-in-out infinite; }
+  :is(.asa-trigger,.asa-help,.asan-choices button):is(:hover,:focus-visible) .asa[data-mood=idle] .asa-head { animation:asa-yes .55s ease-in-out; }
+  :is(.asa-trigger,.asa-help,.asan-choices button):is(:hover,:focus-visible) .asa-happy { opacity:1; }
+  :is(.asa-trigger,.asa-help,.asan-choices button):is(:hover,:focus-visible) .asa-eyes { opacity:0; }
 }
-@media (prefers-reduced-motion:reduce) { .asa-look { transition:none; } }
 @keyframes asa-hello {
   from { transform:translateY(7px) scale(.8) rotate(-12deg); opacity:0; }
   46% { transform:translateY(-4px) scale(1.05) rotate(7deg); opacity:1; }
   72% { transform:translateY(1px) scale(.99) rotate(-3deg); }
 }
-@keyframes asa-float { 0%,100% { transform:translateY(1px) } 48% { transform:translateY(-2px) rotate(-3deg) } }
-@keyframes asa-glance { 0%,20%,70%,100% { transform:none } 30%,42% { transform:translate(-3px,1px) } 50%,61% { transform:translate(3px,2px) } }
-@keyframes asa-blink { 0%,32%,36%,81%,85%,100% { transform:scaleY(1) } 34%,83% { transform:scaleY(.08) } }
+@keyframes asa-float { 0%,100% { transform:translateY(1px) } 48% { transform:translateY(-2px) rotate(-4deg) } }
+@keyframes asa-glance { 0%,21%,67%,100% { transform:none } 26%,39% { transform:translate(-3px,1px) } 44%,58% { transform:translate(3px,2px) } }
+@keyframes asa-blink { 0%,31%,35%,76%,80%,100% { transform:scaleY(1) } 33%,78% { transform:scaleY(.08) } }
 @keyframes asa-listen { 35% { transform:rotate(11deg) translateY(3px) } to { transform:rotate(6deg) translateY(1px) } }
-@keyframes asa-ponder { 18% { transform:translateY(2px) } 60%,100% { transform:rotate(-10deg) translateY(-2px) } }
+@keyframes asa-ponder { 18% { transform:translateY(2px) } 60%,100% { transform:rotate(-12deg) translateY(-2px) } }
 @keyframes asa-nod { 45% { transform:translateY(2px) rotate(3deg) } }
 @keyframes asa-talk { 0%,55%,100% { transform:scale(1.2,.35) } 25% { transform:scale(.9,1.15) } 76% { transform:scale(.85,.85) } }
-@keyframes asa-yes { 18% { transform:scale(1.04,.91) } 48% { transform:translateY(-5px) rotate(6deg) } 76% { transform:translateY(1px) rotate(-2deg) } }
-@keyframes asa-spring { 20% { transform:rotate(-24deg) } 45% { transform:rotate(14deg) } 67% { transform:rotate(-7deg) } 85% { transform:rotate(3deg) } }
+@keyframes asa-yes { 19% { transform:scale(1.09,.86) rotate(-4deg) } 49% { transform:translateY(-9px) scale(.97,1.05) rotate(9deg) } 74% { transform:scale(1.04,.95) rotate(-4deg) } }
+@keyframes asa-spring { 20% { transform:translate(-2px,2px) scale(.6) } 48% { transform:translate(3px,-5px) scale(1.3) rotate(100deg) } 74% { transform:translateY(1px) scale(.88) rotate(84deg) } to { transform:rotate(90deg) } }
+@keyframes asa-flap { 32%,70% { transform:scaleX(1.09) translateY(-6px); } 50% { transform:scaleX(.98) translateY(3px); } }
+@keyframes asa-shine { 30%,60% { transform:rotate(0) } 44% { transform:translateY(-2px) rotate(90deg) scale(1.14) } }
+@keyframes asa-twirl { 50% { transform:translateY(-3px) scale(.8) rotate(90deg) } to { transform:rotate(180deg) } }

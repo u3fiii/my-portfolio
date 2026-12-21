@@ -110,12 +110,12 @@ export default function CaseStudyAsan() {
       <Ranking/>
     </Chapter>
     <Chapter title="Keep the list easy to scan" nav="Comparison">
-      <P>I moved the policy term above the list and put monthly payments and claims locations on one line. The price stays in the same spot on every card. Tap a card to explore it or use the button to buy.</P>
+      <P>I moved the policy term above the list and put monthly payments and claims locations on one line. The price stays in the same spot on every card. Asa appears after a short pause or scroll, leaving the first view clear for comparison.</P>
       <Explorer kicker="Inside the shortlist" title="Follow a question into the product" steps={[
         ["offers","Adjust coverage", "Drag the slider and release it to refresh all quotes together."],
         ["branches","Find a branch", "Browse covered cities or type تبریز to see how many branches are there."],
         ["profile","Check due dates", "Check the six dates and amounts, then return to the same list."],
-        ["chat","Ask Asa", "Ask the AI assistant about price or branches. Tap its answer to find the offer."],
+        ["chat","Ask Asa", "Answer two questions for a match, or type تبریز to compare local branches. Tap the result to find the offer."],
       ]}/>
 
     </Chapter>

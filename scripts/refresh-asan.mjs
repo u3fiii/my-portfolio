@@ -33,7 +33,7 @@ await build({
   build: { outDir, copyPublicDir: false, emptyOutDir: true, assetsDir: 'app' },
 });
 await mkdir(join(outDir, 'assets'), { recursive: true });
-for (const asset of ['licenses', 'iran-plate-flag.svg', 'insurers', 'vehicle-brands', 'icomoon.ttf',
+for (const asset of ['licenses', 'small-ab-logo.svg', 'iran-plate-flag.svg', 'insurers', 'vehicle-brands', 'icomoon.ttf',
   'iranyekanwebregularfanum.woff', 'iranyekanwebboldfanum.woff', 'iranyekanwebextraboldfanum.woff']) {
   await cp(join('public/assets', asset), join(outDir, 'assets', asset), { recursive: true });
 }

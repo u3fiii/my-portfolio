@@ -18,8 +18,9 @@ const scenes = [
   { scene: "offers", label: "Compare offers", duration: 7400, actions: [
     [850, ".amount-slider", 5], [3800, ".offer-payment"],
   ] },
-  { scene: "chat", label: "Ask Asa", duration: 6800, actions: [
-    [1100, ".asa-prompts button:last-child"], [5050, ".asa-result"],
+  { scene: "offers", label: "Ask Asa", duration: 12400, actions: [
+    [600, ".offer-list", "scroll"], [2050, ".asa-trigger"], [3500, ".asa-start"],
+    [5050, '[data-choice="monthly"]'], [6700, '[data-choice="branches"]'], [10300, ".asa-result"],
   ] },
 ];
 
@@ -146,7 +147,7 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
       // The enlarged phone handles its own scrolling, including nested lists.
       if (frame.closest('.mockup-zoom__overlay[open]')) return;
       // Give checkout and the branch directory the wheel until they reach an edge.
-      const scroller = event.target.closest?.(".address-fields, .address-results, .checkout-scroll, .sheet")
+      const scroller = event.target.closest?.(".asa-log, .address-fields, .address-results, .checkout-scroll, .sheet")
         || (doc.querySelector(".branch-cities") && doc.scrollingElement);
       if (scroller && (event.deltaY > 0
         ? scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1
@@ -187,6 +188,10 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     const timers = [];
     for (const [at, selector, steps] of guide) {
       const get = () => doc.querySelector(selector);
+      if (steps === "scroll") {
+        timers.push(setTimeout(() => doc.defaultView.scrollTo({ top:140, behavior:"smooth" }), at));
+        continue;
+      }
       if (steps) {
         // Attach the gesture to the live thumb so its spring and the hint never diverge.
         timers.push(setTimeout(() => get()?.setAttribute("data-guided", ""), at - 340));
@@ -273,7 +278,7 @@ export function Walkthrough() {
     <div className="bitpin-gateway-carousel__root" role="region" aria-label="Interactive insurance walkthrough" aria-roledescription="carousel">
       <div className="asan-window bitpin-gateway-carousel__viewport" ref={viewport}>
         <div className="bitpin-gateway-carousel__track">
-          {scenes.map(({ scene, label, actions }, i) => <div key={scene} className="asan-slide"
+          {scenes.map(({ scene, label, actions }, i) => <div key={label} className="asan-slide"
             data-active={index === i} role="group" aria-label={label} aria-roledescription="slide">
             <div className="asan-slide__content">
               <span>{label}</span>
