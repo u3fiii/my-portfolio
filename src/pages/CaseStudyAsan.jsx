@@ -1,4 +1,4 @@
-import { ArrowUpRight, DeviceMobile, ShieldCheck } from "@phosphor-icons/react";
+import { ArrowUpRight, DeviceMobile } from "@phosphor-icons/react";
 import CaseStudyLayout, { Chapter, P } from "../components/case-study/CaseStudyLayout.jsx";
 import AsanVehicle from "../components/case-study/AsanVehicle.jsx";
 import PairedCardCover from "../components/case-study/PairedCardCover.jsx";
@@ -21,8 +21,7 @@ function Cover() {
     cards={[
       { side: "source", content: <AsanVehicle/> },
       { side: "destination", content: <div className="asan-pass asan-policy">
-        <span className="asan-card-brand"><img src={asanLogo} alt=""/><b>آسان بیمه<small>ASAN BIME</small></b></span>
-        <ShieldCheck weight="duotone" className="case-study-tilt-layer"/>
+        <span className="asan-card-brand"><img src={asanLogo} alt=""/><b lang="fa" dir="rtl">آسان بیمه<small dir="ltr">ASAN BIME</small></b></span>
         <div><b>Third-party</b><span>Annual policy</span></div>
       </div> },
     ]} />;

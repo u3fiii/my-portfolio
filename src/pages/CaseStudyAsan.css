@@ -12,7 +12,6 @@
 .asan-pass > span { font-weight:600; }
 .asan-pass b { font-size:1.45em; display:block; margin-bottom:.2em; letter-spacing:-.04em; }
 .asan-pass svg { width:48%; height:auto; --tilt-layer-depth:10px; }
-.asan-policy svg { color:#d5ecff; }
 .asan-app { display:block; width:375px; height:812px; border:0; flex:none; background:#fafafa; }
 .asan-tap { position:absolute; top:-21px; left:-21px; z-index:4; pointer-events:none; }
 .asan-tap i { display:block; width:42px; height:42px; border-radius:50%; background:#1b1f2799; border:3px solid white; box-shadow:0 2px 12px #0003; animation:asan-tap .56s ease both; }
@@ -61,13 +60,12 @@
 .asan-tap i { width:44px; height:44px; background:#1b1f2799; border:3px solid #fff; box-shadow:0 2px 12px #0005, 0 0 0 5px #ffffff42; animation:none; }
 .asan-cover .paired-card-cover__title { font-size: 15.1cqw; letter-spacing:-.055em; }
 
-.asan-policy { color:#fff; background:linear-gradient(150deg,#f8fbff 0 22%,#e0eafb 22% 25%,#2754a6 25%,#132f70 100%); }
+.asan-policy { color:#fff; background:linear-gradient(150deg,#2754a6,#132f70); }
 .asan-policy::before { opacity:.08; }
-.asan-pass .asan-card-brand { display:flex; gap:.45em; align-items:center; color:#224698; line-height:1; }
-.asan-card-brand img { width:2.1em; height:2.1em; }
-.asan-card-brand b { font-size:1.05em; margin:0; white-space:nowrap; }
-.asan-card-brand small { font-size:.42em; letter-spacing:.1em; display:block; margin-top:.4em; }
-.asan-policy > svg { filter:drop-shadow(0 5px 8px #081c4a60); }
+.asan-pass .asan-card-brand { display:flex; gap:.45em; align-items:center; color:#fff; line-height:1; }
+.asan-card-brand img { width:2.1em; height:2.1em; filter:brightness(0) invert(1); }
+.asan-card-brand b { font-family:AsanPlate, sans-serif; font-size:1.05em; font-weight:600; letter-spacing:0; margin:0; white-space:nowrap; }
+.asan-card-brand small { font-family:Arial, sans-serif; font-size:.42em; letter-spacing:.1em; display:block; margin-top:.4em; text-align:center; }
 .asan-funnel .pindo-cart-access__funnel { width:100%; height:auto; color:#5085d4; --pindo-funnel-line-glow:#4f86e3; }
 .asan-funnel .pindo-cart-access__funnel-track { stroke:var(--color-zinc-300); }
 .asan-funnel .pindo-cart-access__funnel-guides { stroke:var(--color-zinc-200); }
