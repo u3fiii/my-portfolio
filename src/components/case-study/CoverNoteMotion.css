@@ -1,0 +1,16 @@
+/* Keep idle motion independent of the entrance transform and the bubble tilt. */
+@media (prefers-reduced-motion: no-preference) {
+  .cover-note-float {
+    animation: cover-note-drift 6.4s .55s ease-in-out infinite;
+  }
+
+  .cover-note-float + .cover-note-float {
+    animation-duration: 7.2s;
+    animation-delay: 1.35s;
+  }
+
+  @keyframes cover-note-drift {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 max(-7px, -1.1cqw); }
+  }
+}

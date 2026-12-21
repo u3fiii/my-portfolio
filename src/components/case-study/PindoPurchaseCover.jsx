@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import CaseStudyTilt from "./CaseStudyTilt.jsx";
 import "./PindoPurchaseCover.css";
+import "./CoverNoteMotion.css";
 
 const spring = { stiffness: 105, damping: 22 };
 const ease = [.22, 1, .36, 1];
@@ -102,7 +103,7 @@ export default function PindoPurchaseCover() {
           ))}
         </motion.span>
         {notes.map((note, index) => (
-          <motion.div key={note.id} className={`pindo-purchase-cover__note pindo-purchase-cover__note--${note.id}`}
+          <motion.div key={note.id} className={`pindo-purchase-cover__note pindo-purchase-cover__note--${note.id} cover-note-float`}
             initial={reduce ? false : { opacity: 0, y: 12, scale: .94 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true }}
             transition={{ duration: reduce ? 0 : .55, delay: reduce ? 0 : index * .08, ease }}>

@@ -196,13 +196,11 @@ html.dark .pindo-purchase-cover__card { color: #efedf0; }
   color: #625e65;
   rotate: -3deg;
   box-shadow: 0 7px 22px #2420260b, inset 0 0 0 1px #24202608;
-  animation: pindo-technology-float 6s 1.2s ease-in-out infinite;
 }
 
 .pindo-purchase-cover__note--delivery span {
   border-radius: 18px 18px 4px 18px;
   rotate: 3deg;
-  animation-delay: 1.4s;
 }
 
 html.dark .pindo-purchase-cover__note span {
@@ -220,8 +218,7 @@ html.dark .pindo-purchase-cover__note span {
 
 @media (prefers-reduced-motion: reduce) {
   .pindo-purchase-cover__role,
-  .pindo-purchase-cover__position > div,
-  .pindo-purchase-cover__note span { animation: none; }
+  .pindo-purchase-cover__position > div { animation: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

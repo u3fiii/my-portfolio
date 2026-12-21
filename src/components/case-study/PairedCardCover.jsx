@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import CaseStudyTilt from "./CaseStudyTilt.jsx";
 import "./PairedCardCover.css";
+import "./CoverNoteMotion.css";
 
 const ease = [.22, 1, .36, 1];
 const spring = { stiffness: 105, damping: 22 };
@@ -74,7 +75,7 @@ export default function PairedCardCover({ title, description, notes, cards, clas
           ))}
         </span>
         {notes.map(({ side, lead, detail }, index) => (
-          <motion.div key={side} className="paired-card-cover__note" data-side={side}
+          <motion.div key={side} className="paired-card-cover__note cover-note-float" data-side={side}
             initial={reduce ? false : { opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
