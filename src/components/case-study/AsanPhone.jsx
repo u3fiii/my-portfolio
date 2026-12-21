@@ -16,9 +16,7 @@ const scenes = [
     [5050, ".camera-confirm"], [8300, ".camera-confirm"], [9600, ".quote-next button"],
   ] },
   { scene: "offers", label: "Compare offers", duration: 7400, actions: [
-    [850, ".amount-slider", "ArrowLeft"], [1100, ".amount-slider", "ArrowLeft"],
-    [1400, ".amount-slider", "ArrowLeft"], [1700, ".amount-slider", "ArrowLeft"],
-    [2000, ".amount-slider", "ArrowLeft"], [3800, ".offer-payment"],
+    [850, ".amount-slider", 5], [3800, ".offer-payment"],
   ] },
   { scene: "chat", label: "Ask Asa", duration: 6800, actions: [
     [1100, ".asa-prompts button:last-child"], [5050, ".asa-result"],
@@ -158,7 +156,17 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     };
     doc.addEventListener("wheel", wheel, { passive: false });
     const style = doc.createElement("style");
-    style.textContent = `* { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; }
+    style.textContent = `.amount-thumb-position::after {
+        content:""; position:absolute; inset:50% auto auto 50%; width:44px; height:44px;
+        border:3px solid white; box-shadow:0 0 0 5px #ffffff42; border-radius:50%;
+        pointer-events:none; opacity:0; transform:translate(-50%,-50%) scale(1.16);
+        transition:opacity .22s ease, transform .32s ease;
+      }
+      html.portfolio-dark .amount-thumb-position::after { filter:invert(1); }
+      .amount-slider[data-guided] .amount-thumb-position::after {
+        opacity:1; transform:translate(-50%,-50%) scale(1);
+      }
+      * { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; }
       html.portfolio-dark { filter: invert(1) hue-rotate(180deg); background: #fff; }
       html.portfolio-dark img, html.portfolio-dark video, html.portfolio-dark canvas { filter: hue-rotate(180deg) invert(1); }
       html.portfolio-dark .scan-art:not(.is-turn), html.portfolio-dark .asa, html.portfolio-dark .camera-full, html.portfolio-dark .camera-full-overlay { filter: hue-rotate(180deg) invert(1); }
@@ -177,10 +185,21 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     if (!loaded || !guide) return;
     const doc = iframe.current.contentDocument;
     const timers = [];
-    for (const [at, selector, key] of guide) {
+    for (const [at, selector, steps] of guide) {
       const get = () => doc.querySelector(selector);
+      if (steps) {
+        // Attach the gesture to the live thumb so its spring and the hint never diverge.
+        timers.push(setTimeout(() => get()?.setAttribute("data-guided", ""), at - 340));
+        for (let i = 0; i < steps; i++) {
+          timers.push(setTimeout(() => get()?.dispatchEvent(
+            new KeyboardEvent("keydown", { key:"ArrowLeft", bubbles:true })
+          ), at + i * 300));
+        }
+        timers.push(setTimeout(() => get()?.removeAttribute("data-guided"), at + steps * 300 + 240));
+        continue;
+      }
       timers.push(setTimeout(() => {
-        const node = key ? get()?.querySelector(".amount-thumb") : get();
+        const node = get();
         if (!node) return;
         const { left, top, width, height } = node.getBoundingClientRect();
         setPointer({ x: left + width / 2, y: top + height / 2, at, pressed: false });
@@ -189,12 +208,15 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
         const node = get();
         if (!node) return;
         setPointer(p => p ? { ...p, pressed: true } : p);
-        if (key) node.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
-        else node.click();
+        node.click();
       }, at));
       timers.push(setTimeout(() => setPointer(p => p?.at === at ? { ...p, pressed: false } : p), at + 320));
     }
-    return () => { timers.forEach(clearTimeout); setPointer(null); };
+    return () => {
+      timers.forEach(clearTimeout);
+      doc.querySelector("[data-guided]")?.removeAttribute("data-guided");
+      setPointer(null);
+    };
   }, [guide, loaded]);
 
   return <PhoneResetContext.Provider value={restart}>
