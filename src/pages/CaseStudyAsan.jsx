@@ -110,7 +110,7 @@ export default function CaseStudyAsan() {
       <Ranking/>
     </Chapter>
     <Chapter title="Keep the list easy to scan" nav="Comparison">
-      <P>The original cards competed for attention. I aligned the prices, kept discounts small and moved longer explanations into insurer profiles. Tap a card to explore it or use the button to buy.</P>
+      <P>I moved the policy term above the list and put monthly payments and claims locations on one line. The price stays in the same spot on every card. Tap a card to explore it or use the button to buy.</P>
       <Explorer kicker="Inside the shortlist" title="Follow a question into the product" steps={[
         ["offers","Adjust coverage", "Drag the slider and release it to refresh all quotes together."],
         ["branches","Find a branch", "Browse covered cities or type تبریز to see how many branches are there."],
@@ -124,9 +124,10 @@ export default function CaseStudyAsan() {
       <P>The address flow keeps location selection and delivery details together, with a map and a clear confirmation step.</P>
       <Explorer kicker="Checkout" title="Follow the selected policy" funnelStages={hypotheticalStages} funnelStage={3}
         funnelInsight="A clearer first payment and a simpler address flow may reduce hesitation at checkout." steps={[
-        ["review","Choose how to pay","Choose installments and watch the amount at the bottom change."],
-        ["documents","Add an address","Defer the upload to try the map and address form without sharing documents."],
-        ["offers","Choose an offer","Choose a policy to try sign-in and checkout. Use fictional details only."],
+        ["offers","Choose an offer","Select a policy and try signing in with fictional details."],
+        ["documents","Add documents","Try two sample images or choose to upload them later."],
+        ["address","Add an address","Tap + to add an address, place the pin and confirm the details."],
+        ["review","Choose how to pay","Switch to installments to see what’s due today."],
       ]}/>
     </Chapter>
     <Chapter title="How I’d test the choice" nav="Validation">

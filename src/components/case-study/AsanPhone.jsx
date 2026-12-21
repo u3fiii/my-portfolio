@@ -145,11 +145,12 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     const wheel = event => {
       // The enlarged phone handles its own scrolling, including nested lists.
       if (frame.closest('.mockup-zoom__overlay[open]')) return;
-      // Let visitors browse the whole city directory without moving the article.
-      const root = doc.scrollingElement;
-      if (doc.querySelector(".branch-cities") && root && (event.deltaY > 0
-        ? root.scrollTop + root.clientHeight < root.scrollHeight - 1
-        : event.deltaY < 0 && root.scrollTop > 0)) {
+      // Give checkout and the branch directory the wheel until they reach an edge.
+      const scroller = event.target.closest?.(".address-fields, .address-results, .checkout-scroll, .sheet")
+        || (doc.querySelector(".branch-cities") && doc.scrollingElement);
+      if (scroller && (event.deltaY > 0
+        ? scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1
+        : event.deltaY < 0 && scroller.scrollTop > 0)) {
         if (active) activity();
         return;
       }
@@ -165,17 +166,13 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
         pointer-events:none; opacity:0; transform:translate(-50%,-50%) scale(1.16);
         transition:opacity .22s ease, transform .32s ease;
       }
-      html.portfolio-dark .amount-thumb-position::after { filter:invert(1); }
+      html.theme-dark .amount-thumb-position::after { filter:invert(1); }
       .amount-slider[data-guided] .amount-thumb-position::after {
         opacity:1; transform:translate(-50%,-50%) scale(1);
       }
-      * { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; }
-      html.portfolio-dark { filter: invert(1) hue-rotate(180deg); background: #fff; }
-      html.portfolio-dark img, html.portfolio-dark video, html.portfolio-dark canvas { filter: hue-rotate(180deg) invert(1); }
-      html.portfolio-dark .scan-art:not(.is-turn), html.portfolio-dark .asa, html.portfolio-dark .camera-full, html.portfolio-dark .camera-full-overlay { filter: hue-rotate(180deg) invert(1); }
-      html.portfolio-dark .camera-full :is(img, video, canvas) { filter: none; }`;
+      * { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; }`;
     doc.head.appendChild(style);
-    const syncTheme = () => doc.documentElement.classList.toggle("portfolio-dark", document.documentElement.classList.contains("dark"));
+    const syncTheme = () => doc.documentElement.classList.toggle("theme-dark", document.documentElement.classList.contains("dark"));
     syncTheme();
     const themeObserver = new MutationObserver(syncTheme);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
