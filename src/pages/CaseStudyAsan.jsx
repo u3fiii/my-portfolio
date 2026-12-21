@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { VizFrame } from "../components/case-study/viz.jsx";
 import { ArrowUpRight, DeviceMobile } from "@phosphor-icons/react";
 import CaseStudyLayout, { Chapter, P } from "../components/case-study/CaseStudyLayout.jsx";
 import AsanVehicle from "../components/case-study/AsanVehicle.jsx";
@@ -27,35 +29,6 @@ function Cover() {
     ]} />;
 }
 
-const hypotheticalStages = [
-  { label: "Start quote", before: 100 },
-  { label: "Plate & vehicle details", before: 48 },
-  { label: "Compare offers", before: 42 },
-  { label: "Checkout", before: 37 },
-  { label: "Purchase", before: 15 },
-];
-const funnelNotes = [
-  "An illustrative starting point for everyone who begins a quote.",
-  "Entering a plate or an unfamiliar VIN could be a major point of friction.",
-  "Dense cards and unclear trade-offs might make offers harder to compare.",
-  "Unexpected payment details or a long address form could cause hesitation.",
-  "The final payment could be another major drop if buyers hesitate to commit.",
-];
-const funnelChips = [
-  ["Starting a quote", "Clear next step"],
-  ["Scan vehicle card", "Manual plate entry", "Inline details"],
-  ["Compare prices", "Find a local branch"],
-  ["Clear first payment", "Simpler address"],
-  ["Payment confidence", "Confirmation"],
-];
-function HypotheticalFunnel() {
-  return <PindoPurchaseFunnel kicker="Illustrative hypothesis · not measured data"
-    title="Where might people need a little more help?" stages={hypotheticalStages}
-    notes={funnelNotes} chips={funnelChips} chartLabel="Insurance journey"
-    overview="From starting a quote to purchase" period="Illustrative data"
-    description="hypothetical share of people who started a quote"/>;
-}
-
 // Keep the eight lowest quotes on stable axes. Popularity is an illustrative
 // distribution of 100 choices for the prototype, not insurer market share.
 const insurers = {
@@ -71,68 +44,126 @@ const metrics = [
   { id:"popularity", label:"Popularity", color:"var(--popularity)", dashes:"2 2", ceiling:25, format:value => Math.round(value) + "%" },
 ];
 function Ranking() {
-  return <ComparisonRadar className="asan-rank" kicker="Eight quotes · 100M toman coverage"
-    title="What matters most to a driver?" data={shortlist} metrics={metrics}
+  return <ComparisonRadar className="asan-rank" kicker="8 lowest quotes · 100M toman coverage"
+    title="Compare the same cover across insurers" data={shortlist} metrics={metrics}
     multiple description="Eight insurance offers. Select multiple metrics to compare them."
-    caption="Compare annual prices in millions of toman, claims branches and popularity. Popularity shows an illustrative split of 100 choices."/>;
+    caption="Prices in millions of toman. Popularity simulates 100 choices across these eight quotes."/>;
+}
+
+// Each step is a subset of the previous one, using the same car and coverage.
+const monthly = offers.filter(o => o.installments);
+const budget = monthly.filter(o => o.price < 6e6);
+const local = budget.filter(o => o.cities["تبریز"] >= 2).sort((a,b) => a.price - b.price);
+const example = [
+  ["All quotes", offers, "The same car, with 100 million toman in cover."],
+  ["Monthly", monthly, "Pay in six installments."],
+  ["Under 6M", budget, "Spend under six million toman a year."],
+  ["Tabriz", local, "Require two or more claims centers in Tabriz."],
+  ["Lowest price", local.slice(0, 1), "Taavon has the lower annual price."],
+];
+const stages = example.map(([label, rows]) => ({ label, before: Math.round(100 * rows.length / offers.length) }));
+function ShortlistFunnel() {
+  const names = { ...insurers, g:"Alborz", h:"Pasargad" };
+  return <PindoPurchaseFunnel stageControls kicker="One driver in Tabriz · prototype data"
+    title="How ten quotes become one choice" stages={stages}
+    notes={example.map(([,rows,note]) => note + " " + rows.length + (rows.length === 1 ? " offer left." : " offers left."))}
+    chips={example.map(([,rows]) => rows.map(o => names[o.id]))}
+    chartLabel="Share of quotes remaining" overview="Monthly payments, local help" period="10 offers"
+    description="share of the original ten offers"/>;
+}
+
+const cities = [["Nationwide",""], ["Mashhad","مشهد"], ["Tabriz","تبریز"], ["Maragheh","مراغه"]];
+const pair = ["a","e"].map(id => shortlist.find(o => o.id === id));
+function ClaimsNetwork() {
+  const [selected, select] = useState(2);
+  const [label, city] = cities[selected];
+  const counts = pair.map(o => city ? o.cities[city] ?? 0 : o.branches);
+  const diff = counts[0] - counts[1];
+  const location = city ? "in " + label : "nationwide";
+  const delta = Math.abs(pair[0].price - pair[1].price).toLocaleString("en-US");
+  return <VizFrame className="asan-network" kicker="Claims centers · prototype data"
+    title="Which insurer has more centers near you?">
+    <div className="asan-places" role="group" aria-label="Location">
+      {cities.map(([name],i) => <button key={name} type="button" aria-pressed={i === selected} onClick={() => select(i)}>{name}</button>)}
+    </div>
+    <div className="asan-networks">
+      {pair.map((offer,i) => <div key={offer.id}>
+        <div className="asan-network-head"><img alt="" src={offer.logo}/>{offer.name}</div>
+        <div className="asan-network-count"><strong>{counts[i]}</strong> / {offer.branches}</div>
+        <div className="asan-dots" aria-hidden="true">
+          {Array.from({ length:offer.branches }, (_,n) => <i key={n} data-lit={n < counts[i]}
+            style={{ transitionDelay: Math.min(n, 30) * 9 + "ms" }}/>)}
+        </div>
+      </div>)}
+    </div>
+    <figcaption className="cs-viz__caption" aria-live="polite">
+      {diff ? pair[diff > 0 ? 0 : 1].name + " lists " + Math.abs(diff) + " more " + (Math.abs(diff) === 1 ? "center" : "centers") : "Both list the same number of centers"} {location}. Taavon saves {delta} toman a year.
+    </figcaption>
+  </VizFrame>;
 }
 
 export default function CaseStudyAsan() {
   return <CaseStudyLayout id="asan-insurance" eyebrow="Case Study · Asan Bime"
     title="Which car insurance would you choose?"
-    deck="Ten offers for the same car. I redesigned how drivers compare third-party insurance in Iran, from scanning a registration card to checking the first payment."
+    deck="One car, ten quotes. I redesigned how drivers in Iran choose third-party insurance."
     role="Product designer" cover={{ node: <Cover/> }}
     meta={[["Role","Product designer"], ["Timeframe","3-day design challenge"], ["Platform","Mobile web · Persian RTL"]]}>
     <meta name="robots" content="noindex,nofollow"/>
     <title>Asan Bime · Ali Yousefi</title>
-    <Chapter title="What makes an offer a good fit?" nav="The walkthrough">
-      <P>The brief asked how someone unfamiliar with insurance could choose a policy. I started with three questions. What will I pay today? What does it cover? Where do I go if I have a claim?</P>
+    <Chapter title="What makes an offer a good fit?" nav="The brief">
+      <P>How can a first-time buyer tell what’s covered, what’s due today and where to file a claim?</P>
       <a className="asan-product-link" href="https://asan-bime-flow.vercel.app/ordering/thirdperson"
         target="_blank" rel="noopener noreferrer">
         <DeviceMobile size={18} aria-hidden />Try the mobile prototype<ArrowUpRight size={16} aria-hidden />
       </a>
       <Walkthrough/>
-      <HypotheticalFunnel/>
     </Chapter>
     <Chapter title="Let the card do the typing" nav="Vehicle details">
-      <P>Copying a VIN means getting 17 characters right. I designed a two-sided scan to capture the plate, VIN and vehicle details. Drivers can review the result or enter their plate manually.</P>
-      <Explorer kicker="Vehicle and policy" title="Try both ways in" funnelStages={hypotheticalStages} funnelStage={1}
-        funnelInsight="The vehicle details step may be easier with a card scan or manual plate entry." steps={[
-        ["scan", "Scan both sides", "Confirm the plate, turn the card over and check the filled form."],
-        ["plate", "Enter a plate", "Skip the optional ID to follow the manual route."],
-        ["policy", "Set a discount", "Adjust percentages in place. Help shows where to look on the old policy."],
-        ["claims", "Count past claims", "Each claim type has its own counter. The other answers stay visible."],
+      <P>A VIN takes 17 characters to type. I gave drivers a two-sided scan with a chance to correct every field.</P>
+      <Explorer title="From registration to quote" steps={[
+        ["scan", "Scan the card", "Check the plate before flipping the card."],
+        ["plate", "Manual entry", "Enter a plate and skip the optional ID."],
+        ["policy", "Discount", "Match the percentages on the old policy."],
+        ["claims", "Past claims", "Count each type without leaving the form."],
       ]}/>
-
     </Chapter>
     <Chapter title="A cheap policy can mean a long drive" nav="Local access">
-      <P>In an interview, a friend pointed out that filing a claim from a small town could mean a trip to the provincial capital. That conversation changed what I put on each card. I added claims locations alongside the price and introduced sorting by both.</P>
+      <P>A friend pointed out that filing a claim could mean driving to the provincial capital. I put claims centers beside price and added a city search.</P>
+      <ClaimsNetwork/>
       <Ranking/>
     </Chapter>
     <Chapter title="Keep the list easy to scan" nav="Comparison">
-      <P>In this example, Taavon costs less and Asia has more claims centers nationwide. I kept both insurers in place so drivers can switch priorities without losing track of either offer.</P>
-      <Explorer kicker="Inside the shortlist" title="Which offer fits better?" steps={[
-        ["compare","Compare two offers", "Switch from annual price to claims centers. Close the comparison to pick another pair."],
-        ["chat","Ask Asa", "Ask about Taavon and Asia by name. In the reply, tap مراکز خسارت and choose a city."],
-        ["offers","Adjust coverage", "Drag the slider and release it to refresh all quotes together."],
-        ["branches","Find a branch", "Browse covered cities or type تبریز to see how many branches are there."],
-        ["profile","Check due dates", "Check the six dates and amounts, then return to the same list."],
+      <P>I kept each insurer in the same column so drivers can switch between cost, payment and local access without losing their place.</P>
+      <ShortlistFunnel/>
+      <Explorer title="Try the shortlist" funnelStages={stages} funnelStage={3}
+        funnelInsight="Two offers fit the driver’s criteria." steps={[
+        ["compare","Side by side", "Tap a row for details or close to pick another pair."],
+        ["offers","Coverage", "Release the slider to update every quote."],
+        ["empty","No match", "Clear the filters and keep the vehicle details."],
+        ["branches","Local help", "Search for تبریز to check Tabriz."],
+        ["profile","Due dates", "See all six payments before buying."],
       ]}/>
-
+    </Chapter>
+    <Chapter title="Ask Asa" nav="Ask Asa">
+      <P>Some drivers know the question before they know which filter to use. Asa answers in Persian using the offers on screen.</P>
+      <Explorer assistant title="Three ways to ask" steps={[
+        ["chat", "Compare", "“Taavon or Asia?” Compare both in the reply."],
+        ["match", "Help me choose", "Two questions about payment and priorities lead to a quote."],
+        ["city", "My city", "“Who has the most centers in Mashhad?” Tap to open the quote."],
+      ]}/>
     </Chapter>
     <Chapter title="What’s due today?" nav="Checkout">
-      <P>I moved sign-in to the point of purchase. At review, the annual premium stays visible while the amount due today changes with the payment method.</P>
-      <P>The address flow keeps location selection and delivery details together, with a map and a clear confirmation step.</P>
-      <Explorer kicker="Checkout" title="Follow the selected policy" funnelStages={hypotheticalStages} funnelStage={3}
-        funnelInsight="A clearer first payment and a simpler address flow may reduce hesitation at checkout." steps={[
-        ["offers","Choose an offer","Select a policy and try signing in with fictional details."],
-        ["documents","Add documents","Try two sample images or choose to upload them later."],
-        ["address","Add an address","Tap + to add an address, place the pin and confirm the details."],
-        ["review","Choose how to pay","Switch to installments to see what’s due today."],
+      <P>Drivers can compare before signing in. The annual total stays visible as the first payment changes.</P>
+      <Explorer title="From choice to first payment" funnelStages={stages} funnelStage={4}
+        funnelInsight="One policy, paid in full or over six months." steps={[
+        ["signin","Sign in","Choose a quote. Use fictional details only."],
+        ["documents","Documents","Add both sides now or come back later."],
+        ["address","Address","Drop a pin, then confirm the address."],
+        ["review","Payment","Switch plans to see what’s due today."],
       ]}/>
     </Chapter>
-    <Chapter title="How I’d test the choice" nav="Validation">
-      <P>I’d ask drivers in two towns to shop with the same budget. Can they pick an affordable offer, find a nearby branch and explain the first payment? I’d compare task completion, time to choose and payment mistakes against the original flow.</P>
+    <Chapter title="Could drivers explain their choice?" nav="Next test">
+      <P>I’d compare the original and redesigned flows in two towns. How fast can drivers choose, find a local center and name the correct first payment?</P>
     </Chapter>
   </CaseStudyLayout>;
 }

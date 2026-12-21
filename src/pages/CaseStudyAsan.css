@@ -137,14 +137,6 @@
   src:url('/demos/asan/assets/iranyekanwebregularfanum.woff') format('woff');
   font-display:swap;
 }
-.asan-choices button span { display:flex; align-items:center; gap:9px; }
-.asan-choices .asa { width:32px; height:32px; margin-block:-6px; }
-@media (max-width:680px) {
-  .asan-choices button span { gap:5px; }
-  .asan-choices .asa { width:21px; height:21px; }
-}
-
-
 .asan-cover .paired-card-cover__position { filter:drop-shadow(0 1.4cqw 1.6cqw #19203029); }
 .asan-pass { border:min(4px,.54cqw) solid #ffffffbd; }
 .asan-policy { padding:8%; border-color:#eff4ff; background-clip:padding-box; }
@@ -234,4 +226,58 @@ html.dark .asan-product-link { background:#f4f4f5; color:#18181b; }
 @media (prefers-reduced-motion:no-preference) {
   .asan-product-link svg:last-child { transition:transform .24s ease; }
   .asan-product-link:hover svg:last-child { transform:translate(2px,-2px); }
+}
+
+.asan-portrait {
+  position:relative; display:block; margin:0 auto 24px; width:116px;
+  cursor:pointer; border-radius:50%;
+}
+.asan-portrait .asa { width:100%; height:auto; display:block; }
+.asan-portrait::after {
+  content:""; position:absolute; inset:auto 22% 5%; height:7%;
+  border-radius:50%; background:var(--color-zinc-500); opacity:.2; filter:blur(3px);
+}
+.asan-places, .funnel-stage-controls { display:flex; flex-wrap:wrap; gap:6px; }
+.asan-places button, .funnel-stage-controls button {
+  min-height:36px; border-radius:24px; padding:7px 14px; cursor:pointer;
+  font:500 13px/1.35 var(--font-sans); color:var(--color-zinc-600); background:var(--color-zinc-100);
+}
+.asan-places button:hover, .funnel-stage-controls button:hover { color:var(--color-zinc-900); }
+:is(.asan-places, .funnel-stage-controls) button[aria-pressed=true] {
+  background:var(--color-zinc-900); color:var(--color-zinc-50);
+}
+.funnel-stage-controls { margin:18px 0 8px; justify-content:center; }
+.asan-networks {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10%;
+  margin:36px 0 25px; padding:0 3%;
+}
+.asan-networks > div { --dot:#397ef0; }
+.asan-networks > div + div { --dot:#14ab8b; }
+.asan-network-head { display:flex; gap:9px; align-items:center; font-size:15px; font-weight:550; color:var(--color-zinc-800); }
+.asan-network-head img { width:29px; height:29px; object-fit:contain; padding:3px; border-radius:9px; background:white; }
+.asan-network-count { color:var(--color-zinc-500); font-size:16px; margin:12px 0 20px; font-variant-numeric:tabular-nums; }
+.asan-network-count strong { color:var(--color-zinc-900); font-size:clamp(34px,4vw,48px); line-height:1; font-weight:600; letter-spacing:-.05em; }
+.asan-dots { display:grid; grid-template-columns:repeat(19,1fr); gap:6px; }
+.asan-dots i { display:block; aspect-ratio:1; border-radius:50%; background:var(--color-zinc-200); scale:.83; }
+.asan-dots i[data-lit=true] { background:var(--dot); scale:1; }
+@media (max-width:680px) {
+  .asan-portrait { width:86px; margin-bottom:16px; }
+  .asan-places, .funnel-stage-controls { gap:4px; }
+  .asan-places button, .funnel-stage-controls button { font-size:11px; padding:8px; }
+  .asan-networks { padding:0; margin-top:24px; }
+  .asan-dots { grid-template-columns:repeat(10,1fr); gap:4px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .asan-dots i { transition:background-color .26s, scale .38s cubic-bezier(.22,1.4,.4,1); }
+  .asan-places button, .funnel-stage-controls button { transition:background-color .2s, color .2s; }
+  .asan-portrait::after { animation:asan-shadow 12s 6s ease-in-out infinite; }
+  @keyframes asan-shadow {
+    0%,4%,100% { transform:none; opacity:.2; }
+    2% { transform:scale(.75); opacity:.12; }
+  }
+}
+@media (max-width:680px) {
+  .asan-assistant .asan-choices { justify-content:center; text-align:center; }
+  .asan-assistant .asan-choices button { padding-inline:10px; }
+  .asan-assistant .asan-hint { text-wrap:balance; }
 }

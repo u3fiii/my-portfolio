@@ -74,7 +74,7 @@ function FunnelEdge({ points, centerY, direction, glow, reduce, activeIndex }) {
   </>;
 }
 
-export default function PindoMiniFunnel({ stages, activeIndex, reduce }) {
+export default function PindoMiniFunnel({ stages, activeIndex, reduce, label = "Baseline checkout funnel" }) {
   const glowId = useId();
   const centerY = 32;
   const points = stages.map(({ before }, index) => ({
@@ -88,7 +88,7 @@ export default function PindoMiniFunnel({ stages, activeIndex, reduce }) {
 
   return (
     <svg className="pindo-cart-access__funnel" viewBox="0 0 328 64" role="img"
-      aria-label={`Baseline checkout funnel. ${summary}. Highlighted stage: ${stages[activeIndex].label}.`}>
+      aria-label={`${label}. ${summary}. Highlighted stage: ${stages[activeIndex].label}.`}>
       <defs>
         <linearGradient id={glowId} gradientUnits="userSpaceOnUse" x1={startsAtFirstStage ? focus.x : focus.x - 58} x2={focus.x + 58} y1="0" y2="0">
           <stop offset="0" stopColor="var(--pindo-funnel-line-glow)" stopOpacity={startsAtFirstStage ? 1 : 0} />

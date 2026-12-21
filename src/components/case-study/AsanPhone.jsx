@@ -216,7 +216,8 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
         setPointer(p => p ? { ...p, pressed: true } : p);
         node.click();
       }, at));
-      timers.push(setTimeout(() => setPointer(p => p?.at === at ? { ...p, pressed: false } : p), at + 320));
+      timers.push(setTimeout(() => setPointer(p => p?.at === at ? { ...p, pressed: false } : p), at + 240));
+      timers.push(setTimeout(() => setPointer(p => p?.at === at ? { ...p, hidden: true } : p), at + 370));
     }
     return () => {
       timers.forEach(clearTimeout);
@@ -231,7 +232,7 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
         className="asan-app" src={`/demos/asan/index.html?scene=${scene}`}
         allow="camera 'none'; microphone 'none'; geolocation 'none'" onLoad={() => setLoaded(true)} />
       {pointer && <motion.span className="asan-tap" aria-hidden initial={{ opacity:0, x:pointer.x - 28, y:pointer.y + 35 }}
-        animate={{ opacity:1, x:pointer.x, y:pointer.y, scale:pointer.pressed ? .78 : 1 }} transition={{ duration:.48, ease:[.22,1,.36,1] }}>
+        animate={{ opacity:pointer.hidden ? 0 : 1, x:pointer.x, y:pointer.y, scale:pointer.pressed ? .78 : 1 }} transition={{ duration:.48, ease:[.22,1,.36,1] }}>
         <i/>
       </motion.span>}
     </PhoneFrame>
@@ -308,16 +309,50 @@ export function Walkthrough() {
           }} onStepChange={choose}/>
       </div>
     </div>
-    <figcaption>Tap inside the phone to take over. The scan uses an illustrated card. All quotes and payment details are examples.</figcaption>
+    <figcaption>Tap a phone to take over. The card, quotes and claims networks are illustrative.</figcaption>
   </figure>;
 }
 
-const pairGuide = [
-  [3500, '.pair-stat[data-metric="today"]'],
-  [7100, '.pair-stat[data-metric="centers"]'],
-];
+const demos = {
+  scan: { duration:9400, actions:[[2910, ".camera-confirm"], [6450, ".camera-confirm"]] },
+  offers: { actions:[[1250, ".amount-slider", 4]] },
+  signin: { scene:"offers", actions:[[2350, ".offer-select"]] },
+  compare: { duration:13500, actions:[
+    [3600, '.pair-stat[data-metric="annual"]'],
+    [6600, '.pair-stat[data-metric="today"]'],
+    [9800, '.pair-stat[data-metric="centers"]'],
+  ] },
+  chat: { duration:10500, actions:[[4700, '.pair-stat[data-metric="today"]'], [7700, '.pair-stat[data-metric="centers"]']] },
+  match: { duration:10300, actions:[[1700, ".asa-start"], [3600, '[data-choice="monthly"]'], [5450, '[data-choice="branches"]']] },
+  city: { duration:8800, actions:[[5200, ".asa-result"]] },
+  empty: { actions:[[3100, ".empty-offers button"]] },
+  address: { duration:9900, actions:[[2300, ".checkout-add"], [6100, ".address-map-actions .primary"]] },
+  review: { duration:8200, actions:[[2400, ".checkout-choice:nth-child(2)"], [5400, ".checkout-schedule button"]] },
+};
 
-export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funnelInsight }) {
+function AsaPortrait({ scene }) {
+  const ref = useRef(null);
+  const visible = useInView(ref, { amount:.5 });
+  const [greeting, greet] = useState(false);
+  const [mood, setMood] = useState("idle");
+  useEffect(() => {
+    if (!visible) return;
+    setMood(scene === "match" ? "listening" : "thinking");
+    const answer = setTimeout(() => setMood(scene === "match" ? "welcome" : "speaking"), 730);
+    const rest = setTimeout(() => setMood("idle"), 1960);
+    return () => { clearTimeout(answer); clearTimeout(rest); };
+  }, [scene, visible]);
+  useEffect(() => {
+    if (!greeting) return;
+    const timer = setTimeout(() => greet(false), 880);
+    return () => clearTimeout(timer);
+  }, [greeting]);
+  return <button type="button" className="asan-portrait" ref={ref} aria-label="Say hi to Asa" onClick={() => greet(true)}>
+    <Asa mood={greeting ? "delighted" : mood}/>
+  </button>;
+}
+
+export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funnelInsight, assistant = false }) {
   const reduce = useReducedMotion();
   const [selected, setSelected] = useState(0);
   const [shown, setShown] = useState(0);
@@ -325,7 +360,7 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
   const nearby = useInView(ref, { once:true, margin:"240px" });
   const width = usePhoneSize(ref);
   const [scene] = steps[selected];
-  const duration = scene === "chat" || scene === "compare" ? 11500 : 6500;
+  const duration = demos[scene]?.duration ?? 6500;
   const { running, enabled, play, zoom, interact } = usePlayback(ref, selected, duration,
     () => setSelected(i => (i + 1) % steps.length));
   // Keep the visitor’s forms, messages and scroll position across rotations.
@@ -338,13 +373,14 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
     aria-label={enabled ? "Pause autoplay" : "Start autoplay"} onClick={() => play(!enabled)}>
     {enabled ? <Pause size={14} weight="light" aria-hidden/> : <Play size={14} weight="light" aria-hidden/>}
   </button>;
-  return <VizFrame title={title} kicker={kicker} className="asan-explorer">
+  return <VizFrame title={title} kicker={kicker} className={assistant ? "asan-explorer asan-assistant" : "asan-explorer"}>
     <div className="asan-lab">
       <div className="asan-explorer__copy">
-        {funnelStages && <div className="asan-explorer__funnel"><span>Illustrative funnel · potential impact</span><PindoMiniFunnel stages={funnelStages} activeIndex={funnelStage} reduce={reduce}/><p>{funnelInsight}</p></div>}
+        {assistant && <AsaPortrait scene={scene}/>}
+        {funnelStages && <div className="asan-explorer__funnel"><span>Shortlist · Tabriz</span><PindoMiniFunnel label="Share of quotes remaining" stages={funnelStages} activeIndex={funnelStage} reduce={reduce}/><p>{funnelInsight}</p></div>}
       <div className="asan-choices" role="group" aria-label={title}>
         {steps.map(([key, name, hint], i) => <button type="button" key={key} aria-label={name} aria-pressed={selected === i} onClick={() => { interact(); setSelected(i); }}>
-          <span>{name}{key === "chat" && <Asa mood={selected === i ? "welcome" : "idle"}/>}</span><small>{hint}</small>
+          <span>{name}</span><small>{hint}</small>
           {selected === i && running && <i className="asan-progress" aria-hidden style={{ animationDuration:duration + "ms" }}/>}
         </button>)}
         <div className="asan-hint">
@@ -361,8 +397,8 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
               animate={{ opacity:shown === i ? 1 : 0, y:shown === i || reduce ? 0 : 5 }}
               exit={{ opacity:0, y:reduce ? 0 : -4 }}
               transition={{ duration:reduce ? 0 : .32, ease:[.22,.72,.28,1] }}>
-              <Phone scene={key} label={label} width={width} active={selected === i}
-                guide={key === "compare" && running && selected === i && !retained[key] ? pairGuide : null}
+              <Phone scene={demos[key]?.scene ?? key} label={label} width={width} active={selected === i}
+                guide={running && selected === i && !retained[key] ? demos[key]?.actions : null}
                 previewControls={selected === i ? playback : null} onReady={() => setShown(i)} onInteract={takeOver} onZoom={zoom}/>
             </motion.div>)}
         </AnimatePresence>

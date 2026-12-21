@@ -21,7 +21,7 @@ const stageChips = [
   ["Order confirmation", "Next steps after payment"],
 ];
 
-export default function PindoPurchaseFunnel({ stages, kicker, title,
+export default function PindoPurchaseFunnel({ stages, kicker, title, stageControls = false,
   notes = stageNotes, chips = stageChips, chartLabel = "Checkout funnel",
   overview = "From add to cart to payment", period = "Before redesign",
   description = "share of buyers who added an item" }) {
@@ -85,19 +85,29 @@ export default function PindoPurchaseFunnel({ stages, kicker, title,
           }
         }}
         onPointerLeave={() => clearTimeout(hoverTimer.current)}
-        onClick={() => { if (hovered !== null) { playUiSound("tick"); setSelected((value) => value === hovered ? null : hovered); } }}>
+        onClick={event => {
+          const index = event.target.closest("[data-stage-index]")?.dataset.stageIndex;
+          if (index == null) return;
+          playUiSound("tick");
+          setSelected(value => value === Number(index) ? null : Number(index));
+        }}>
         <ResponsiveFunnel data={data} direction="horizontal" margin={{ top: 14, right: 10, bottom: 14, left: 10 }}
           interpolation="linear" shapeBlending={0} spacing={0} colors={colors} borderWidth={0}
           enableLabel={false} layers={[FunnelLayer]} isInteractive={false} animate={!reduce} />
       </div>
+      {stageControls && <div className="funnel-stage-controls" role="group" aria-label={chartLabel}
+        onPointerEnter={() => { clearTimeout(hoverTimer.current); setHovered(null); }}>
+        {stages.map(({ label }, i) => <button key={label} type="button" aria-pressed={i === active}
+          onClick={() => { setHovered(null); setSelected(selected === i ? null : i); }}>{label}</button>)}
+      </div>}
       <motion.div className="pindo-flow-funnel__insight" aria-live="polite" initial={false}
         animate={{ height: insightSize.height ?? "auto" }} transition={reduce ? { duration: 0 } : { duration: insightSize.shrinking ? 1.05 : .7, ease: [0.33, 1, 0.68, 1] }}>
         <div ref={insightRef} className="pindo-flow-funnel__insight-measure">
         <AnimatePresence mode="wait" initial={false}>
-          {active === null ? <motion.div key="hint" className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .18 }}><span>Hover over a stage to explore questions worth investigating.</span></motion.div> :
+          {active === null ? <motion.div key="hint" className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .18 }}><span>{stageControls ? "Select a step to see which offers remain." : "Hover over a stage to explore questions worth investigating."}</span></motion.div> :
             <motion.div key={active} className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -3 }} transition={{ duration: reduce ? 0 : .2 }}>
               <span>{notes[active]}</span>
-              <div className="pindo-flow-funnel__questions" aria-label="Hypotheses and design ideas">
+              <div className="pindo-flow-funnel__questions" aria-label={stageControls ? "Remaining offers" : "Hypotheses and design ideas"}>
                 {chips[active].map((chip, index) => <motion.span key={chip} className="pindo-flow-funnel__question"
                   initial={reduce ? false : { opacity: 0, y: 7, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: reduce ? 0 : .34, delay: reduce ? 0 : .08 + index * .06, ease: [0.22, 1, 0.36, 1] }}>{chip}</motion.span>)}

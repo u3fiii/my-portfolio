@@ -38,9 +38,11 @@ for (const asset of ['licenses', 'small-ab-logo.svg', 'iran-plate-flag.svg', 'in
   await cp(join('public/assets', asset), join(outDir, 'assets', asset), { recursive: true });
 }
 const { offers, claimsCenterCounts, coveragePrice, sampleChoices } = await import(join(root, 'src/lib/offers.js'));
+const { branchesByInsurer } = await import(join(root, 'src/lib/branches.js'));
 const rows = offers.map(o => {
   const price = coveragePrice(o, 100);
-  return { id:o.id, logo:o.logo, price, branches:claimsCenterCounts[o.id], popularity:sampleChoices[o.id] };
+  const cities = Object.fromEntries(branchesByInsurer[o.id].map(({ city, count }) => [city, count]));
+  return { id:o.id, logo:o.logo, price, installments:o.installments, branches:claimsCenterCounts[o.id], popularity:sampleChoices[o.id], cities };
 });
 await writeFile(dataFile, JSON.stringify(rows, null, 2) + '\n');
 // The same character also appears in the article's chapter controls.
