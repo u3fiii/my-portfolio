@@ -7,6 +7,7 @@ const dist = "dist";
 const routes = new Set([
   ...WORK_ITEMS.map(({ id }) => `/work/${id}`),
   ...WORK_ITEMS.map(({ id }) => workDetailPath(id)),
+  workDetailPath("asan-insurance"),
   "/case-studies/bitpin-deposit",
   "/case-studies/bitpin-motion",
   "/case-studies/pindo-secure-purchase",

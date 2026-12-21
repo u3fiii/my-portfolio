@@ -1,0 +1,239 @@
+.asan-pass {
+  height:100%; overflow:hidden; position:relative; isolation:isolate;
+  display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start;
+  border-radius:min(22px, 3cqw); padding:10%; font-size:1.6cqw; line-height:1.3;
+  box-shadow:inset 0 1px #ffffff90, 0 2px 0 #15233844, 0 14px 26px -9px #0f182653;
+}
+.asan-policy::before {
+  content:""; position:absolute; inset:-30%; z-index:-1;
+  background:repeating-radial-gradient(ellipse at 16% 88%, transparent 0 2%, currentColor 2.1% 2.25%, transparent 2.4% 3%);
+  opacity:.125; transform:rotate(22deg);
+}
+.asan-pass > span { font-weight:600; }
+.asan-pass b { font-size:1.45em; display:block; margin-bottom:.2em; letter-spacing:-.04em; }
+.asan-pass svg { width:48%; height:auto; --tilt-layer-depth:10px; }
+.asan-policy svg { color:#d5ecff; }
+.asan-app { display:block; width:375px; height:812px; border:0; flex:none; background:#fafafa; }
+.asan-tap { position:absolute; top:-21px; left:-21px; z-index:4; pointer-events:none; }
+.asan-tap i { display:block; width:42px; height:42px; border-radius:50%; background:#1b1f2799; border:3px solid white; box-shadow:0 2px 12px #0003; animation:asan-tap .56s ease both; }
+@keyframes asan-tap { 0%,100% {opacity:0; scale:1.15} 42% {opacity:1; scale:.76} 66% {opacity:.85; scale:1} }
+.asan-tour { text-align:center; overflow:clip; }
+.asan-tour .bitpin-gateway-carousel__root { display:block; overflow:hidden; }
+.asan-window { width:min(100%,520px); margin:auto; touch-action:pan-y pinch-zoom; min-height:min(738px,219cqw); }
+.asan-slide {
+  flex:0 0 auto; display:grid; justify-items:center; gap:15px; padding:3px min(4cqw,35px) 34px;
+  transition:opacity .45s, filter .5s, transform .55s cubic-bezier(.22,1,.36,1);
+}
+.asan-slide > span { font-size:13px; font-weight:500; color:var(--color-zinc-700); }
+.asan-slide[data-active=false] { opacity:.48; filter:grayscale(1); transform:scale(.91); position:relative; }
+.asan-side { position:absolute; inset:0; cursor:pointer; }
+.asan-slide[data-active=false]>span { opacity:0; }
+.asan-tour figcaption { margin-top:14px; text-align:center; max-width:52ch; margin-inline:auto; font-size:13px; color:var(--color-zinc-500); line-height:1.55; }
+.asan-lab { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap:5%; align-items:center; }
+.asan-handset { display:grid; justify-items:center; width:100%; min-width:0; container-type:inline-size; }
+.asan-handset::before { content:""; grid-area:1/1; height:min(688px,210cqw); }
+.asan-handset .mockup-zoom { grid-area:1/1; }
+.asan-hint { display:none; }
+.asan-choices { display:grid; gap:7px; }
+.asan-choices button { display:flex; flex-direction:column; text-align:left; gap:6px; padding:16px 18px; border-radius:15px; cursor:pointer; color:var(--color-zinc-500); transition:background-color .32s ease,color .25s ease; }
+.asan-choices button[aria-pressed=true], .asan-choices button:focus-visible { background:var(--color-zinc-100); color:var(--color-zinc-900); }
+.asan-choices span { font-size:15px; font-weight:600; line-height:1.4; }
+.asan-choices small { color:var(--color-zinc-500); font-size:13px; line-height:1.55; }
+@media (max-width:680px) {
+  .asan-lab { grid-template-columns:100%; gap:20px; }
+  .asan-choices { display:flex; flex-wrap:wrap; gap:5px; }
+  .asan-choices button { padding:9px 11px; border-radius:20px; }
+  .asan-choices button span { font-size:12px; }
+  .asan-choices button small { display:none; }
+  .asan-hint { display:grid; font-size:13px; line-height:1.5; color:var(--color-zinc-500); flex-basis:100%; padding:6px 10px; min-height:52px; }
+  .asan-explorer .mockup-zoom__trigger, .asan-slide .mockup-zoom__trigger { right:0; }
+  .asan-explorer .mockup-zoom__reset, .asan-slide .mockup-zoom__reset { right:36px; }
+}
+@media (prefers-reduced-motion: reduce) { .asan-slide,.asan-choices button { transition:none; } }
+
+/* Match the proven Pindo phone dimensions and let neighbouring screens breathe. */
+.asan-tour .bitpin-gateway-carousel__root { overflow:visible; }
+.asan-window { width:min(100%, 460px); min-height:0; overflow:visible; padding:16px 0 8px; }
+.asan-slide { width:calc(232px + 44px); padding:10px 22px 28px; }
+.asan-slide[data-active=false] { transform:scale(.96); }
+.asan-handset::before { height:490px; }
+.asan-tap { top:-22px; left:-22px; z-index:20; }
+.asan-tap i { width:44px; height:44px; background:#1b1f2799; border:3px solid #fff; box-shadow:0 2px 12px #0005, 0 0 0 5px #ffffff42; animation:none; }
+.asan-cover .paired-card-cover__title { font-size: 15.1cqw; letter-spacing:-.055em; }
+
+.asan-policy { color:#fff; background:linear-gradient(150deg,#f8fbff 0 22%,#e0eafb 22% 25%,#2754a6 25%,#132f70 100%); }
+.asan-policy::before { opacity:.08; }
+.asan-pass .asan-card-brand { display:flex; gap:.45em; align-items:center; color:#224698; line-height:1; }
+.asan-card-brand img { width:2.1em; height:2.1em; }
+.asan-card-brand b { font-size:1.05em; margin:0; white-space:nowrap; }
+.asan-card-brand small { font-size:.42em; letter-spacing:.1em; display:block; margin-top:.4em; }
+.asan-policy > svg { filter:drop-shadow(0 5px 8px #081c4a60); }
+.asan-funnel .pindo-cart-access__funnel { width:100%; height:auto; color:#5085d4; --pindo-funnel-line-glow:#4f86e3; }
+.asan-funnel .pindo-cart-access__funnel-track { stroke:var(--color-zinc-300); }
+.asan-funnel .pindo-cart-access__funnel-guides { stroke:var(--color-zinc-200); }
+.asan-funnel .pindo-cart-access__funnel-marker { fill:var(--color-zinc-400); }
+.asan-funnel .pindo-cart-access__funnel-line { fill:none; stroke-width:2; }
+.asan-funnel .pindo-cart-access__funnel-handle { cursor:grab; }
+.asan-funnel__stages { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.asan-funnel__stages button { display:grid; gap:5px; text-align:left; padding:12px 9px; border-radius:10px; cursor:pointer; color:var(--color-zinc-500); }
+.asan-funnel__stages button[aria-pressed=true] { background:var(--color-zinc-100); color:var(--color-zinc-900); }
+.asan-funnel__stages strong { font-size:clamp(17px,2.4vw,25px); color:var(--color-zinc-900); }
+.asan-funnel__stages span { font-size:12px; line-height:1.35; }
+.asan-funnel p { margin:22px 0 8px; font-size:14px; color:var(--color-zinc-700); line-height:1.6; }
+.asan-funnel small { color:var(--color-zinc-500); font-size:12px; line-height:1.5; }
+@media (max-width:680px) {
+  .asan-window { width:min(100%, 300px); }
+  .asan-slide { width:calc(232px + 28px); padding-inline:14px; }
+  .asan-funnel__stages button { padding:8px 3px; }
+  .asan-funnel__stages span { font-size:10px; }
+}
+.asan-explorer__copy { min-width:0; }
+.asan-explorer__funnel { margin-bottom:22px; max-width:320px; }
+.asan-explorer__funnel > span { color:var(--color-zinc-500); font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+.asan-explorer__funnel .pindo-cart-access__funnel { width:min(100%, 300px); }
+.asan-explorer__funnel p { margin:12px 0 0; color:var(--color-zinc-600); font-size:13px; line-height:1.55; }
+
+/* Use the same animated carousel layout and wrapped slide motion as Pindo. */
+.asan-slide { display:block; min-width:min(248px, 100%); width:auto; padding:10px 0 28px; transition:none; }
+.asan-slide__content { display:grid; justify-items:center; gap:15px; }
+.asan-slide__content > span { font-size:13px; font-weight:500; color:var(--color-zinc-700); transition:opacity .3s ease; }
+.asan-slide__phone { position:relative; transition:filter .45s ease, opacity .45s ease; }
+.asan-slide[data-active=false] { opacity:1; filter:none; transform:none; }
+.asan-slide[data-active=false] .asan-slide__phone { opacity:.48; filter:grayscale(1); }
+.asan-slide[data-active=false] .asan-slide__content > span { opacity:0; }
+@media (max-width:680px) { .asan-slide { width:auto; padding-inline:0; } }
+
+.asan-explorer .asan-play { right:54px; }
+.asan-explorer .asan-handset { padding-bottom:30px; }
+@media (max-width:680px) {
+  .asan-explorer .mockup-zoom__reset[data-with-zoom] { right:36px; }
+  .asan-explorer .asan-play { right:72px; }
+}
+@media (hover:hover) and (pointer:fine) {
+  .asan-explorer .mockup-zoom:is(:hover,:focus-within) > .mockup-zoom__trigger {
+    opacity:1; transform:none; transition-delay:0ms;
+  }
+}
+.asan-choices button { position:relative; overflow:hidden; }
+.asan-progress {
+  position:absolute; inset:auto 12px 0; height:2px; border-radius:2px;
+  background:var(--color-zinc-400); transform-origin:left; animation:asan-progress linear both;
+}
+.asan-scene { grid-area:1/1; }
+@keyframes asan-progress { from { transform:scaleX(0) } }
+.asan-scene[data-active=true] { z-index:1; }
+.asan-scene[data-active=false] { pointer-events:none; }
+.asan-scene[data-shown=false] { visibility:hidden; transition:visibility 0s .32s; }
+.asan-hint p { grid-area:1/1; margin:0; }
+.asan-hint p[aria-hidden=true] { opacity:0; }
+@media (hover:hover) {
+  .asan-choices button:hover { color:var(--color-zinc-900); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .asan-hint p { transition:opacity .24s ease, transform .26s ease; }
+  .asan-hint p[aria-hidden=true] { transform:translateY(3px); }
+}
+
+@font-face {
+  font-family:AsanPlate;
+  src:url('/demos/asan/assets/iranyekanwebregularfanum.woff') format('woff');
+  font-display:swap;
+}
+.asan-choices button span { display:flex; align-items:center; gap:9px; }
+.asan-choices .asa { width:32px; height:32px; margin-block:-6px; }
+@media (max-width:680px) {
+  .asan-choices button span { gap:5px; }
+  .asan-choices .asa { width:21px; height:21px; }
+}
+
+
+.asan-cover .paired-card-cover__position { filter:drop-shadow(0 1.4cqw 1.6cqw #19203029); }
+.asan-pass { border:min(4px,.54cqw) solid #ffffffbd; }
+.asan-policy { padding:8%; border-color:#eff4ff; background-clip:padding-box; }
+.asan-registration {
+  background:radial-gradient(ellipse at 15% 0%, #fff9, transparent 70%),
+    linear-gradient(150deg,#afc3d8e6 0%,#dce5f1ee 56%,#f8fafdde 93%);
+  backdrop-filter:blur(16px);
+  color:#18222c;
+  box-shadow:inset 0 0 0 1px #fff8, inset 0 0 1.8cqw #ffffff7d;
+  padding:0;
+  justify-content:flex-end;
+}
+.asan-registration::before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(115deg,#ffffff4a,transparent 30%,transparent 65%,#ffffff70);
+}
+.asan-registration .asan-206 {
+  position:absolute; top:5%; left:4%; width:156%; max-width:none;
+  --tilt-layer-depth:6px; pointer-events:none; user-select:none;
+}
+.asan-vehicle-info { position:relative; padding:0 8% 10%; width:100%; }
+.asan-vehicle-info span { font-size:.72em; color:#515f6e; letter-spacing:.015em; }
+.asan-vehicle-info b { font-size:1.63em; font-weight:650; letter-spacing:-.055em; margin:.05em 0 .38em; line-height:1.14; }
+.asan-vehicle-info .asan-plate { width:82%; filter:drop-shadow(0 1px 1.5px #1a324322); }
+html.dark .asan-registration {
+  background:radial-gradient(ellipse at 64% 20%, #8298ae, transparent 62%),
+    linear-gradient(155deg,#4d637aee,#2e3a48ef 58%,#121a27eb);
+  color:#f8fafc;
+  border-color:#cddced80;
+  box-shadow:inset 0 1px 4px #f0f7ff66;
+}
+html.dark .asan-vehicle-info span { color:#d5dfe9; }
+html.dark .asan-registration::before { opacity:.25; }
+@keyframes asan-float { 50% { translate:0 8px; } }
+@media (prefers-reduced-motion:no-preference) {
+  .asan-cover .paired-card-cover__tilt { animation:asan-float 8s 1.6s ease-in-out infinite; }
+  .asan-cover [data-side=destination] .paired-card-cover__tilt { animation-duration:7.2s; animation-delay:1.8s; }
+}
+
+@media (min-width:768px) {
+  .asan-cover .paired-card-cover__title { font-size:16.2cqw; translate:-.48cqw 0; }
+}
+
+.asan-rank .pindo-category-card__item-icon { width:27px; height:27px; object-fit:contain; padding:2px; border-radius:8px; background:white; }
+.asan-rank { --price:#145fd7; --branches:#00785f; --popularity:#ad5000; --chip-text:#fff; }
+html.dark .asan-rank { --price:#65a6ff; --branches:#36dfb4; --popularity:#ffab3d; --chip-text:#10131a; }
+html .asan-rank .pindo-metric-chips__item[aria-pressed="true"] {
+  background:var(--metric-color); color:var(--chip-text); box-shadow:none;
+}
+.asan-rank .pindo-category-card__item-copy strong {
+  position:relative; display:flex; align-items:baseline; gap:.48em; font-size:12px;
+  line-height:1.55; min-height:1.55em; white-space:nowrap; direction:ltr;
+}
+.asan-rank .pindo-category-card__item-copy strong span { display:block; }
+.asan-rank .pindo-category-card__items { container-type:inline-size; }
+@container (max-width:345px) {
+  .asan-rank .pindo-category-card__body .pindo-category-card__items button { gap:8px; padding-inline:6px; }
+  .asan-rank .pindo-category-card__item-copy strong { gap:.28em; }
+}
+@container (max-width:290px) {
+  .asan-rank .pindo-category-card__body .pindo-category-card__items button { gap:6px; padding-inline:2px; }
+  .asan-rank .pindo-category-card__item-copy strong { font-size:11px; }
+  .asan-rank .pindo-category-card__item-icon { width:22px; height:22px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .asan-rank .pindo-metric-chips__item { transition:none; }
+}
+@media (max-width:440px) {
+  .asan-rank .pindo-metric-chips { gap:4px; }
+  .asan-rank .pindo-metric-chips__item { padding:7px 8px; font-size:11px; }
+}
+
+@media (max-width:480px) {
+  .asan-cover .paired-card-cover__note { top:3%; padding:.55em .75em; font-size:clamp(8px,2.4cqw,10px); }
+  .asan-cover .paired-card-cover__note[data-side=source] { left:0; }
+  .asan-cover .paired-card-cover__note[data-side=destination] { right:0; }
+  .asan-rank .pindo-category-card__axis-label { font-size:14px; }
+}
+
+.asan-product-link {
+  display:inline-flex; align-items:center; gap:9px; align-self:flex-start;
+  min-height:44px; padding:0 16px; border-radius:999px; background:#18181b;
+  color:#fff; font:500 14px/1.3 var(--font-sans); text-decoration:none;
+}
+html.dark .asan-product-link { background:#f4f4f5; color:#18181b; }
+.asan-product-link svg:last-child { margin-left:3px; }
+@media (prefers-reduced-motion:no-preference) {
+  .asan-product-link svg:last-child { transition:transform .24s ease; }
+  .asan-product-link:hover svg:last-child { transform:translate(2px,-2px); }
+}

@@ -1,6 +1,7 @@
 import { workDetailPath } from "./paths.js";
 
 export const pageLoaders = {
+  [workDetailPath("asan-insurance")]: () => import("../pages/CaseStudyAsan.jsx"),
   "/work/:id": () => import("../pages/WorkDetailPage.jsx"),
   [workDetailPath("price-signal")]: () => import("../pages/CaseStudyPriceSignal.jsx"),
   [workDetailPath("bitpin-deposit")]: () => import("../pages/CaseStudyBitpinDeposit.jsx"),

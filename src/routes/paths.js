@@ -6,6 +6,7 @@ export const ROUTES = {
 };
 
 const CASE_STUDY_PATHS = {
+  "asan-insurance": "/case-studies/asan-insurance",
   "price-signal": "/case-studies/price-signal",
   "bitpin-deposit": "/case-studies/bitpin-deposit",
   "pindo-secure-purchase": "/case-studies/pindo-secure-purchase",

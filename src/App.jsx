@@ -15,6 +15,7 @@ import { workDetailPath } from "./routes/paths.js";
 const HomePage = lazy(() => import("./pages/HomePage.jsx"));
 
 const WorkDetailPage = lazy(pageLoaders["/work/:id"]);
+const CaseStudyAsan = lazy(pageLoaders[workDetailPath("asan-insurance")]);
 const CaseStudyPriceSignal = lazy(pageLoaders[workDetailPath("price-signal")]);
 const CaseStudyBitpinDeposit = lazy(pageLoaders[workDetailPath("bitpin-deposit")]);
 const CaseStudyPindoSecurePurchase = lazy(pageLoaders[workDetailPath("pindo-secure-purchase")]);
@@ -45,6 +46,7 @@ export default function App() {
           <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path={workDetailPath("asan-insurance")} element={<CaseStudyAsan />} />
             <Route path="/work/:id" element={<WorkDetailPage />} />
             <Route path="/games/wander" element={<GameWander />} />
             <Route path="/games/mote" element={<GameMote />} />

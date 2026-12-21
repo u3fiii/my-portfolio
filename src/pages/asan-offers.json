@@ -1,0 +1,72 @@
+[
+  {
+    "id": "a",
+    "logo": "taavon.png",
+    "price": 5233000,
+    "branches": 68,
+    "popularity": 17
+  },
+  {
+    "id": "b",
+    "logo": "saman.png",
+    "price": 5686000,
+    "branches": 42,
+    "popularity": 11
+  },
+  {
+    "id": "c",
+    "logo": "raazi.svg",
+    "price": 5384000,
+    "branches": 54,
+    "popularity": 14
+  },
+  {
+    "id": "d",
+    "logo": "iran.svg",
+    "price": 5938000,
+    "branches": 92,
+    "popularity": 22
+  },
+  {
+    "id": "e",
+    "logo": "asia.svg",
+    "price": 5787000,
+    "branches": 76,
+    "popularity": 13
+  },
+  {
+    "id": "f",
+    "logo": "dana.svg",
+    "price": 5535000,
+    "branches": 61,
+    "popularity": 9
+  },
+  {
+    "id": "g",
+    "logo": "alborz.svg",
+    "price": 6139000,
+    "branches": 47,
+    "popularity": 5
+  },
+  {
+    "id": "h",
+    "logo": "pasargad.svg",
+    "price": 6290000,
+    "branches": 58,
+    "popularity": 7
+  },
+  {
+    "id": "i",
+    "logo": "mellat.svg",
+    "price": 6039000,
+    "branches": 36,
+    "popularity": 6
+  },
+  {
+    "id": "j",
+    "logo": "moalem.svg",
+    "price": 5737000,
+    "branches": 49,
+    "popularity": 8
+  }
+]

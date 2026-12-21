@@ -44,6 +44,7 @@ function updateNearestZoom(event) {
   let best = Infinity;
   const frames = document.querySelectorAll(".mockup-zoom");
   for (const frame of frames) {
+    if (frame.closest("[inert]")) continue;
     const rect = frame.getBoundingClientRect();
     const dx = Math.max(rect.left - event.clientX, 0, event.clientX - rect.right);
     const dy = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom);
@@ -65,7 +66,7 @@ export default function PhoneFrame({ expandable = false, ...props }) {
   return expandable || onReset ? <ExpandablePhoneFrame {...props} allowZoom={expandable} onReset={onReset} /> : <PhoneBezel {...props} />;
 }
 
-function ExpandablePhoneFrame({ allowZoom, onReset, width = 220, label, expandedChildren, onPreviewOpen, onPreviewClose, children, ...props }) {
+function ExpandablePhoneFrame({ allowZoom, onReset, width = 220, label, expandedChildren, onPreviewOpen, onPreviewClose, previewControls, children, ...props }) {
   const inline = useRef(null);
   const enlarged = useRef(null);
   const dialog = useRef(null);
@@ -104,18 +105,26 @@ function ExpandablePhoneFrame({ allowZoom, onReset, width = 220, label, expanded
     setPreviewWidth(Math.floor(Math.min(410, clientWidth - 32, (clientHeight - 48 - bezel * 2) * SCREEN_W / SCREEN_H + bezel * 2)));
   }
 
+  // Atomic moves keep a running embedded app (including its form state) alive.
+  function movePreview(container) {
+    if (container.moveBefore && host.isConnected && host.querySelector("iframe")) {
+      container.moveBefore(host, null);
+    } else container.append(host);
+  }
+
   function openPreview() {
     onPreviewOpen?.();
     setPreviewOpen(true);
     const start = host.getBoundingClientRect();
     const copy = host.cloneNode(true);
+    copy.querySelectorAll("iframe").forEach(frame => frame.remove());
     copy.setAttribute("aria-hidden", "true");
     copy.inert = true;
     copy.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
     inline.current.append(copy);
     placeholder.current = copy;
     dialog.current.showModal();
-    enlarged.current.append(host);
+    movePreview(enlarged.current);
     flushSync(resizePreview);
     const end = host.getBoundingClientRect();
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -136,7 +145,7 @@ function ExpandablePhoneFrame({ allowZoom, onReset, width = 220, label, expanded
     animation.current?.cancel();
     placeholder.current?.remove();
     placeholder.current = null;
-    inline.current.append(host);
+    movePreview(inline.current);
     setPreviewWidth(null);
     trigger.current.focus({ preventScroll: true });
     onPreviewClose?.();
@@ -152,6 +161,7 @@ function ExpandablePhoneFrame({ allowZoom, onReset, width = 220, label, expanded
       {allowZoom && <button ref={trigger} className="mockup-zoom__trigger" type="button" aria-label={`Enlarge ${label || "screen"}`} aria-haspopup="dialog" onClick={openPreview}>
         <ArrowsOut size={14} weight="light" aria-hidden="true" />
       </button>}
+      {previewControls}
       {createPortal(<dialog
         ref={dialog}
         className="mockup-zoom__overlay"

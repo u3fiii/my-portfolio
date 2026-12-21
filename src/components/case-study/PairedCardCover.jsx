@@ -5,10 +5,13 @@ import "./PairedCardCover.css";
 
 const ease = [.22, 1, .36, 1];
 const spring = { stiffness: 105, damping: 22 };
-function CoverCard({ destination, progress, pointerX, pointerY, reduce, glareColor, children }) {
+function CoverCard({ destination, progress, pointerX, pointerY, reduce, glareColor, stacked, children }) {
   const direction = destination ? 1 : -1;
   const depth = destination ? 1.15 : .8;
-  const x = useTransform(() => `calc(${direction * progress.get() * 16}cqw + ${pointerX.get() * depth}px)`);
+  const x = useTransform(() => {
+    const spread = stacked ? "min(140px, 20cqw)" : "16cqw";
+    return `calc(${direction * progress.get()} * ${spread} + ${pointerX.get() * depth}px)`;
+  });
   const y = useTransform(() => pointerY.get() * depth - progress.get() * (destination ? 18 : 12));
   const angle = destination ? 8 : -12;
 
@@ -26,7 +29,7 @@ function CoverCard({ destination, progress, pointerX, pointerY, reduce, glareCol
         transition={{ duration: reduce ? 0 : .68, delay: reduce || !destination ? 0 : .09, ease }}
         style={{ rotate: angle }}
       >
-        <CaseStudyTilt className="paired-card-cover__tilt" glareColor={glareColor}>
+        <CaseStudyTilt className="paired-card-cover__tilt" glareColor={glareColor} radius={stacked ? "min(22px, 3cqw)" : undefined}>
           {children}
         </CaseStudyTilt>
       </motion.div>
@@ -34,7 +37,7 @@ function CoverCard({ destination, progress, pointerX, pointerY, reduce, glareCol
   );
 }
 
-export default function PairedCardCover({ title, description, notes, cards, className }) {
+export default function PairedCardCover({ title, description, notes, cards, className, stacked = false }) {
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const pointerX = useSpring(0, spring);
@@ -45,8 +48,8 @@ export default function PairedCardCover({ title, description, notes, cards, clas
   function move(event) {
     if (reduce || event.pointerType !== "mouse") return;
     const rect = event.currentTarget.getBoundingClientRect();
-    pointerX.set(((event.clientX - rect.left) / rect.width - .5) * 22);
-    pointerY.set(((event.clientY - rect.top) / rect.height - .5) * 16);
+    pointerX.set(((event.clientX - rect.left) / rect.width - .5) * (stacked ? 44 : 22));
+    pointerY.set(((event.clientY - rect.top) / rect.height - .5) * (stacked ? 32 : 16));
   }
 
   function resetPointer() {
@@ -82,7 +85,7 @@ export default function PairedCardCover({ title, description, notes, cards, clas
         ))}
         {cards.map(({ side, content, glareColor }) => (
           <CoverCard key={side} destination={side === "destination"}
-            {...{ progress, pointerX, pointerY, reduce, glareColor }}>
+            {...{ progress: stacked ? scrollYProgress : progress, pointerX, pointerY, reduce, glareColor, stacked }}>
             {content}
           </CoverCard>
         ))}

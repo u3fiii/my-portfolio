@@ -21,7 +21,10 @@ const stageChips = [
   ["Order confirmation", "Next steps after payment"],
 ];
 
-export default function PindoPurchaseFunnel({ stages, kicker, title }) {
+export default function PindoPurchaseFunnel({ stages, kicker, title,
+  notes = stageNotes, chips = stageChips, chartLabel = "Checkout funnel",
+  overview = "From add to cart to payment", period = "Before redesign",
+  description = "share of buyers who added an item" }) {
   const reduce = useReducedMotion();
   const [hovered, setHovered] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -67,8 +70,8 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
 
   return <VizFrame kicker={kicker} title={title} className="pindo-funnel">
     <div className="pindo-flow-funnel" onPointerLeave={(event) => { if (event.pointerType === "mouse") { clearTimeout(hoverTimer.current); setHovered(null); } }}>
-      <div className="pindo-flow-funnel__head"><div><span>Checkout funnel</span><strong className="pindo-flow-funnel__animated-title">{reduce ? (active === null ? "From add to cart to payment" : stages[active].label) : <AnimatePresence initial={false} mode="popLayout"><motion.span key={active ?? "overview"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .3, ease: [0.22, 1, 0.36, 1] }}>{active === null ? "From add to cart to payment" : stages[active].label}</motion.span></AnimatePresence>}</strong></div><span className="pindo-flow-funnel__period">Before redesign</span></div>
-      <div className="pindo-flow-funnel__chart" role="img" aria-label={`Checkout funnel, share of buyers who added an item: ${stages.map(({ label, before }) => `${label} ${before}%`).join(", ")}.`}
+      <div className="pindo-flow-funnel__head"><div><span>{chartLabel}</span><strong className="pindo-flow-funnel__animated-title">{reduce ? (active === null ? overview : stages[active].label) : <AnimatePresence initial={false} mode="popLayout"><motion.span key={active ?? "overview"} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .3, ease: [0.22, 1, 0.36, 1] }}>{active === null ? overview : stages[active].label}</motion.span></AnimatePresence>}</strong></div><span className="pindo-flow-funnel__period">{period}</span></div>
+      <div className="pindo-flow-funnel__chart" role="img" aria-label={`${chartLabel}, ${description}: ${stages.map(({ label, before }) => `${label} ${before}%`).join(", ")}.`}
         onPointerMove={(event) => {
           if (event.pointerType === "touch") return;
           const stage = event.target.closest?.("[data-stage-index]");
@@ -93,9 +96,9 @@ export default function PindoPurchaseFunnel({ stages, kicker, title }) {
         <AnimatePresence mode="wait" initial={false}>
           {active === null ? <motion.div key="hint" className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .18 }}><span>Hover over a stage to explore questions worth investigating.</span></motion.div> :
             <motion.div key={active} className="pindo-flow-funnel__insight-content" initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -3 }} transition={{ duration: reduce ? 0 : .2 }}>
-              <span>{stageNotes[active]}</span>
+              <span>{notes[active]}</span>
               <div className="pindo-flow-funnel__questions" aria-label="Hypotheses and design ideas">
-                {stageChips[active].map((chip, index) => <motion.span key={chip} className="pindo-flow-funnel__question"
+                {chips[active].map((chip, index) => <motion.span key={chip} className="pindo-flow-funnel__question"
                   initial={reduce ? false : { opacity: 0, y: 7, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: reduce ? 0 : .34, delay: reduce ? 0 : .08 + index * .06, ease: [0.22, 1, 0.36, 1] }}>{chip}</motion.span>)}
               </div>
