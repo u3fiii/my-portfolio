@@ -1,12 +1,36 @@
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 /**
  * Light/dark theme stored as a `.dark` class on <html>.
- * On first visit, index.html follows the system preference before first paint;
+ * Before first paint, index.html applies the page or system default;
  * an explicit visitor choice is saved and restored on later visits.
  */
 const STORAGE_KEY = "theme";
 let transitionTimeout;
+let sessionChoice;
+
+function hasThemeChoice() {
+  if (sessionChoice) return true;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === "light" || saved === "dark";
+  } catch {
+    return false;
+  }
+}
+
+// Client-side navigation skips the initial theme script in index.html.
+export function usePageDefaultTheme(theme) {
+  useLayoutEffect(() => {
+    if (hasThemeChoice()) return;
+    apply(theme, false);
+    return () => {
+      if (!hasThemeChoice()) {
+        apply(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", false);
+      }
+    };
+  }, [theme]);
+}
 
 function apply(theme, animate = true) {
   const root = document.documentElement;
@@ -38,6 +62,7 @@ function subscribe(onChange) {
 }
 
 export function setTheme(theme, options = {}) {
+  sessionChoice = theme;
   apply(theme, options.animate !== false);
   try {
     localStorage.setItem(STORAGE_KEY, theme);

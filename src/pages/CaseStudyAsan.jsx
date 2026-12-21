@@ -1,3 +1,4 @@
+import { usePageDefaultTheme } from "../hooks/useTheme.js";
 import { ArrowUpRight, DeviceMobile } from "@phosphor-icons/react";
 import CaseStudyLayout, { Chapter, P } from "../components/case-study/CaseStudyLayout.jsx";
 import AsanVehicle from "../components/case-study/AsanVehicle.jsx";
@@ -66,6 +67,7 @@ function JourneyFunnel() {
 }
 
 export default function CaseStudyAsan() {
+  usePageDefaultTheme("light");
   return <CaseStudyLayout id="asan-insurance" eyebrow="Case Study · Asan Bime"
     title="Which car insurance would you choose?"
     deck="One car, ten quotes. I redesigned how drivers in Iran choose third-party insurance."
@@ -103,7 +105,7 @@ export default function CaseStudyAsan() {
         ["compare","Side by side", "Tap a row for details or close to pick another pair."],
         ["offers","Coverage", "Release the slider to update every quote."],
         ["branches","Local help", "Search for تبریز to check Tabriz."],
-        ["profile","Due dates", "Tap a payment to see the balance afterward."],
+        ["profile","Due dates", "See what’s due today and when the next five payments fall."],
       ]}/>
     </Chapter>
     <Chapter title="Ask Asa" nav="Ask Asa">

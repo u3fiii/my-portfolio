@@ -331,7 +331,6 @@ export function Walkthrough() {
 const demos = {
   scan: { duration:9400, actions:[[2910, ".camera-confirm"], [6450, ".camera-confirm"]] },
   offers: { actions:[[1250, ".amount-slider", 4]] },
-  profile: { duration:8300, actions:[[1900, ".installment-row:nth-child(2) button"], [4950, ".installment-row:nth-child(5) button"]] },
   signin: { scene:"offers", actions:[[2350, ".offer-select"]] },
   compare: { duration:13500, actions:[
     [3600, '.pair-stat[data-metric="annual"]'],

@@ -7,11 +7,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
-      // Respect an explicit choice; on first visit, follow the system preference.
+      // Match the Asan page default before first paint, unless the visitor chose a theme.
       (function () {
         try {
           var savedTheme = localStorage.getItem("theme");
-          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isAsan = /^\/case-studies\/asan-insurance\/?$/i.test(location.pathname);
+          var prefersDark = !isAsan && window.matchMedia("(prefers-color-scheme: dark)").matches;
           if (savedTheme === "dark" || (savedTheme !== "light" && prefersDark))
             document.documentElement.classList.add("dark");
         } catch (e) {}

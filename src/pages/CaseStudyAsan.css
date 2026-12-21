@@ -229,7 +229,7 @@ html.dark .asan-product-link { background:#f4f4f5; color:#18181b; }
 }
 
 .asan-portrait {
-  position:relative; display:block; margin:0 auto 24px; width:116px;
+  position:relative; display:block; margin:0 0 24px; width:116px;
   cursor:pointer; border-radius:50%;
 }
 .asan-portrait .asa { width:100%; height:auto; display:block; }
