@@ -143,6 +143,8 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     const detachDrag = dragToScroll(doc, canSwipe ? swipe : null);
     // Keep the mockup in place when the page is scrolled with a wheel.
     const wheel = event => {
+      // The enlarged phone handles its own scrolling, including nested lists.
+      if (frame.closest('.mockup-zoom__overlay[open]')) return;
       // Let visitors browse the whole city directory without moving the article.
       const root = doc.scrollingElement;
       if (doc.querySelector(".branch-cities") && root && (event.deltaY > 0
@@ -156,7 +158,8 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     };
     doc.addEventListener("wheel", wheel, { passive: false });
     const style = doc.createElement("style");
-    style.textContent = `.amount-thumb-position::after {
+    style.textContent = `html, body { overscroll-behavior: contain; }
+      .amount-thumb-position::after {
         content:""; position:absolute; inset:50% auto auto 50%; width:44px; height:44px;
         border:3px solid white; box-shadow:0 0 0 5px #ffffff42; border-radius:50%;
         pointer-events:none; opacity:0; transform:translate(-50%,-50%) scale(1.16);
