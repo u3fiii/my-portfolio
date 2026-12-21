@@ -15,8 +15,9 @@ const scenes = [
     [800, ".scan-icon-button"], [2500, ".camera-permission .primary"],
     [5050, ".camera-confirm"], [8300, ".camera-confirm"], [9600, ".quote-next button"],
   ] },
-  { scene: "offers", label: "Compare offers", duration: 7400, actions: [
-    [850, ".amount-slider", 5], [3800, ".offer-payment"],
+  { scene: "offers", label: "Compare offers", duration: 11500, actions: [
+    [850, ".amount-slider", 5], [3200, ".pair-open"], [4400, '[data-insurer="a"]'],
+    [5350, '[data-insurer="e"]'], [6450, ".pair-submit"], [8850, '.pair-stat[data-metric="centers"]'],
   ] },
   { scene: "offers", label: "Ask Asa", duration: 12400, actions: [
     [600, ".offer-list", "scroll"], [2050, ".asa-trigger"], [3500, ".asa-start"],
@@ -311,6 +312,11 @@ export function Walkthrough() {
   </figure>;
 }
 
+const pairGuide = [
+  [3500, '.pair-stat[data-metric="today"]'],
+  [7100, '.pair-stat[data-metric="centers"]'],
+];
+
 export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funnelInsight }) {
   const reduce = useReducedMotion();
   const [selected, setSelected] = useState(0);
@@ -319,7 +325,7 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
   const nearby = useInView(ref, { once:true, margin:"240px" });
   const width = usePhoneSize(ref);
   const [scene] = steps[selected];
-  const duration = scene === "chat" ? 9000 : 6500;
+  const duration = scene === "chat" || scene === "compare" ? 11500 : 6500;
   const { running, enabled, play, zoom, interact } = usePlayback(ref, selected, duration,
     () => setSelected(i => (i + 1) % steps.length));
   // Keep the visitor’s forms, messages and scroll position across rotations.
@@ -356,6 +362,7 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
               exit={{ opacity:0, y:reduce ? 0 : -4 }}
               transition={{ duration:reduce ? 0 : .32, ease:[.22,.72,.28,1] }}>
               <Phone scene={key} label={label} width={width} active={selected === i}
+                guide={key === "compare" && running && selected === i && !retained[key] ? pairGuide : null}
                 previewControls={selected === i ? playback : null} onReady={() => setShown(i)} onInteract={takeOver} onZoom={zoom}/>
             </motion.div>)}
         </AnimatePresence>
