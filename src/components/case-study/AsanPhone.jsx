@@ -19,9 +19,10 @@ const scenes = [
     [850, ".amount-slider", 5], [3200, ".pair-open"], [4400, '[data-insurer="a"]'],
     [5350, '[data-insurer="e"]'], [6450, ".pair-submit"], [8850, '.pair-stat[data-metric="centers"]'],
   ] },
-  { scene: "offers", label: "Ask Asa", duration: 12400, actions: [
-    [600, ".offer-list", "scroll"], [2050, ".asa-trigger"], [3500, ".asa-start"],
-    [5050, '[data-choice="monthly"]'], [6700, '[data-choice="branches"]'], [10300, ".asa-result"],
+  { scene: "offers", label: "Ask Asa", duration: 10800, actions: [
+    [600, ".offer-list", "scroll"], [2050, ".asa-trigger"],
+    [2650, ".asa-chat textarea", { text:"تعاون و آسیا رو مقایسه کن" }],
+    [4300, '.asa-chat button[type="submit"]'],
   ] },
 ];
 
@@ -193,6 +194,20 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
         timers.push(setTimeout(() => doc.defaultView.scrollTo({ top:140, behavior:"smooth" }), at));
         continue;
       }
+      if (steps?.text) {
+        // Update the controlled field without focusing the phone or opening a mobile keyboard.
+        const view = doc.defaultView;
+        const setValue = Object.getOwnPropertyDescriptor(view.HTMLTextAreaElement.prototype, "value").set;
+        for (let i = 1; i <= steps.text.length; i++) {
+          timers.push(setTimeout(() => {
+            const field = get();
+            if (!field || doc.querySelector(".asa-turn")) return;
+            setValue.call(field, steps.text.slice(0, i));
+            field.dispatchEvent(new view.Event("input", { bubbles:true }));
+          }, at + i * 44));
+        }
+        continue;
+      }
       if (steps) {
         // Attach the gesture to the live thumb so its spring and the hint never diverge.
         timers.push(setTimeout(() => get()?.setAttribute("data-guided", ""), at - 340));
@@ -316,6 +331,7 @@ export function Walkthrough() {
 const demos = {
   scan: { duration:9400, actions:[[2910, ".camera-confirm"], [6450, ".camera-confirm"]] },
   offers: { actions:[[1250, ".amount-slider", 4]] },
+  profile: { duration:8300, actions:[[1900, ".installment-row:nth-child(2) button"], [4950, ".installment-row:nth-child(5) button"]] },
   signin: { scene:"offers", actions:[[2350, ".offer-select"]] },
   compare: { duration:13500, actions:[
     [3600, '.pair-stat[data-metric="annual"]'],
@@ -325,7 +341,6 @@ const demos = {
   chat: { duration:10500, actions:[[4700, '.pair-stat[data-metric="today"]'], [7700, '.pair-stat[data-metric="centers"]']] },
   match: { duration:10300, actions:[[1700, ".asa-start"], [3600, '[data-choice="monthly"]'], [5450, '[data-choice="branches"]']] },
   city: { duration:8800, actions:[[5200, ".asa-result"]] },
-  empty: { actions:[[3100, ".empty-offers button"]] },
   address: { duration:9900, actions:[[2300, ".checkout-add"], [6100, ".address-map-actions .primary"]] },
   review: { duration:8200, actions:[[2400, ".checkout-choice:nth-child(2)"], [5400, ".checkout-schedule button"]] },
 };
@@ -359,7 +374,8 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
   const ref = useRef(null);
   const nearby = useInView(ref, { once:true, margin:"240px" });
   const width = usePhoneSize(ref);
-  const [scene] = steps[selected];
+  const [scene,,, focus] = steps[selected];
+  const stage = focus?.stage ?? funnelStage;
   const duration = demos[scene]?.duration ?? 6500;
   const { running, enabled, play, zoom, interact } = usePlayback(ref, selected, duration,
     () => setSelected(i => (i + 1) % steps.length));
@@ -377,7 +393,11 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
     <div className="asan-lab">
       <div className="asan-explorer__copy">
         {assistant && <AsaPortrait scene={scene}/>}
-        {funnelStages && <div className="asan-explorer__funnel"><span>Shortlist · Tabriz</span><PindoMiniFunnel label="Share of quotes remaining" stages={funnelStages} activeIndex={funnelStage} reduce={reduce}/><p>{funnelInsight}</p></div>}
+        {funnelStages && <div className="asan-explorer__funnel">
+          <span>Hypothesis · {funnelStages[stage].label}</span>
+          <PindoMiniFunnel key={stage} label="Hypothetical purchase funnel" stages={funnelStages} activeIndex={stage} reduce={reduce}/>
+          <p>{focus?.insight ?? funnelInsight}</p>
+        </div>}
       <div className="asan-choices" role="group" aria-label={title}>
         {steps.map(([key, name, hint], i) => <button type="button" key={key} aria-label={name} aria-pressed={selected === i} onClick={() => { interact(); setSelected(i); }}>
           <span>{name}</span><small>{hint}</small>
