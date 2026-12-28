@@ -158,6 +158,11 @@ html.dark :is(.bitpin-sheet-overlay, .bitpin-card-transfer__backdrop) {
   background: rgb(0 0 0 / 48%);
 }
 
+.bitpin-sheet-overlay { z-index:65 !important; }
+.bitpin-sheet { z-index:70 !important; }
+.bitpin-card-transfer__backdrop { z-index:65 !important; }
+.bitpin-card-transfer__drawer-viewport { z-index:70 !important; }
+
 html.dark :is(.bitpin-sheet, .bitpin-card-transfer__sheet, .bitpin-buy-menu) {
   border-radius: 26px 26px 0 0;
   box-shadow: 0 -12px 36px #0004, inset 0 1px var(--bp-edge);
