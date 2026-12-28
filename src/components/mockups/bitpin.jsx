@@ -17,6 +17,7 @@ import {
   Bank,
   Bell,
   User,
+  UserCircle,
   Headset,
   Gear,
   AddressBook,
