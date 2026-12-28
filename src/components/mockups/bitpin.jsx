@@ -1,3 +1,5 @@
+import Lottie from "lottie-react";
+import { MarketPage, TradePage } from "./BitpinMarkets";
 import BitpinHome, { CoinTrend, markets } from "./BitpinHome.jsx";
 import DepositGuide, { depositMethods as methods } from "./DepositGuide";
 import { Stepper, StepperNav, StepperItem, StepperTrigger, StepperIndicator, StepperTitle, StepperDescription } from "../ui/stepper";
@@ -154,14 +156,20 @@ const bitpinTabs = [
   { icon: walletIcon, label: "کیف پول" },
 ];
 
+const tabAnimations = import.meta.glob("../../assets/movo/*.json", {eager:true, import:"default"});
+const tabNames = ["home","market","trade","flash","wallet"];
+
 function TabBar({ activeTab = "خرید آسان", onSelect }) {
+  const reduced = useReducedMotion();
   const Tab = onSelect ? "button" : "span";
   return (
     <div className="bitpin-tabs" role="list" aria-label="تب‌های بیت‌پین">
-      {bitpinTabs.map(({ icon, label }) => (
+      {bitpinTabs.map(({ icon, label }, index) => (
         <Tab key={label} {...(onSelect ? { type:"button", onClick:()=>onSelect(label) } : {role:"listitem"})} className="bitpin-tabs__item" aria-current={label === activeTab || undefined} aria-label={label} title={label}>
-          {icon
-            ? <span className="bitpin-tabs__icon" aria-hidden="true" style={{ maskImage: `url("${icon}")` }} />
+          {label === activeTab && !reduced && onSelect
+            ? <Lottie className="bp-nav-motion" aria-hidden="true" loop={false}
+                animationData={tabAnimations[`../../assets/movo/${tabNames[index]}.json`]}/>
+            : icon ? <span className="bitpin-tabs__icon" aria-hidden="true" style={{ maskImage: `url("${icon}")` }} />
             : <Lightning size={21} weight={label === activeTab ? "fill" : "regular"} aria-hidden="true" />}
         </Tab>
       ))}
@@ -301,26 +309,37 @@ function normalizeToman(value) {
     .slice(0, 10);
 }
 
-function HomeJourney({onWallet, onDeposit, onCards, initialPanel, startPage="خانه"}) {
-  const [panel,setPanel] = useState(initialPanel);
+function HomeJourney({onDeposit, onCards, startPage="خانه", wallet, dim=false}) {
   const [page, go] = useState(startPage);
+  const [pair, setPair] = useState(markets[0]);
+  const [stars, save] = useState(["BTC","ETH"]);
   const {ref, handlers} = usePhoneDragScroll(page === "خانه", usePhoneExpanded());
+  const current = dim ? "کیف پول" : page;
   function navigate(label) {
-    if (label === "کیف پول") return onWallet();
     if (label === "واریز" && onDeposit) return onDeposit();
     if (label === "بیت‌پین کارت" && onCards) return onCards();
-    setPanel(["بازارها","معامله"].includes(label) ? label : null);
-    go(["بازارها","معامله"].includes(label) ? "خانه" : label);
+    go(label);
   }
-  return <>
-    <div ref={ref} {...handlers} className="relative h-full select-none" data-phone-drag-scroll="" hidden={page !== "خانه"}>
-      <ProductScreen><BitpinHome navigate={navigate} TabBar={TabBar} initialPanel={panel}/></ProductScreen>
+  const mainTab = bitpinTabs.some(tab => tab.label === current);
+  return <div className="bitpin-screen bp-journey" dir="rtl" lang="fa">
+    <div className="bp-journey-body" data-tab={mainTab}>
+      {current === "کیف پول" && wallet?.(navigate)}
+      {current === "بازارها" && <ProductScreen>
+        <MarketPage stars={stars} save={save} onTrade={coin=>{setPair(coin);go("معامله")}}/>
+      </ProductScreen>}
+      {current === "معامله" && <ProductScreen><TradePage coin={pair} select={setPair}/></ProductScreen>}
+      {current === "خانه" && <div ref={ref} {...handlers} className="relative h-full select-none" data-phone-drag-scroll="">
+        <ProductScreen><BitpinHome navigate={navigate} stars={stars} save={save}/></ProductScreen>
+      </div>}
+      {current === "واریز" && <CardTransferScreen startAtAmount onExit={()=>go("خانه")}/>}
+      {current === "حساب کاربری" && <AddCardScreen startAtProfile onExit={()=>go("خانه")}/>}
+      {current === "بیت‌پین کارت" && <AddCardScreen onExit={()=>go("خانه")}/>}
+      {current === "خرید آسان" && <EasyBuyScreen onDeposit={onDeposit || (()=>navigate("واریز"))} onNavigate={navigate}/>}
     </div>
-    {page === "واریز" && <CardTransferScreen startAtAmount onExit={()=>go("خانه")}/>}
-    {page === "حساب کاربری" && <AddCardScreen startAtProfile onExit={()=>go("خانه")}/>}
-    {page === "بیت‌پین کارت" && <AddCardScreen onExit={()=>go("خانه")}/>}
-    {page === "خرید آسان" && <EasyBuyScreen onDeposit={onDeposit || (()=>navigate("واریز"))} onNavigate={navigate}/>}
-  </>;
+    {mainTab && <div inert={dim || undefined} className="bp-journey-nav">
+      <TabBar activeTab={current} onSelect={navigate}/>
+    </div>}
+  </div>;
 }
 
 const otcFormat = new Intl.NumberFormat("fa-IR",{ maximumFractionDigits:8 });
@@ -412,7 +431,7 @@ export function EasyBuyScreen({ flowStage, purchaseExample = false, onDeposit, o
     if(insufficient && !selling && base==="IRT") return onDeposit({amount:Math.ceil(spent-balance),symbol:pickedSymbol});
     open(insufficient?"funds":"preview");
   }
-  if(destination && destination!=="کیف پول") return <HomeJourney initialPanel={destination==="خانه"?null:destination} onWallet={()=>setDestination("کیف پول")} onDeposit={onDeposit}/>;
+  if(destination && destination!=="کیف پول") return <HomeJourney startPage={destination} wallet={()=> <CardTransferScreen/>} onDeposit={onDeposit}/>;
   if(destination==="کیف پول") return <CardTransferScreen/>;
   return <ProductScreen containerRef={screen}>
     <div className="contents" inert={manualMenuOpen || undefined}>
@@ -472,11 +491,11 @@ export function EasyBuyScreen({ flowStage, purchaseExample = false, onDeposit, o
         <AmountKeypad decimal={precision>0} activeKey={activeKey} onPress={interactive?key=>
           setManualAmount(value=>key==="⌫"?value.slice(0,-1):normalizeTrade(value+key,precision)):undefined}/>
       </Entry>
-      <TabBar onSelect={label=>{
+      {!onNavigate && <TabBar onSelect={label=>{
         if(label==="خرید آسان")return;
         onInteraction?.();
         if(onNavigate)onNavigate(label);else setDestination(label);
-      }}/>
+      }}/>}
     </div>
     <AnimatePresence>
       {(manualMenuOpen||menuOpen)&&<BuyCoinSheet id={pickerId}
@@ -881,7 +900,7 @@ function WalletPreview({ onHome, onCards, onDeposit, depositExpanded, onBack, re
           {!visible.length&&<p role="status">{query?"نتیجه‌ای پیدا نشد.":"موجودی قابل نمایش ندارید."}</p>}
         </motion.div>
       </div>
-      <motion.div variants={walletItem}><TabBar activeTab="کیف پول" onSelect={openAction}/></motion.div>
+
       <Drawer.Root open={Boolean(panel)} onOpenChange={open=>{if(!open)setPanel(null)}} modal={false}>
         <Drawer.Portal container={container}>
           <Drawer.Backdrop className="bitpin-card-transfer__backdrop"/>
@@ -907,16 +926,14 @@ function WalletPreview({ onHome, onCards, onDeposit, depositExpanded, onBack, re
 }
 
 export const WalletScreen = memo(function WalletScreen({ onCards, onDeposit, depositExpanded, onBack, dim = false, children, revealKey = 0, creditAnimation = false, startingBalance = bitpinPurchase.purchaseToman }) {
-  const [home, showHome] = useState(null);
-  if (home && !dim) return <HomeJourney startPage={home==="خرید آسان"?home:"خانه"} initialPanel={["بازارها","معامله"].includes(home)?home:null} onWallet={()=>showHome(null)} onDeposit={onDeposit} onCards={onCards}/>;
-  return (
-    <ProductScreen>
+  return <HomeJourney startPage="کیف پول" dim={dim} onDeposit={onDeposit} onCards={onCards}
+    wallet={navigate=><ProductScreen>
       <div className="flex min-h-0 flex-1 flex-col" inert={dim || undefined}>
-        <WalletPreview onHome={showHome} onCards={onCards} onDeposit={onDeposit} depositExpanded={depositExpanded} onBack={onBack} revealKey={revealKey} creditAnimation={creditAnimation} startingBalance={startingBalance} />
+        <WalletPreview onHome={navigate} onCards={onCards} onDeposit={onDeposit} depositExpanded={depositExpanded} onBack={onBack} revealKey={revealKey} creditAnimation={creditAnimation} startingBalance={startingBalance} />
       </div>
       {children}
-    </ProductScreen>
-  );
+    </ProductScreen>}/>;
+
 });
 
 /** Wallet preview and the full-screen confirmation shown after payment. */

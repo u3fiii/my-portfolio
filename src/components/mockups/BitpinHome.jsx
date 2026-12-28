@@ -208,7 +208,7 @@ export function CoinTrend({coin}) {
   </svg>
 }
 
-function PriceRow({coin,open}) {
+export function PriceRow({coin,open}) {
   const {name,symbol,value,change,line,logo}=coin;
   return <button className="bh-row" onClick={()=>open(coin)} data-up={change>0}>
     <img src={logo} alt=""/><span>{name}<small>{symbol}</small></span>
@@ -230,17 +230,17 @@ function Options({items,value,select}) {
   return <div className="bh-options">{items.map((label,i)=><button key={label} aria-pressed={i===value} onClick={()=>select(i)}>{label}</button>)}</div>
 }
 
-export default function BitpinHome({navigate,TabBar,initialPanel}) {
+export default function BitpinHome({navigate,stars,save}) {
   const box=useRef(null);
   const reduce=useReducedMotion();
   const [hidden,hide]=useState(false);
   const [panel,set]=useState(null);
-  useEffect(()=>{set(initialPanel)},[initialPanel]);
+
   const [market,filter]=useState(0);
   const [news,choose]=useState(0);
   const [read,seen]=useState(false);
   const [query,search]=useState("");
-  const [stars,save]=useState(["BTC","ETH"]);
+
   const [previous,remember]=useState(null);
   useEffect(()=>{if(!panel)remember(null)},[panel]);
   const list=[markets,markets.filter(c=>c.change>0).sort((a,b)=>b.change-a.change),markets.filter(c=>c.change<0).sort((a,b)=>a.change-b.change),markets.filter(c=>stars.includes(c.symbol))][market];
@@ -248,7 +248,7 @@ export default function BitpinHome({navigate,TabBar,initialPanel}) {
   const results=(panel==="بازارها"&&market!==0?list:markets).filter(c=>clean(c.symbol+c.name).includes(clean(query)));
   const enter=reduce?{}:{initial:{opacity:0,y:6},animate:{opacity:1,y:0},transition:{duration:.23}};
   function open(next){
-    if(["کیف پول","واریز","خرید آسان","بیت‌پین کارت","حساب کاربری"].includes(next)){set(null);navigate(next);return}
+    if(["بازارها","معامله","کیف پول","واریز","خرید آسان","بیت‌پین کارت","حساب کاربری"].includes(next)){set(null);navigate(next);return}
     if(next==="خانه"){box.current.scrollTo({top:0,behavior:reduce?"instant":"smooth"});return}
     if(next==="اعلان‌ها")seen(true);
     if(next==="بازارها")filter(0);
@@ -297,7 +297,7 @@ export default function BitpinHome({navigate,TabBar,initialPanel}) {
         <button className="bh-more" onClick={()=>open("پشتیبانی")}><Headset size={18}/>پشتیبانی بیت‌پین</button>
       </section>
     </div>
-    <TabBar activeTab="خانه" onSelect={open}/>
+
     <Drawer.Root open={!!panel} onOpenChange={v=>{if(!v)set(null)}} modal={false}>
       <Drawer.Portal container={box.current?.closest(".bitpin-screen")}>
         <Drawer.Backdrop className="bitpin-card-transfer__backdrop" onClick={()=>set(null)}/>
