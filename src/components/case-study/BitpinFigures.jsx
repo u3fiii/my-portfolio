@@ -1,3 +1,4 @@
+import { stages as funnelStages, depositShareAt } from "./bitpinDepositData";
 import { playUiSound } from "../../lib/uiSounds.js";
 /** Bitpin deposit flow figures: screens rebuilt in code, paired to tell the flow. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -246,7 +247,7 @@ export function BitpinGatewayFigure() {
         <button className="bitpin-gateway-carousel__arrow bitpin-gateway-carousel__arrow--prev" type="button" aria-label="اسلاید قبلی" onClick={() => { playUiSound("whisk"); carousel?.scrollPrev(); }}><span aria-hidden="true">‹</span></button>
         <button className="bitpin-gateway-carousel__arrow bitpin-gateway-carousel__arrow--next" type="button" aria-label="اسلاید بعدی" onClick={() => { playUiSound("glide"); carousel?.scrollNext(); }}><span aria-hidden="true">›</span></button>
         <div className="bitpin-gateway-carousel__controls" aria-label="انتخاب مرحله">
-          <StepPlayer steps={steps.length} activeStep={activeIndex} pace={[3.6, 2, 4.6][activeIndex]} isPlaying={playing && inView && !reduce} showPlay={!reduce} onPlayingChange={setPlaying} onStepChange={(index) => { if (index !== activeIndex) playUiSound("glide"); goToStep(index); }} />
+          <StepPlayer steps={steps.length} activeStep={activeIndex} pace={[4.45, 2, 4.6][activeIndex]} isPlaying={playing && inView && !reduce} showPlay={!reduce} onPlayingChange={setPlaying} onStepChange={(index) => { if (index !== activeIndex) playUiSound("glide"); goToStep(index); }} />
           <span className="bitpin-gateway-carousel__current" aria-live="polite">{steps[activeIndex]?.label}</span>
         </div>
       </div>
@@ -466,12 +467,7 @@ export function BitpinBridgeFigure() {
   );
 }
 
-const depositStages = [
-  { label: "Signed up", before: 100 },
-  { label: "completed KYC", before: 60 },
-  { label: "added a card", before: 20 },
-  { label: "made a deposit", before: 8 },
-];
+const depositStages = funnelStages.map(({ shortLabel, value }) => ({ label: shortLabel, before: value }));
 
 function DepositStory({ id, eyebrow, title, stage, phoneLabel, phone: Screen, comparison, children }) {
   const [resetKey, setResetKey] = useState(0);
@@ -487,7 +483,7 @@ function DepositStory({ id, eyebrow, title, stage, phoneLabel, phone: Screen, co
           <i aria-hidden="true">→</i>
           <strong>{depositStages[stage].before}%</strong><span>{depositStages[stage].label}</span>
         </div>
-        <PindoMiniFunnel endBoundary stages={depositStages} activeIndex={stage === depositStages.length - 1 ? stage + 1 : stage} reduce={reduce} label="Illustrative deposit funnel" />
+        <PindoMiniFunnel shareAt={depositShareAt} stages={depositStages} activeIndex={stage} reduce={reduce} label="Illustrative deposit funnel" />
         {children}
       </div>
       <div className="pindo-cart-access__preview">

@@ -19,16 +19,7 @@
   },
   {
     "scope": "page",
-    "theme": "dark",
-    "route": "/case-studies/bitpin-deposit",
-    "target": "depositMethod",
-    "values": {
-      "background": "#232324"
-    }
-  },
-  {
-    "scope": "page",
-    "theme": "all",
+    "theme": "light",
     "route": "/case-studies/bitpin-deposit",
     "target": "depositMethod",
     "values": {

@@ -3,7 +3,7 @@ import { motion, useSpring, useTransform } from "framer-motion";
 
 const pointSpring = { stiffness: 240, damping: 24 };
 
-function FunnelEdge({ points, centerY, direction, glow, reduce, activeIndex }) {
+function FunnelEdge({ curve, points, centerY, direction, glow, reduce, activeIndex }) {
   const x = useSpring(0, pointSpring);
   const y = useSpring(0, pointSpring);
   const pointer = useRef(null);
@@ -13,6 +13,14 @@ function FunnelEdge({ points, centerY, direction, glow, reduce, activeIndex }) {
   const hitTop = direction === -1 ? anchorY - 15 : centerY;
   const hitBottom = direction === -1 ? centerY : anchorY + 15;
   const path = useTransform(() => {
+    if (curve) {
+      const dx = x.get();
+      const dy = y.get();
+      return "M " + curve.map(point => {
+        const weight = Math.max(0, 1 - Math.abs(point.x - focus.x) / 30) ** 2;
+        return [point.x + dx * weight, centerY + direction * point.halfHeight + dy * weight].join(",");
+      }).join(" L ");
+    }
     const vertices = points.map(({ x: pointX, halfHeight }, index) => {
       const pointY = centerY + direction * halfHeight;
       return index === activeIndex ? `${pointX + x.get()},${pointY + y.get()}` : `${pointX},${pointY}`;
@@ -74,15 +82,20 @@ function FunnelEdge({ points, centerY, direction, glow, reduce, activeIndex }) {
   </>;
 }
 
-export default function PindoMiniFunnel({ stages, activeIndex, reduce, endBoundary = false, label = "Baseline checkout funnel" }) {
+export default function PindoMiniFunnel({ stages, activeIndex, reduce, shareAt, label = "Baseline checkout funnel" }) {
   const glowId = useId();
   const centerY = 32;
-  // Close the last interval at its existing value without adding a data stage.
-  const nodes = endBoundary ? [...stages, stages.at(-1)] : stages;
-  const points = nodes.map(({ before }, index) => ({
-    x: 14 + (index * 300) / Math.max(1, nodes.length - 1),
-    halfHeight: 4 + before * .17,
+  const curve = shareAt && Array.from({length:201}, (_, i) => ({
+    x:14 + 300 * i / 200,
+    halfHeight:21 * shareAt(i / 200) / 100,
   }));
+  // The dots mark interval boundaries, not additional data stages.
+  const points = curve
+    ? Array.from({length:stages.length + 1}, (_, i) => curve[Math.round(i * 200 / stages.length)])
+    : stages.map(({ before }, index) => ({
+        x: 14 + (index * 300) / Math.max(1, stages.length - 1),
+        halfHeight: 4 + before * .17,
+      }));
   const focus = points[activeIndex];
   const summary = stages.map(({ label, before }) => `${label} ${before}%`).join(", ");
   const glow = `url(#${glowId})`;
@@ -90,7 +103,7 @@ export default function PindoMiniFunnel({ stages, activeIndex, reduce, endBounda
 
   return (
     <svg className="pindo-cart-access__funnel" viewBox="0 0 328 64" role="img"
-      aria-label={`${label}. ${summary}. Highlighted stage: ${nodes[activeIndex].label}.`}>
+      aria-label={`${label}. ${summary}. Highlighted stage: ${stages[activeIndex].label}.`}>
       <defs>
         <linearGradient id={glowId} gradientUnits="userSpaceOnUse" x1={startsAtFirstStage ? focus.x : focus.x - 58} x2={focus.x + 58} y1="0" y2="0">
           <stop offset="0" stopColor="var(--pindo-funnel-line-glow)" stopOpacity={startsAtFirstStage ? 1 : 0} />
@@ -108,7 +121,7 @@ export default function PindoMiniFunnel({ stages, activeIndex, reduce, endBounda
         ))}
       </g>
       {[-1, 1].map((direction) => (
-        <FunnelEdge key={direction} points={points} centerY={centerY} direction={direction} glow={glow} reduce={reduce} activeIndex={activeIndex} />
+        <FunnelEdge curve={curve} key={direction} points={points} centerY={centerY} direction={direction} glow={glow} reduce={reduce} activeIndex={activeIndex} />
       ))}
     </svg>
   );

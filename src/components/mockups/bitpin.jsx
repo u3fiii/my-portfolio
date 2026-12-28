@@ -1,3 +1,4 @@
+import BitpinHome, { CoinTrend, markets } from "./BitpinHome.jsx";
 import DepositGuide, { depositMethods as methods } from "./DepositGuide";
 import { Stepper, StepperNav, StepperItem, StepperTrigger, StepperIndicator, StepperTitle, StepperDescription } from "../ui/stepper";
 import { ArrowDown01 } from "../ui/animate-ui/icons/arrow-down-01";
@@ -33,6 +34,7 @@ import {
   CaretDown,
   CaretLeft,
   ChartPieSlice,
+  ChartLineUp,
   Check,
   CheckCircle,
   CircleNotch,
@@ -41,6 +43,7 @@ import {
   CreditCard,
   CurrencyBtc,
   Eye,
+  EyeSlash,
   Info,
   Lightning,
   Lock,
@@ -52,19 +55,17 @@ import {
 } from "@phosphor-icons/react";
 import { animate, AnimatePresence, motion, useAnimationControls, useIsPresent, useReducedMotion } from "framer-motion";
 import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
-import Lottie from "lottie-react";
 import { Select } from "@animate-ui/react/primitives/base-ui/select";
 import { Toast } from "@animate-ui/react/primitives/base-ui/toast";
 import { Drawer } from "@animate-ui/react/primitives/base-ui/drawer";
 import { CopyButton, CopyButtonIcon } from "@animate-ui/react/primitives/buttons/copy";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@animate-ui/react/primitives/tabs";
-import paymentSuccessAnimation from "../../assets/lottie/iconly/payment-success.json";
-import selectionCheckmark from "../../assets/lottie/iconly/selection-checkmark.json";
 import homeIcon from "../../assets/icons/iconly/bitpin/Home.svg";
 import chartIcon from "../../assets/icons/iconly/bitpin/Chart.svg";
 import tradeIcon from "../../assets/icons/iconly/bitpin/Swap.svg";
 import walletIcon from "../../assets/icons/iconly/bitpin/Wallet.svg";
-import { StatusBar } from "./PhoneFrame.jsx";
+import { StatusBar, usePhoneExpanded } from "./PhoneFrame.jsx";
+import usePhoneDragScroll from "./usePhoneDragScroll.js";
 import { Screen } from "./interaction.jsx";
 import { bitpinPurchase } from "./bitpinPurchase.js";
 import "./bitpin.css";
@@ -116,16 +117,25 @@ const faNumber = new Intl.NumberFormat("fa-IR");
 const faBitcoin = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 5, useGrouping: false });
 const purchaseStages = bitpinPurchase.stages;
 
-function Header({ title, back = true, actions = true, animatedIcons = false, onHelp, onBack }) {
+function Header({ title, back = true, actions = true, animatedIcons = false, onHelp, onHistory, helpLabel = "راهنمای واریز", onBack }) {
   return (
-    <div className="bitpin-page-header flex items-center justify-between px-5 pb-4 pt-2">
+    <div data-deposit-header={onHelp ? "" : undefined} className="bitpin-page-header flex items-center justify-between px-5 pb-4 pt-2">
       <span className="flex items-center gap-3 text-[17px] font-semibold" style={{ color: BP.text }}>
         {back ? (onBack ? <button type="button" onClick={onBack} aria-label="بازگشت" className="grid size-7 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"><ArrowRight size={20} weight="bold" aria-hidden="true" /></button> : <ArrowRight size={20} weight="bold" aria-hidden="true" />) : null}
         {title}
       </span>
-      {actions ? (
+      {onHelp ? (
+        <span className="bp-deposit-actions">
+          <button className="bp-guide-open" type="button" aria-label={helpLabel} onClick={onHelp}>
+            <Question size={22} aria-hidden="true"/>
+          </button>
+          <button type="button" aria-label={title === "کیف پول" ? "تاریخچه" : "تاریخچه واریز"} aria-haspopup="dialog" onClick={onHistory}>
+            <ClockCounterClockwise size={22} aria-hidden="true"/>
+          </button>
+        </span>
+      ) : actions ? (
         <span className="flex gap-3" style={{ color: BP.muted }}>
-          {onHelp ? <button className="bp-guide-open" type="button" aria-label="راهنمای واریز" onClick={onHelp}><Question size={22}/></button> : animatedIcons ? <CircleQuestionMark size={21} aria-hidden="true" /> : <Question size={21} />}
+          {animatedIcons ? <CircleQuestionMark size={21} aria-hidden="true" /> : <Question size={21} />}
           {animatedIcons ? <Clock01 size={21} aria-hidden="true" /> : <ClockCounterClockwise size={21} />}
         </span>
       ) : null}
@@ -143,15 +153,16 @@ const bitpinTabs = [
   { icon: walletIcon, label: "کیف پول" },
 ];
 
-function TabBar({ activeTab = "خرید آسان" }) {
+function TabBar({ activeTab = "خرید آسان", onSelect }) {
+  const Tab = onSelect ? "button" : "span";
   return (
     <div className="bitpin-tabs" role="list" aria-label="تب‌های بیت‌پین">
       {bitpinTabs.map(({ icon, label }) => (
-        <span key={label} role="listitem" className="bitpin-tabs__item" aria-current={label === activeTab || undefined} aria-label={label} title={label}>
+        <Tab key={label} {...(onSelect ? { type:"button", onClick:()=>onSelect(label) } : {role:"listitem"})} className="bitpin-tabs__item" aria-current={label === activeTab || undefined} aria-label={label} title={label}>
           {icon
             ? <span className="bitpin-tabs__icon" aria-hidden="true" style={{ maskImage: `url("${icon}")` }} />
             : <Lightning size={21} weight={label === activeTab ? "fill" : "regular"} aria-hidden="true" />}
-        </span>
+        </Tab>
       ))}
     </div>
   );
@@ -186,126 +197,99 @@ function CryptoLogo({ symbol, className = "" }) {
   return <img alt="" className={`bitpin-crypto-logo ${className}`} src={logo} />;
 }
 
-function BuyCoinList({ listRef, targetRef, selectedSymbol, onSelect }) {
-  return (
-    <ul className="bitpin-buy-menu__list" ref={listRef} data-lenis-prevent aria-label="رمزارزها">
-      {buyCoins.map(({ symbol, label }) => {
-        const selected = selectedSymbol === symbol;
-        const content = (
-          <>
-            <CryptoLogo symbol={symbol} />
-            <span className="bitpin-buy-menu__coin-text">
-              <strong>{label}</strong>
-              <bdi dir="ltr">{symbol}</bdi>
-            </span>
-          </>
-        );
-        return onSelect ? (
-          <li key={symbol}>
-            <RippleButton type="button" className="bitpin-buy-menu__coin bitpin-choice-button" data-selected={selected} aria-pressed={selected} onClick={() => onSelect(symbol)}>
-              {content}
-              {selected ? <CheckCircle size={20} weight="fill" color={BP.muted} aria-hidden="true" /> : null}
-            <RippleButtonRipples color="currentColor" /></RippleButton>
-          </li>
-        ) : (
-          <motion.li
-            key={symbol}
-            ref={symbol === "BTC" ? targetRef : undefined}
-            className="bitpin-buy-menu__coin"
-            data-selected={selected}
-            animate={{ scale: selected ? [1, 0.98, 1] : 1 }}
-            transition={{ duration: 0.26 }}
-          >
-            {content}
-            {selected ? (
-              <span className="bitpin-buy-menu__check" aria-hidden="true">
-                <Lottie animationData={selectionCheckmark} loop={false} />
-              </span>
-            ) : null}
-          </motion.li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function BuyCoinMenu({ committed, id, selectedSymbol, onSelect }) {
+function BuyCoinSheet({ id, selectedSymbol, onSelect, onClose }) {
   const reduce = useReducedMotion();
-  const listRef = useRef(null);
-  const targetRef = useRef(null);
+  const list = useRef(null);
+  const close = useRef(null);
+  const [query, setQuery] = useState("");
+  const manual = Boolean(onSelect);
+  const { ref, handlers } = usePhoneDragScroll(manual, usePhoneExpanded());
+  const normalize = text => text.replace(/[\s‌-]/g, "").toLowerCase();
+  const coins = buyCoins.filter(({label,symbol}) => normalize(label+symbol).includes(normalize(query)));
 
   useEffect(() => {
-    const list = listRef.current;
-    const target = targetRef.current;
-    if (onSelect || !list || !target) return;
-    let scroll;
-    const timer = window.setTimeout(() => {
-      const centered = target.offsetTop - (list.clientHeight - target.offsetHeight) / 2;
-      const end = Math.min(list.scrollHeight - list.clientHeight, Math.max(0, centered));
-      scroll = animate(list.scrollTop, end, {
-        duration: 0.53,
-        ease: [0.26, 0.74, 0.36, 1],
-        onUpdate: (position) => { list.scrollTop = position; },
-      });
-    }, 265);
-    return () => { window.clearTimeout(timer); scroll?.stop(); };
-  }, [onSelect]);
+    const node = list.current;
+    const target = node.querySelector(manual ? '[aria-pressed="true"]' : '[data-symbol="BTC"]');
+    if (!target) return;
+    const center = target.offsetTop - (node.clientHeight - target.offsetHeight) / 2;
+    if (manual || reduce) {
+      node.scrollTop = center;
+      close.current?.focus({preventScroll:true});
+      return;
+    }
+    const scroll = animate(0, center, {
+      delay: .4, duration: .62, ease: [.35,0,.24,1],
+      onUpdate: position => { node.scrollTop = position; },
+    });
+    return () => scroll.stop();
+  }, [manual, reduce]);
 
   return (
-    <motion.div
-      id={id}
-      className="bitpin-buy-menu"
-      initial={reduce ? false : { opacity: 0, y: -4, clipPath: "inset(0 0 42% 0 round 16px)" }}
-      animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0 round 16px)" }}
-      exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -3, clipPath: "inset(0 0 23% 0 round 16px)", transition: { duration: 0.16, ease: UI_EXIT } }}
-      transition={reduce ? { duration: 0 } : { duration: 0.22, ease: UI_ENTER, opacity: { duration: 0.16 } }}
-    >
-      <div className="bitpin-buy-menu__heading">انتخاب رمزارز</div>
-      <BuyCoinList listRef={listRef} targetRef={targetRef} selectedSymbol={onSelect ? selectedSymbol : committed ? "BTC" : undefined} onSelect={onSelect} />
+    <motion.div className="bp-coin-layer" ref={ref} {...handlers} data-phone-drag-scroll=""
+      onKeyDown={event=>{
+        if (!manual) return;
+        if (event.key==="Escape") {event.stopPropagation();onClose();}
+        if (event.key==="Tab") {
+          const buttons=event.currentTarget.querySelectorAll("button,input");
+          const first=buttons[0],last=buttons[buttons.length-1];
+          if (event.shiftKey && event.target===first) {event.preventDefault();last.focus();}
+          if (!event.shiftKey && event.target===last) {event.preventDefault();first.focus();}
+        }
+      }}>
+      <motion.div className="bitpin-card-transfer__backdrop" onClick={onClose}
+        initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.23}}/>
+      <motion.section id={id} role={manual?"dialog":undefined} aria-modal={manual||undefined}
+        aria-labelledby={id+"-title"} className="bitpin-buy-menu" inert={!manual || undefined}
+        initial={reduce?false:{y:"100%"}} animate={{y:0}}
+        exit={{y:"100%",transition:{duration:reduce?0:.24,ease:UI_EXIT}}}
+        transition={{duration:reduce?0:.36,ease:UI_ENTER}}>
+        <span className="bitpin-card-transfer__handle"/>
+        <div className="bp-coin-head">
+          <h2 id={id+"-title"}>انتخاب رمزارز</h2>
+          <button ref={close} type="button" onClick={onClose} aria-label="بستن"><X size={19}/></button>
+        </div>
+        <div className="bp-coin-search">
+          <MagnifyingGlass size={20}/>
+          <input placeholder="نام یا نماد رمزارز" aria-label="جست‌وجوی رمزارز" value={query}
+            autoComplete="off" onChange={event=>{setQuery(event.target.value);list.current.scrollTop=0;}}/>
+          {query && <button type="button" aria-label="پاک کردن جست‌وجو" onClick={()=>setQuery("")}><X size={17}/></button>}
+        </div>
+        <ul className="bitpin-buy-menu__list" ref={list} data-lenis-prevent aria-label="رمزارزها">
+          {coins.map(({symbol,label})=>{
+            const selected=selectedSymbol===symbol;
+            return <li key={symbol}>
+              <motion.button type="button" className="bitpin-buy-menu__coin bitpin-choice-button"
+                data-symbol={symbol} data-selected={selected} aria-pressed={selected}
+                onClick={()=>onSelect?.(symbol)} whileTap={reduce?undefined:{scale:.98}}
+                animate={{scale:selected&&!manual&&!reduce?[1,.97,1]:1}} transition={{duration:.26}}>
+                <CryptoLogo symbol={symbol}/>
+                <span className="bitpin-buy-menu__coin-text"><strong>{label}</strong><bdi dir="ltr">{symbol}</bdi></span>
+                {selected && <motion.span className="bitpin-buy-menu__check" initial={reduce?false:{opacity:0,scale:.6}}
+                  animate={{opacity:1,scale:1}} transition={{duration:.2}}>
+                  <CheckCircle size={23} weight="fill"/>
+                </motion.span>}
+              </motion.button>
+            </li>
+          })}
+          {!coins.length && <li className="bp-no-coin" role="status">رمزارزی پیدا نشد.</li>}
+        </ul>
+      </motion.section>
     </motion.div>
   );
 }
 
-const amountKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
+const amountKeys = ["1","2","3","4","5","6","7","8","9","000","0","⌫"];
 
-function AmountKeypad({ activeKey, onPress }) {
-  const reduce = useReducedMotion();
-  return (
-    <div dir="ltr" role="group" aria-label="صفحه‌کلید عددی" className="my-3 grid flex-1 grid-cols-3 grid-rows-4 place-items-center px-6 text-center text-[22px] font-medium" style={{ color: BP.text }}>
-      {amountKeys.map((key) => {
-        const pressed = key === activeKey;
-        const Key = onPress && key ? motion.button : motion.span;
-        const keyLabel = /^[0-9]$/.test(key) ? faNumber.format(Number(key)) : key;
-        return (
-          <Key
-            key={key}
-            {...(onPress && key ? {
-              type: "button",
-              "aria-label": key === "⌫" ? "پاک کردن رقم آخر" : keyLabel,
-              onClick: () => onPress(key),
-              whileTap: reduce ? undefined : { scale: 0.94 },
-            } : {})}
-            className="bitpin-hover-surface relative flex h-11 w-16 items-center justify-center rounded-xl"
-            style={{ color: pressed ? BP.greenText : key === "⌫" ? BP.muted : BP.text }}
-          >
-            {pressed ? (
-              <motion.span
-                key={activeKey}
-                aria-hidden
-                className="absolute inset-0 rounded-xl bg-[var(--bp-green-tint)]"
-                initial={{ opacity: 0, scale: 0.88 }}
-                animate={{ opacity: [0, 1, 0.65], scale: [0.88, 0.96, 1] }}
-                transition={{ duration: 0.1, ease: UI_ENTER }}
-              />
-            ) : null}
-            <span className="relative">{keyLabel}</span>
-          </Key>
-        );
-      })}
-    </div>
-  );
+function AmountKeypad({activeKey,onPress,decimal=false}) {
+  return <div dir="ltr" role="group" aria-label="صفحه‌کلید عددی" className="bp-deposit-pad">
+    {amountKeys.map(key=>
+      <button type="button" key={key} disabled={!onPress} data-pressed={key===activeKey}
+        aria-label={key==="⌫"?"پاک کردن رقم آخر":undefined}
+        onPointerDown={e=>e.preventDefault()} onClick={()=>onPress?.(decimal && key==="000"?".":key)}>
+        {key==="⌫"?<Backspace size={23}/>:key==="000"?(decimal?"٫":"۰۰۰"):faNumber.format(key)}
+      </button>)}
+  </div>;
 }
-
 
 function normalizeToman(value) {
   return value
@@ -316,156 +300,211 @@ function normalizeToman(value) {
     .slice(0, 10);
 }
 
-export function EasyBuyScreen({ flowStage, purchaseExample = false, onDeposit, onInteraction }) {
+function HomeJourney({onWallet, onDeposit, onCards, initialPanel, startPage="خانه"}) {
+  const [panel,setPanel] = useState(initialPanel);
+  const [page, go] = useState(startPage);
+  const {ref, handlers} = usePhoneDragScroll(page === "خانه", usePhoneExpanded());
+  function navigate(label) {
+    if (label === "کیف پول") return onWallet();
+    if (label === "واریز" && onDeposit) return onDeposit();
+    if (label === "بیت‌پین کارت" && onCards) return onCards();
+    setPanel(["بازارها","معامله"].includes(label) ? label : null);
+    go(["بازارها","معامله"].includes(label) ? "خانه" : label);
+  }
+  return <>
+    <div ref={ref} {...handlers} className="relative h-full select-none" data-phone-drag-scroll="" hidden={page !== "خانه"}>
+      <ProductScreen><BitpinHome navigate={navigate} TabBar={TabBar} initialPanel={panel}/></ProductScreen>
+    </div>
+    {page === "واریز" && <CardTransferScreen startAtAmount onExit={()=>go("خانه")}/>}
+    {page === "حساب کاربری" && <AddCardScreen startAtProfile onExit={()=>go("خانه")}/>}
+    {page === "بیت‌پین کارت" && <AddCardScreen onExit={()=>go("خانه")}/>}
+    {page === "خرید آسان" && <EasyBuyScreen onDeposit={onDeposit || (()=>navigate("واریز"))} onNavigate={navigate}/>}
+  </>;
+}
+
+const otcFormat = new Intl.NumberFormat("fa-IR",{ maximumFractionDigits:8 });
+const otcModes = ["آسان و فوری","خرید دوره‌ای"];
+const otcFunds = { IRT: 2_500_000, USDT: 75, BTC: .01775 };
+const otcTitles = { mode:"روش معامله", history:"تاریخچهٔ معاملات", help:"راهنمای خرید و فروش", base:"ارز پایه", chart:"نمودار قیمت", preview:"پیش‌نمایش سفارش", funds:"افزایش موجودی" };
+
+function normalizeTrade(value,precision) {
+  const clean = value.replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776))
+    .replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/٫/g,".").replace(/[^0-9.]/g,"");
+  const [whole, fraction] = clean.split(".");
+  const integer = normalizeToman(whole);
+  if (!precision || fraction===undefined) return integer;
+  return (integer||"0")+"."+fraction.slice(0,precision);
+}
+
+export function EasyBuyScreen({ flowStage, purchaseExample = false, onDeposit, onInteraction, onNavigate }) {
+  const [destination,setDestination] = useState(null);
   const interactive = Boolean(onDeposit);
   const reduce = useReducedMotion();
   const pickerId = useId();
   const pickerTrigger = useRef(null);
-  const pickerField = useRef(null);
+  const screen = useRef(null);
   const [pickedSymbol, setPickedSymbol] = useState("BTC");
-  const [manualAmount, setManualAmount] = useState(() => String(bitpinPurchase.exampleToman));
+  const [manualAmount, setManualAmount] = useState("");
   const [manualMenuOpen, setManualMenuOpen] = useState(false);
+  const [panel,setPanel]=useState(null);
+  const [base,setBase]=useState("IRT");
+  const [selling,sell]=useState(false);
+  const [coinInput,setCoinInput]=useState(false);
+  const [mode,setMode]=useState(otcModes[0]);
   const animated = Number.isInteger(flowStage);
-  const completedAmount = animated || purchaseExample ? bitpinPurchase.purchaseToman : bitpinPurchase.exampleToman;
   const entered = animated ? Math.min(bitpinPurchase.digits.length, Math.max(0, flowStage - purchaseStages.firstDigit + 1)) : 0;
-  const rawAmount = interactive ? manualAmount : animated ? bitpinPurchase.digits.slice(0, entered) : String(completedAmount);
+  const rawAmount = interactive ? manualAmount : animated ? bitpinPurchase.digits.slice(0,entered) : bitpinPurchase.digits;
   const numericAmount = Number(rawAmount);
-  const amount = faNumber.format(numericAmount);
-  const amountReady = interactive ? numericAmount > 0 : numericAmount === completedAmount;
   const activeKey = animated ? bitpinPurchase.digits[flowStage - purchaseStages.firstDigit] : null;
   const waiting = animated && flowStage >= purchaseStages.submit;
   const menuOpen = flowStage === purchaseStages.menu || flowStage === purchaseStages.picked;
   const coinChosen = !animated || flowStage >= purchaseStages.firstDigit;
-  const selectedCoin = buyCoins.find(({ symbol }) => symbol === pickedSymbol);
+  const coin = markets.find(c=>c.symbol===pickedSymbol);
+  const basePrice = base==="IRT" ? 1 : markets.find(c=>c.symbol==="USDT").value;
+  const rate = coin.value/basePrice;
+  const baseName=base==="IRT"?"تومان":"تتر";
+  const side=selling?"فروش":"خرید";
+  const currency=coinInput?coin.symbol:baseName;
+  const precision=coinInput?8:base==="IRT"?0:2;
+  const quote=coinInput?numericAmount*rate:numericAmount;
+  const quantity=coinInput?numericAmount:numericAmount/rate;
+  const spent=selling?quantity:quote;
+  const balance=otcFunds[selling?coin.symbol:base]??0;
+  const spendUnit=selling?coin.symbol:baseName;
+  const insufficient=interactive && spent>balance+1e-10;
+  const valid=numericAmount>0 && quantity>=1e-8 && quote>=.00000001;
+  const [integer,fraction]=String(rawAmount).split(".");
+  const amount=rawAmount?faNumber.format(Number(integer))+(fraction===undefined?"":"٫"+fraction.replace(/\d/g,d=>faNumber.format(Number(d)))):"";
+  const action=insufficient?"افزایش موجودی":side;
+  const equivalent=coinInput?otcFormat.format(quote)+" "+baseName:otcFormat.format(quantity)+" "+coin.symbol;
   const Entry = interactive ? "form" : "div";
-  const PickerTrigger = interactive ? "button" : "div";
-  const DepositButton = interactive ? motion.button : motion.div;
-
-  useEffect(() => {
-    if (!manualMenuOpen) return;
-    const dismissOutside = (event) => {
-      if (!pickerField.current?.contains(event.target)) setManualMenuOpen(false);
-    };
-    document.addEventListener("pointerdown", dismissOutside);
-    return () => document.removeEventListener("pointerdown", dismissOutside);
-  }, [manualMenuOpen]);
-
+  const Button = interactive ? "button" : "div";
+  const open=name=>{if(interactive){onInteraction?.();setPanel(name)}};
   function closePicker() {
     setManualMenuOpen(false);
-    requestAnimationFrame(() => pickerTrigger.current?.focus());
+    requestAnimationFrame(() => pickerTrigger.current?.focus({preventScroll:true}));
   }
-
-  function submitAmount(event) {
+  function changeSide(next){
+    if(next) setMode(otcModes[0]);
+    if(next===selling) return;
+    sell(next);
+    setCoinInput(next);
+    setManualAmount("");
+  }
+  function changeBase(next){
+    if(next!==base){
+      setBase(next);
+      if(next===pickedSymbol) setPickedSymbol("BTC");
+      setManualAmount("");
+    }
+    setPanel(null);
+  }
+  function switchUnit(){
+    const next=coinInput?quote:quantity;
+    const digits=coinInput?(base==="IRT"?0:2):8;
+    setManualAmount(next?(Math.floor(next*10**digits)/10**digits).toFixed(digits).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/,""):"");
+    setCoinInput(!coinInput);
+  }
+  function submitAmount(event){
     event.preventDefault();
-    if (amountReady) onDeposit({ amount: numericAmount, symbol: pickedSymbol });
+    if(!valid) return;
+    if(insufficient && !selling && base==="IRT") return onDeposit({amount:Math.ceil(spent-balance),symbol:pickedSymbol});
+    open(insufficient?"funds":"preview");
   }
-
-  return (
-    <ProductScreen>
-      <Header title="خرید آسان" back={false} />
-      <Entry
-        className="flex min-h-0 flex-1 flex-col"
-        onFocusCapture={interactive ? onInteraction : undefined}
-        onSubmit={interactive ? submitAmount : undefined}
-      >
-        <div className="px-5">
-          <div className="grid grid-cols-2 rounded-full p-1 text-[14px] font-semibold" style={{ background: BP.surface }}>
-            <span className="bitpin-hover-action rounded-full py-2 text-center" style={{ background: BP.green, color: "#062c20" }}>خرید</span>
-            <span className="bitpin-hover-surface rounded-full py-2 text-center" style={{ color: BP.muted }}>فروش</span>
+  if(destination && destination!=="کیف پول") return <HomeJourney initialPanel={destination==="خانه"?null:destination} onWallet={()=>setDestination("کیف پول")} onDeposit={onDeposit}/>;
+  if(destination==="کیف پول") return <CardTransferScreen/>;
+  return <ProductScreen containerRef={screen}>
+    <div className="contents" inert={manualMenuOpen || undefined}>
+      <div className="otc-header">
+        <Button className="otc-mode" onClick={()=>open("mode")}>{mode}<CaretDown size={15}/></Button>
+        <Button aria-label="تاریخچهٔ معاملات" onClick={()=>open("history")}><ClockCounterClockwise size={21}/></Button>
+        <Button aria-label="راهنما" onClick={()=>open("help")}><Question size={21}/></Button>
+      </div>
+      <Entry className="bp-buy-form" onFocusCapture={interactive?onInteraction:undefined} onSubmit={interactive?submitAmount:undefined}>
+        <div className="otc-content" data-sell={selling}>
+          <div className="otc-tabs">
+            {["خرید","فروش"].map((item,i)=><Button key={item} type="button" aria-pressed={selling===!!i}
+              onClick={()=>changeSide(!!i)}>{item}</Button>)}
           </div>
-          <div
-            className="relative mt-3"
-            ref={pickerField}
-            onBlur={interactive ? (event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setManualMenuOpen(false);
-            } : undefined}
-            onKeyDown={interactive ? (event) => {
-              if (event.key === "Escape" && manualMenuOpen) {
-                event.stopPropagation();
-                closePicker();
-              }
-            } : undefined}
-          >
-            <PickerTrigger
-              ref={pickerTrigger}
-              className="bitpin-buy-picker flex w-full items-center justify-between rounded-2xl px-4 py-3.5"
-              data-open={menuOpen || manualMenuOpen}
-              {...(interactive ? {
-                type: "button",
-                "aria-label": `انتخاب رمزارز: ${selectedCoin.label}`,
-                "aria-expanded": manualMenuOpen,
-                "aria-controls": manualMenuOpen ? pickerId : undefined,
-                onClick: () => { onInteraction?.(); setManualMenuOpen((open) => !open); },
-              } : {})}
-            >
-              <span className="flex items-center gap-2.5 text-[15px] font-semibold">
-                {coinChosen ? <CryptoLogo symbol={pickedSymbol} className="bitpin-buy-picker__logo" /> : null}
-                {coinChosen ? selectedCoin.label : "انتخاب رمزارز"}
-              </span>
-              <motion.span className="flex" initial={false} animate={{ rotate: menuOpen || manualMenuOpen ? 180 : 0 }} transition={{ duration: reduce ? 0 : 0.22 }} style={{ color: BP.muted }}>
-                <CaretDown size={14} weight="bold" />
-              </motion.span>
-            </PickerTrigger>
-            <AnimatePresence>
-              {menuOpen ? <BuyCoinMenu committed={flowStage === purchaseStages.picked} /> : null}
-              {manualMenuOpen ? (
-                <BuyCoinMenu
-                  id={pickerId}
-                  selectedSymbol={pickedSymbol}
-                  onSelect={(symbol) => { setPickedSymbol(symbol); closePicker(); }}
-                />
-              ) : null}
-            </AnimatePresence>
+          <div className="otc-asset">
+            <Button type="button" ref={pickerTrigger} className="bitpin-buy-picker" data-open={menuOpen||manualMenuOpen}
+              aria-label={`انتخاب رمزارز: ${coin.name}`} aria-expanded={manualMenuOpen}
+              aria-controls={manualMenuOpen?pickerId:undefined} onClick={()=>{onInteraction?.();setManualMenuOpen(true)}}>
+              {coinChosen&&<CryptoLogo symbol={coin.symbol}/>}
+              <span>{coinChosen?coin.name:"انتخاب رمزارز"}{coinChosen&&<small>{coin.symbol}</small>}</span>
+              <CaretDown size={14}/>
+            </Button>
+            {coinChosen&&<Button type="button" className="otc-chart" aria-label="نمودار قیمت" onClick={()=>open("chart")}>
+              <span><small>قیمت واحد</small>{otcFormat.format(Number(rate.toFixed(2)))} {baseName}</span>
+              <ChartLineUp size={20}/>
+            </Button>}
           </div>
-          <div className="bitpin-hover-surface mt-3 rounded-xl px-4 pb-4 pt-5" style={{ background: BP.surface }}>
-            <p className="text-[11.5px] font-medium" style={{ color: BP.muted }}>مبلغ پرداختی</p>
-            <p className="bitpin-buy-amount mt-1 flex items-baseline gap-2 text-[30px] font-semibold tracking-[-0.02em]" style={{ color: BP.text }}>
-              {interactive ? (
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  aria-label="مبلغ پرداختی به تومان"
-                  dir="ltr"
-                  className="bitpin-amount-entry min-w-0 bg-transparent outline-none"
-                  style={{ width: `${Math.max(1, amount.length)}ch` }}
-                  value={manualAmount ? amount : ""}
-                  placeholder="۰"
-                  onChange={(event) => setManualAmount(normalizeToman(event.target.value))}
-                />
-              ) : (
-                <motion.span
-                  key={amount}
-                  initial={activeKey ? { opacity: 0.72, y: 2 } : false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.16, ease: UI_ENTER }}
-                >
-                  {amount}
-                </motion.span>
-              )}
-              <span className="text-[14px] font-medium" style={{ color: BP.muted }}>تومان</span>
-            </p>
-            <p className="mt-2 text-[12px]" style={{ color: BP.faint }}>{amountReady && pickedSymbol === "BTC" ? <bdi dir="ltr">≈ {faBitcoin.format(bitpinPurchase.bitcoinFor(numericAmount))} BTC</bdi> : amountReady ? "آمادهٔ واریز" : "مبلغ را وارد کنید"}</p>
+          <div className="otc-box" data-error={insufficient}>
+            <div className="otc-caption">
+              <span>{coinInput?(selling?"مقدار فروش":"مقدار خرید"):(selling?"مبلغ دریافتی":"مبلغ پرداختی")}</span>
+              <Button type="button" aria-label="انتخاب ارز پایه" onClick={()=>open("base")}>{baseName}<CaretDown size={13}/></Button>
+            </div>
+            <div className="otc-value">
+              <Button type="button" aria-label="تغییر واحد ورودی" onClick={switchUnit}><ArrowsDownUp size={19}/>{coinInput?coin.symbol:base}</Button>
+              {interactive&&rawAmount&&<button type="button" aria-label="پاک کردن مبلغ" onClick={()=>setManualAmount("")}><X size={14}/></button>}
+              {interactive?<input dir="ltr" type="text" inputMode="none" autoComplete="off" aria-label={"مبلغ به "+currency}
+                aria-invalid={insufficient} value={amount} placeholder="۰" className="bitpin-amount-entry"
+                style={{fontSize:amount.length>18?12:amount.length>14?15:amount.length>10?20:amount.length>8?24:30}}
+                onChange={e=>setManualAmount(normalizeTrade(e.target.value,precision))}/>
+                :<bdi dir="ltr">{amount||"۰"}</bdi>}
+            </div>
+            <div className="otc-hint" aria-live="polite">
+              {insufficient&&<span>موجودی {spendUnit} کافی نیست.</span>}
+              <bdi dir="ltr">≈ {equivalent}</bdi>
+            </div>
+            <div className="otc-funds">
+              <span>موجودی <bdi>{otcFormat.format(interactive?balance:bitpinPurchase.purchaseToman)} {spendUnit}</bdi></span>
+              <Button type="button" disabled={!balance} onClick={()=>{setCoinInput(selling);setManualAmount(String(balance))}}>همهٔ موجودی</Button>
+            </div>
           </div>
-          <DepositButton
-            {...(interactive ? { type: "submit", disabled: !amountReady } : {})}
-            whileTap={interactive && !reduce ? { scale: 0.975 } : undefined}
-            className="bitpin-hover-action mt-5 w-full flex h-[54px] items-center justify-center gap-2 rounded-xl text-[16px] font-semibold text-black"
-            initial={false}
-            animate={{ scale: flowStage === purchaseStages.submit ? [1, 0.975, 1] : 1, opacity: !waiting && (interactive || animated) && !amountReady ? 0.65 : 1 }}
-            transition={{ duration: 0.23, ease: UI_ENTER }}
-            style={{ background: BP.green }}
-          >
-            {waiting ? <Spinner size={18} /> : null}
-            {waiting ? "در حال انتقال به درگاه…" : animated || purchaseExample ? "پرداخت" : "واریز"}
-          </DepositButton>
+          <motion.button type="submit" className="otc-submit" data-short={insufficient} data-inactive={!valid} disabled={!valid||!interactive}
+            whileTap={reduce?undefined:{scale:.98}} animate={{scale:flowStage===purchaseStages.submit?[1,.97,1]:1}}>
+            {waiting?<Spinner size={18}/>:!insufficient&&<Lightning size={21} weight="fill"/>}
+            {waiting?"در حال انتقال به درگاه…":action}
+          </motion.button>
         </div>
-        <AmountKeypad activeKey={activeKey} onPress={interactive ? key =>
-          setManualAmount(value => key === "⌫" ? value.slice(0, -1) : normalizeToman(value + key)) : undefined} />
+        <AmountKeypad decimal={precision>0} activeKey={activeKey} onPress={interactive?key=>
+          setManualAmount(value=>key==="⌫"?value.slice(0,-1):normalizeTrade(value+key,precision)):undefined}/>
       </Entry>
-      <TabBar />
-    </ProductScreen>
-  );
+      <TabBar onSelect={label=>{
+        if(label==="خرید آسان")return;
+        onInteraction?.();
+        if(onNavigate)onNavigate(label);else setDestination(label);
+      }}/>
+    </div>
+    <AnimatePresence>
+      {(manualMenuOpen||menuOpen)&&<BuyCoinSheet id={pickerId}
+        selectedSymbol={manualMenuOpen?pickedSymbol:flowStage===purchaseStages.picked?"BTC":null}
+        onSelect={manualMenuOpen?symbol=>{if(symbol===base) setBase("IRT");if(symbol!==pickedSymbol&&(coinInput||symbol===base))setManualAmount("");setPickedSymbol(symbol);closePicker()}:undefined}
+        onClose={manualMenuOpen?closePicker:undefined}/>}
+    </AnimatePresence>
+    {interactive&&<Drawer.Root open={!!panel} onOpenChange={v=>{if(!v)setPanel(null)}} modal={false}>
+      <Drawer.Portal container={screen}>
+        <Drawer.Backdrop className="bitpin-card-transfer__backdrop" onClick={()=>setPanel(null)}/>
+        <Drawer.Viewport className="bitpin-card-transfer__drawer-viewport">
+          <Drawer.Popup className="bitpin-card-transfer__sheet otc-sheet">
+            <span className="bitpin-card-transfer__handle"/>
+            <div className="bitpin-card-transfer__sheet-head"><Drawer.Title>{otcTitles[panel]}</Drawer.Title><Drawer.Close aria-label="بستن"><X size={20}/></Drawer.Close></div>
+            {panel==="base"&&["IRT","USDT"].map(unit=><button key={unit} aria-pressed={unit===base} onClick={()=>changeBase(unit)}>
+              {unit==="IRT"?"تومان":"تتر"} <small>{unit}</small>{unit===base&&<CheckCircle size={21} weight="fill"/>}
+            </button>)}
+            {panel==="mode"&&otcModes.map(item=><button key={item} aria-pressed={item===mode} onClick={()=>{setMode(item);if(item===otcModes[1])changeSide(false);setPanel(null)}}>
+              {item}{mode===item&&<CheckCircle size={21} weight="fill"/>}</button>)}
+            {panel==="chart"&&<><p>{coin.name} · تغییر ۲۴ ساعته · دادهٔ نمونه</p><CoinTrend coin={coin}/></>}
+            {panel==="history"&&<p>خرید بیت‌کوین · ۱۲٬۵۰۰٬۰۰۰ تومان · موفق</p>}
+            {panel==="help"&&<p>رمزارز و ارز پایه را انتخاب کنید. با لمس فلش‌های کنار مبلغ، بین مبلغ و تعداد رمزارز جابه‌جا شوید. قیمت‌ها و موجودی‌ها نمونه‌اند.</p>}
+            {panel==="preview"&&<><strong>{side} {otcFormat.format(quantity)} {coin.name}</strong><p>{otcFormat.format(quote)} {baseName}{mode===otcModes[1]?" · هفتگی":""}</p><p>این سفارش نمایشی است و ثبت نمی‌شود.</p></>}
+            {panel==="funds"&&<><p>موجودی {spendUnit} کافی نیست.</p><button onClick={()=>onNavigate?.("کیف پول")}>مشاهدهٔ کیف پول <CaretLeft/></button></>}
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>}
+  </ProductScreen>;
 }
 
 function Spinner({ size }) {
@@ -572,6 +611,55 @@ export function GatewayScreen({ flowStage, purchaseExample = false, merchant = "
   );
 }
 
+function PaymentSuccessArt({ reduce }) {
+  const id = useId();
+  const pop = delay => ({
+    initial: reduce ? false : { opacity: 0, scale: .5 },
+    animate: { opacity: 1, scale: 1 },
+    transition: { duration: .32, delay, ease: [.2, 1.5, .45, 1] },
+  });
+  return (
+    <svg aria-hidden="true" width="196" height="152" viewBox="0 0 196 152">
+      <defs>
+        <linearGradient id={id} x2=".8" y2="1">
+          <stop stopColor="#51555a" /><stop offset="1" stopColor="#222427" />
+        </linearGradient>
+        <linearGradient id={id+"coin"} x2=".65" y2="1">
+          <stop stopColor="#ffe7ad" /><stop offset="1" stopColor="#f39928" />
+        </linearGradient>
+      </defs>
+      <circle cx="98" cy="76" r="73" fill="var(--bp-raised)" opacity=".38" />
+      <circle cx="98" cy="76" r="64" fill="none" stroke="var(--bp-muted)" strokeOpacity=".24" strokeDasharray="2 5" />
+      <ellipse cx="98" cy="134" rx="48" ry="4" fill="#000" opacity=".12" />
+      <path d="M47 75Q47 64 58 61L130 45Q142 43 142 55V94H47Z" fill="#26292c" stroke="#65676a" />
+      <path d="M58 67L133 51" stroke="#909598" strokeWidth="3" strokeLinecap="round" />
+      <motion.g initial={reduce ? false : { opacity: 0, y: -38, rotate: -35 }}
+        animate={{ opacity: 1, y: 0, rotate: 0 }}
+        transition={{ duration: .46, delay: .08, ease: [.28,.1,.3,1.22] }}>
+        <circle cx="95" cy="50" r="25" fill="#ac601d" />
+        <circle cx="98" cy="49" r="24" fill={`url(#${id}coin)`} stroke="#ffdf94" strokeWidth="1.5" />
+        <circle cx="98" cy="49" r="20" fill="none" stroke="#b86915" strokeOpacity=".5" />
+        <path transform="translate(98 49) rotate(14) scale(1.35) translate(-40 -22)" d="M35 15h7a3.5 3.5 0 0 1 0 7h-5m5 0h1a3.5 3.5 0 0 1 0 7h-8m2-14v14m2-17v3m4-3v3m-4 14v3m4-3v3"
+          fill="none" stroke="#844515" strokeWidth="2.5" strokeLinecap="round" />
+      </motion.g>
+      <rect x="47" y="66" width="102" height="63" rx="13" fill={`url(#${id})`} stroke="#66696d" />
+      <path d="M59 74h76q6 0 6 6v35q0 6-6 6H60q-6 0-6-6V80q0-6 5-6Z" fill="none" stroke="#fff" strokeOpacity=".19" strokeDasharray="3 3" />
+      <rect x="119" y="84" width="33" height="22" rx="9" fill="#1e2022" stroke="#616569" />
+      <circle cx="130" cy="95" r="3" fill="#b4bbbe" />
+      <motion.g {...pop(.43)}>
+        <circle cx="58" cy="116" r="21" fill={BP.green} stroke={BP.bg} strokeWidth="4" />
+        <motion.path d="m49 116 6 6 12-13" fill="none" stroke="#072c21" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"
+          initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: .58, duration: .2 }} />
+      </motion.g>
+      {[[42,41,8],[154,32,6],[172,71,4],[22,92,4],[161,120,5]].map(([x,y,r],i) =>
+        <g key={x} transform={`translate(${x} ${y}) scale(${r/8})`}>
+          <motion.path {...pop(.44+i*.055)} fill={i%2 ? "var(--bp-muted)" : BP.green}
+            d="M0-9Q1-1 8 0Q1 1 0 9Q-1 1-8 0Q-1-1 0-9" />
+        </g>)}
+    </svg>
+  );
+}
+
 function PaymentConfirmation({ onContinue }) {
   const reduce = useReducedMotion();
   const [pressed, setPressed] = useState(false);
@@ -601,20 +689,10 @@ function PaymentConfirmation({ onContinue }) {
     >
       <StatusBar color={BP.text} background={BP.bg} />
       <div className="flex flex-1 flex-col items-center justify-center px-7 text-center">
-        <motion.span
-          aria-hidden="true"
-          className="bitpin-payment-success__icon grid size-16 place-items-center"
-          initial={reduce ? false : { opacity: 0, scale: 0.86 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: reduce ? 0 : 0.35, delay: reduce ? 0 : 0.1 }}
-        >
-          {reduce ? <CheckCircle size={40} weight="bold" /> : (
-            <Lottie animationData={paymentSuccessAnimation} loop={false} style={{ width: 56, height: 56 }} />
-          )}
-        </motion.span>
-        <motion.h2 className="mt-6 text-[26px] font-bold" {...enter(0.42)}>پرداخت موفق</motion.h2>
+        <PaymentSuccessArt reduce={reduce} />
+        <motion.h2 className="mt-5 text-[25px] font-bold" {...enter(0.3)}>پرداخت موفق</motion.h2>
         <motion.p className="mt-2 text-[15px] leading-relaxed" style={{ color: BP.muted }} {...enter(0.52)}>
-          خرید {faNumber.format(bitpinPurchase.purchaseToman)} تومانی بیت‌کوین انجام شد.
+          به ارزش <strong style={{ color: BP.text }}>{faNumber.format(bitpinPurchase.purchaseToman)} تومان</strong> بیت‌کوین خریدید.
         </motion.p>
       </div>
       <motion.div className="mx-5 mb-8" {...enter(0.62)}>
@@ -637,17 +715,46 @@ const walletActions = [
   { label: "کارت", icon: CreditCard },
 ];
 
-function WalletPreview({ onDeposit, depositExpanded, onBack, revealKey = 0, creditAnimation = false }) {
+function CollateralArt() {
+  const id = useId();
+  return (
+    <svg className="bw-collateral" width="56" height="46" viewBox="0 0 64 52" aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x2=".8" y2="1">
+          <stop stopColor="var(--coin-light)" />
+          <stop offset=".48" stopColor="var(--coin-mid)" />
+          <stop offset="1" stopColor="var(--coin-edge)" />
+        </linearGradient>
+        <linearGradient id={id+"shield"} x2=".45" y2="1">
+          <stop stopColor="var(--shield-top)" />
+          <stop offset="1" stopColor="var(--shield-base)" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="32" cy="46" rx="23" ry="2" fill="#000" opacity=".08" />
+      <g className="bw-coin">
+        <circle cx="37" cy="23" r="19" fill="var(--shield-base)" />
+        <circle cx="40" cy="22" r="19" fill={`url(#${id})`} stroke="#fff" strokeOpacity=".13" />
+        <circle cx="40" cy="22" r="15.8" fill="none" stroke="var(--coin-mark)" strokeOpacity=".45" />
+        <path transform="rotate(15 40 22)" d="M35 15h7a3.5 3.5 0 0 1 0 7h-5m5 0h1a3.5 3.5 0 0 1 0 7h-8m2-14v14m2-17v3m4-3v3m-4 14v3m4-3v3"
+          fill="none" stroke="var(--coin-mark)" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+      <path d="M5 22l14-6 14 6v8q0 11-14 18Q5 41 5 30Z" fill={`url(#${id}shield)`} stroke="var(--coin-light)" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M19 18v28Q7 39 7 30v-7Z" fill="#fff" opacity=".045" />
+      <path d="m13.5 31 4 4 7-8" stroke="var(--shield-tick)" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function WalletPreview({ onHome, onCards, onDeposit, depositExpanded, onBack, revealKey = 0, creditAnimation = false, startingBalance = bitpinPurchase.purchaseToman }) {
   const reduce = useReducedMotion();
-  const startingBalance = 6_800_000;
-  const [balance, setBalance] = useState(bitpinPurchase.purchaseToman);
+  const [balance, setBalance] = useState(startingBalance);
   useEffect(() => {
-    if (!creditAnimation) { setBalance(bitpinPurchase.purchaseToman); return; }
+    if (!creditAnimation) { setBalance(startingBalance); return; }
     if (reduce) { setBalance(startingBalance + bitpinPurchase.purchaseToman); return; }
     setBalance(startingBalance);
     const controls = animate(startingBalance, startingBalance + bitpinPurchase.purchaseToman, { delay: 0.3, duration: 1.15, ease: "easeInOut", onUpdate: setBalance });
     return () => controls.stop();
-  }, [creditAnimation, reduce]);
+  }, [creditAnimation, reduce, startingBalance]);
   const toman = faNumber.format(Math.round(balance));
   const bitcoin = faBitcoin.format(bitpinPurchase.bitcoinFor(balance));
   const walletStagger = {
@@ -659,91 +766,152 @@ function WalletPreview({ onDeposit, depositExpanded, onBack, revealKey = 0, cred
     visible: { opacity: 1, y: 0, transition: { duration: reduce ? 0 : 0.32, ease: UI_ENTER } },
   };
 
+  const [section, setSection] = useState("همه دارایی‌ها");
+  const [hidden, setHidden] = useState(false);
+  const [btcUnit, setBtcUnit] = useState(false);
+  const [accounts, setAccounts] = useState(false);
+  const [filter, setFilter] = useState(false);
+  const [query, setQuery] = useState(null);
+  const [panel, setPanel] = useState(null);
+  const search = useRef(null);
+  const container = useRef(null);
+  const earning = section === "کسب درآمد";
+  const amount = earning ? "۰" : toman;
+  const coins = earning ? "۰" : bitcoin;
+  const mask = value => hidden ? "••••••" : value;
+  const summary = mask(amount + " تومان");
+  const items = accounts ? [
+    {name:"اسپات", symbol:"Spot", value:summary, icon:ArrowsDownUp, empty:earning},
+    {name:"کسب درآمد", symbol:"Earn", value:mask("۰ تومان"), icon:ChartPieSlice, empty:true},
+  ].filter(item => section === "همه دارایی‌ها" || section === item.name) : [
+    {name:"بیت‌کوین", symbol:"BTC", value:mask(coins), detail:hidden ? null : "≈ " + summary, empty:earning},
+    {name:"تومان", symbol:"IRT", value:mask("۰"), empty:true},
+  ];
+  const visible = items.filter(item => (!filter || !item.empty) &&
+    (item.name + item.symbol).replace(/‌/g,"").toLowerCase().includes((query || "").trim().replace(/‌/g,"").toLowerCase()));
+  function selectSection(name) {
+    setSection(name);
+    setQuery(null);
+    setAccounts(false);
+  }
+  function openAction(label) {
+    if (["خانه","بازارها","معامله","خرید آسان"].includes(label)) return onHome(label);
+    if (label === "واریز") return onDeposit?.();
+    if (label === "کارت" && onCards) return onCards();
+    if (label === "کیف پول") return selectSection("همه دارایی‌ها");
+    setPanel(label);
+  }
+  const descriptions = {
+    "راهنمای کیف پول":"برای شارژ کیف پول «واریز» را بزنید. با لمس چشم، موجودی و ارزش دارایی‌ها پنهان می‌شود.",
+    "تاریخچه":creditAnimation ? "خرید بیت‌کوین · تکمیل شد" : "هنوز تراکنشی ثبت نشده است.",
+    "ترکیب دارایی‌ها": earning ? "هنوز دارایی‌ای در این بخش ندارید." : mask("بیت‌کوین · ۱۰۰٪"),
+    "وام با وثیقهٔ رمزارز":"در این روش، بخشی از دارایی شما تا بازپرداخت وام به‌عنوان وثیقه قفل می‌شود.",
+    "تبدیل ته‌مانده":"دارایی خردی برای تبدیل ندارید.",
+    "برداشت":"موجودی قابل برداشت به تومان",
+    "خرید آسان":"موجودی تومان برای خرید",
+    "معامله":"موجودی حساب اسپات",
+    "بیت‌کوین":mask(coins+" BTC"),
+    "تومان":mask("۰ تومان"),
+    "خانه":"ارزش کل دارایی",
+    "بازارها":"بیت‌کوین / تومان",
+    "کارت":"کارت‌های بانکی را در بخش اطلاعات بانکی مدیریت کنید.",
+  };
+  const needsDeposit = ["برداشت","خرید آسان","تومان"].includes(panel);
+
   return (
-    <motion.div key={`wallet-${revealKey}`} className="flex min-h-0 flex-1 flex-col" variants={walletStagger} initial="hidden" animate="visible">
-      <motion.div variants={walletItem}><Header title="کیف پول" back={Boolean(onBack)} onBack={onBack} /></motion.div>
-      <motion.div variants={walletItem} className="bitpin-wallet__tabs" aria-label="بخش‌های کیف پول">
-        <span aria-current="true">همه دارایی‌ها</span>
-        <span>اسپات</span>
-        <span>کسب درآمد</span>
+    <motion.div ref={container} key={revealKey} className="bp-wallet" variants={walletStagger} initial="hidden" animate="visible">
+      <motion.div variants={walletItem}>
+        <Header title="کیف پول" back={Boolean(onBack)} onBack={onBack} helpLabel="راهنمای کیف پول"
+          onHelp={()=>setPanel("راهنمای کیف پول")} onHistory={()=>setPanel("تاریخچه")} />
       </motion.div>
-      <motion.div className="bitpin-wallet__content" variants={walletStagger}>
-        <motion.div className={`bitpin-wallet__balance${creditAnimation ? " bitpin-wallet__balance--credited" : ""}`} variants={walletItem}>
-          <div>
-            <p className="bitpin-wallet__balance-label">ارزش کل دارایی <Eye size={16} aria-hidden="true" /></p>
-            <p className="bitpin-wallet__total">{toman} <span>تومان <CaretDown size={12} aria-hidden="true" /></span></p>
-            <bdi dir="ltr" className="bitpin-wallet__equivalent">≈ {bitcoin} BTC</bdi>
-            {creditAnimation && <motion.span className="bitpin-wallet__credit" initial={reduce ? false : { opacity: 0, y: 8, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reduce ? 0 : 0.7, duration: reduce ? 0 : 0.42, ease: UI_ENTER }}>+ {faBitcoin.format(bitpinPurchase.bitcoinFor(bitpinPurchase.purchaseToman))} BTC به کیف پول اضافه شد</motion.span>}
-          </div>
-          <span className="bitpin-wallet__chart" aria-hidden="true"><ChartPieSlice size={22} /></span>
+      <div className="bp-wallet-scroll">
+        <motion.div className="bw-tabs" variants={walletItem} role="group" aria-label="بخش‌های کیف پول">
+          {["همه دارایی‌ها","اسپات","کسب درآمد"].map(name=>
+            <button type="button" key={name} aria-pressed={section===name} onClick={()=>selectSection(name)}>{name}</button>)}
         </motion.div>
-
-        <motion.ul className="bitpin-wallet__actions" aria-label="عملیات کیف پول" variants={walletStagger}>
-          {walletActions.map(({ label, icon: Icon }, index) => {
-            const interactive = index === 0 && Boolean(onDeposit);
-            const Action = interactive ? motion.button : "span";
-            return (
-              <motion.li key={label} variants={walletItem}>
-                <Action
-                  className={interactive ? "bitpin-hover-action" : undefined}
-                  {...(interactive ? {
-                    type: "button",
-                    "aria-expanded": depositExpanded,
-                    onClick: onDeposit,
-                    whileTap: reduce ? undefined : { scale: 0.94 },
-                  } : {})}
-                >
-                  <span className="bitpin-wallet__action-icon"><Icon size={23} aria-hidden="true" /></span>
-                  <span>{label}</span>
-                </Action>
-              </motion.li>
-            );
-          })}
-        </motion.ul>
-
-        <motion.div className="bitpin-wallet__banner" variants={walletItem}>
-          <div><strong>وام با وثیقهٔ رمزارز</strong><span>بدون فروش دارایی‌ها</span></div>
-          <ShieldCheck size={30} aria-hidden="true" />
+        <motion.div variants={walletItem} className="bw-balance">
+          <button type="button" className="bw-privacy" aria-pressed={hidden} onClick={()=>setHidden(!hidden)}
+            aria-label={hidden?"نمایش موجودی":"پنهان کردن موجودی"}>
+            {section==="همه دارایی‌ها"?"ارزش کل دارایی":"موجودی "+section}
+            {hidden?<EyeSlash size={18}/>:<Eye size={18}/>}
+          </button>
+          <button className="bw-chart" type="button" onClick={()=>setPanel("ترکیب دارایی‌ها")} aria-label="ترکیب دارایی‌ها">
+            <ChartPieSlice size={23} weight="duotone"/>
+          </button>
+          <button type="button" className="bw-amount" aria-label="تغییر واحد موجودی" onClick={()=>setBtcUnit(!btcUnit)}>
+            <bdi dir="ltr" data-increasing={creditAnimation && !hidden && !earning && balance > startingBalance && balance < startingBalance + bitpinPurchase.purchaseToman}>{mask(btcUnit?coins:amount)}</bdi>
+            <span>{btcUnit?"BTC":"تومان"} <CaretDown size={12}/></span>
+          </button>
+          <div className="bw-equivalent">{hidden ? "••••" : btcUnit ? "≈ "+summary : <bdi dir="ltr">≈ {coins} BTC</bdi>}</div>
         </motion.div>
-
-        <motion.div className="bitpin-wallet__holdings" variants={walletItem}>
-          <span aria-current="true">دارایی‌ها</span>
-          <span>حساب‌ها</span>
-          <MagnifyingGlass size={19} aria-hidden="true" />
+        <motion.div className="bw-actions" variants={walletStagger}>
+          {walletActions.map(({label,icon:Icon},i)=>
+            <motion.button variants={walletItem} key={label} type="button" aria-expanded={i===0?depositExpanded:undefined}
+              disabled={!i&&!onDeposit} onClick={()=>openAction(label)}>
+              <span><Icon size={22} aria-hidden="true"/></span>{label}
+            </motion.button>)}
         </motion.div>
-        <motion.div className="bitpin-wallet__filters" variants={walletItem}>
-          <span><i aria-hidden="true" /> دارایی‌های اندک را نشان نده</span>
-          <span>تبدیل ته‌مانده</span>
+        <motion.button type="button" className="bw-loan" variants={walletItem} onClick={()=>setPanel("وام با وثیقهٔ رمزارز")}>
+          <CollateralArt />
+          <span><strong>وام با وثیقهٔ رمزارز</strong><small>بدون فروش دارایی‌ها</small></span>
+          <CaretLeft size={15}/>
+        </motion.button>
+        <motion.div variants={walletItem} className="bw-list-head">
+          {query === null ? <>
+            <button type="button" aria-pressed={!accounts} onClick={()=>setAccounts(false)}>دارایی‌ها</button>
+            <button type="button" aria-pressed={accounts} onClick={()=>setAccounts(true)}>حساب‌ها</button>
+            <button type="button" aria-label="جست‌وجو" onClick={()=>{ setQuery(""); requestAnimationFrame(()=>search.current?.focus({preventScroll:true})); }}><MagnifyingGlass size={21}/></button>
+          </> : <>
+            <input ref={search} value={query} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==="Escape")setQuery(null)}} placeholder={accounts?"جست‌وجوی حساب":"نام یا نماد دارایی"} aria-label="عبارت جست‌وجو"/>
+            <button type="button" aria-label="بستن جست‌وجو" onClick={()=>setQuery(null)}><X size={19}/></button>
+          </>}
         </motion.div>
-
-        <motion.ul className="bitpin-wallet__assets" aria-label="دارایی‌ها" variants={walletStagger}>
-          <motion.li variants={walletItem}>
-            <CryptoLogo symbol="BTC" className="bitpin-wallet__asset-icon" />
-            <strong>بیت‌کوین</strong>
-            <div className="bitpin-wallet__asset-amount">
-              <bdi dir="ltr">{bitcoin} BTC</bdi>
-              <span>≈ {toman} تومان</span>
-            </div>
-            <CaretLeft size={13} aria-hidden="true" />
-          </motion.li>
-          <motion.li variants={walletItem}>
-            <span className="bitpin-wallet__asset-icon bitpin-wallet__asset-icon--toman" aria-hidden="true">ت</span>
-            <strong>تومان</strong>
-            <div className="bitpin-wallet__asset-amount">۰ تومان</div>
-            <CaretLeft size={13} aria-hidden="true" />
-          </motion.li>
-        </motion.ul>
-      </motion.div>
-      <motion.div variants={walletItem}><TabBar activeTab="کیف پول" /></motion.div>
+        <motion.div variants={walletItem} className="bw-filters">
+          <button type="button" aria-pressed={filter} onClick={()=>setFilter(!filter)}><span>{filter&&<Check size={12} weight="bold"/>}</span>پنهان کردن موجودی کم</button>
+          {!accounts&&<button type="button" onClick={()=>setPanel("تبدیل ته‌مانده")}>تبدیل ته‌مانده</button>}
+        </motion.div>
+        <motion.div variants={walletItem} className="bw-assets">
+          {visible.map(({name,symbol,value,detail,icon:Icon})=><button type="button" key={symbol}
+            onClick={()=>Icon?selectSection(name):setPanel(name)}>
+            {Icon?<span className="bw-token"><Icon size={20}/></span>:symbol==="BTC"?<CryptoLogo symbol="BTC" className="bw-token"/>:<span className="bw-token">ت</span>}
+            <span>{name}<small>{symbol}</small></span>
+            <span><bdi dir={Icon ? "auto" : "ltr"}>{value}</bdi>{detail&&<small>{detail}</small>}</span><CaretLeft size={13}/>
+          </button>)}
+          {!visible.length&&<p role="status">{query?"نتیجه‌ای پیدا نشد.":"موجودی قابل نمایش ندارید."}</p>}
+        </motion.div>
+      </div>
+      <motion.div variants={walletItem}><TabBar activeTab="کیف پول" onSelect={openAction}/></motion.div>
+      <Drawer.Root open={Boolean(panel)} onOpenChange={open=>{if(!open)setPanel(null)}} modal={false}>
+        <Drawer.Portal container={container}>
+          <Drawer.Backdrop className="bitpin-card-transfer__backdrop"/>
+          <Drawer.Viewport className="bitpin-card-transfer__drawer-viewport">
+            <Drawer.Popup className="bitpin-card-transfer__sheet bw-sheet">
+              <span className="bitpin-card-transfer__handle"/>
+              <div className="bitpin-card-transfer__sheet-head">
+                <Drawer.Title>{panel}</Drawer.Title>
+                <Drawer.Close aria-label="بستن"><X size={20}/></Drawer.Close>
+              </div>
+              <p>{descriptions[panel]}</p>
+              {["برداشت","خرید آسان"].includes(panel)&&<strong>{mask("۰ تومان")}</strong>}
+              {["خانه","معامله","بیت‌کوین"].includes(panel)&&<strong>{mask(faNumber.format(Math.round(balance))+" تومان")}</strong>}
+              {panel==="بازارها"&&<strong>{faNumber.format(Math.round(1/bitpinPurchase.bitcoinFor(1)))} تومان · قیمت نمونه</strong>}
+              {panel==="ترکیب دارایی‌ها"&&!earning&&!hidden&&<div className="bw-allocation"/>}
+              {needsDeposit&&onDeposit&&<button type="button" className="bitpin-card-transfer__copy" onClick={()=>{setPanel(null);onDeposit()}}>واریز تومان</button>}
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
     </motion.div>
   );
 }
 
-export const WalletScreen = memo(function WalletScreen({ onDeposit, depositExpanded, onBack, dim = false, children, revealKey = 0, creditAnimation = false }) {
+export const WalletScreen = memo(function WalletScreen({ onCards, onDeposit, depositExpanded, onBack, dim = false, children, revealKey = 0, creditAnimation = false, startingBalance = bitpinPurchase.purchaseToman }) {
+  const [home, showHome] = useState(null);
+  if (home && !dim) return <HomeJourney startPage={home==="خرید آسان"?home:"خانه"} initialPanel={["بازارها","معامله"].includes(home)?home:null} onWallet={()=>showHome(null)} onDeposit={onDeposit} onCards={onCards}/>;
   return (
     <ProductScreen>
       <div className="flex min-h-0 flex-1 flex-col" inert={dim || undefined}>
-        <WalletPreview onDeposit={onDeposit} depositExpanded={depositExpanded} onBack={onBack} revealKey={revealKey} creditAnimation={creditAnimation} />
+        <WalletPreview onHome={showHome} onCards={onCards} onDeposit={onDeposit} depositExpanded={depositExpanded} onBack={onBack} revealKey={revealKey} creditAnimation={creditAnimation} startingBalance={startingBalance} />
       </div>
       {children}
     </ProductScreen>
@@ -758,7 +926,7 @@ export function WalletSuccessScreen({ flowStage = purchaseStages.wallet }) {
   const credited = flowStage >= purchaseStages.credited || manualContinue;
 
   return (
-    <WalletScreen dim={showingConfirmation} creditAnimation={credited}>
+    <WalletScreen dim={showingConfirmation} creditAnimation={credited} startingBalance={6_800_000}>
       <AnimatePresence>
         {showingConfirmation ? <PaymentConfirmation onContinue={() => setManualContinue(true)} /> : null}
       </AnimatePresence>
@@ -886,7 +1054,7 @@ function Sheet({ children, play = true, open = true, delay = 0.14, className = "
       inert={!open || undefined}
       transition={open ? { duration: reduce ? 0 : 0.39, delay: reduce ? 0 : delay, ease: UI_ENTER } : { duration: reduce ? 0 : 0.22, ease: UI_EXIT }}
     >
-      <span className="mx-auto mb-4 block h-1 w-10 rounded-full" style={{ background: BP.line }} />
+      <span className="mx-auto mb-4 block h-1 w-10 rounded-full" style={{ background: "var(--bp-grip, var(--bp-line))" }} />
       {children}
     </motion.div>
   );
@@ -1294,22 +1462,38 @@ const cardTransferBankDefaults = {
 };
 
 function DepositInstructions({ method, bank, amount }) {
-  const target = { card: "کارت", sheba: "شبای", account: "حساب" }[method];
+  const { target, action } = {
+    card: { target: "شماره کارت", action: "کارت‌به‌کارت" },
+    sheba: { target: "شماره شبای", action: "انتقال با شبا" },
+    account: { target: "شماره حساب", action: "انتقال داخلی" },
+  }[method];
   return (
     <div className="bp-transfer-guide">
-      <p>در اپ {bank}، <strong>{faNumber.format(amount)} تومان</strong> را از {method === "card" ? "کارت" : "حساب"} مبدأ به {target} بیت‌پین واریز کنید.</p>
-      <span><Timer size={16} aria-hidden="true"/>شارژ کیف پول تا {method === "sheba" ? "۲ چرخهٔ پایا" : "۱۰ دقیقه"}</span>
+      <ol aria-label="مراحل واریز">
+        <li>{target} بیت‌پین را کپی کنید.</li>
+        <li>در اپ {bank}، «{action}» را بزنید.</li>
+        <li>به مقصد کپی‌شده <strong>{faNumber.format(amount)} تومان</strong> بفرستید.</li>
+      </ol>
+      <div className="bp-transfer-guide__time">
+        <Timer size={16} aria-hidden="true"/>
+        شارژ کیف پول
+        <span>تا {method === "sheba" ? "۲ چرخهٔ پایا" : "۱۰ دقیقه"}</span>
+      </div>
     </div>
   );
 }
 
-export function CardTransferScreen({ bankHandoff = false, guidePreview = bankHandoff }) {
-  const [stage, setStage] = useState(guidePreview ? "transfer" : "wallet");
+export function CardTransferScreen({ bankHandoff = false, guidePreview = bankHandoff, startAtAmount = false, onExit }) {
+  const [stage, setStage] = useState(guidePreview ? "transfer" : startAtAmount ? "amount" : "wallet");
   const [amount, setAmount] = useState(bankHandoff ? "15000000" : guidePreview ? "5000000" : "");
-  if (stage === "wallet") return <WalletScreen onDeposit={() => setStage("amount")} />;
+  if (stage === "cards") return <AddCardScreen onExit={()=>setStage("wallet")} />;
+  if (stage === "wallet") return <WalletScreen onCards={()=>setStage("cards")} onDeposit={request => {
+    if (request?.amount) setAmount(request.amount<1e9?String(request.amount):"");
+    setStage("amount");
+  }} />;
   return (
     <Toast.Provider timeout={2800} limit={3} progressBar={false}>
-      <CardTransferScreenContent bankHandoff={bankHandoff} stage={stage} setStage={setStage} amount={amount} setAmount={setAmount} />
+      <CardTransferScreenContent bankHandoff={bankHandoff} stage={stage} setStage={next=>next==="wallet"&&onExit?onExit():setStage(next)} amount={amount} setAmount={setAmount} />
     </Toast.Provider>
   );
 }
@@ -1358,9 +1542,24 @@ function DepositAmount({ amount, setAmount, description, onContinue }) {
       input.current.blur();
       onContinue();
     }}>
-      <label htmlFor={id}>مبلغ واریز <span>(تومان)</span></label>
-      <div className="bp-amount-value" style={{fontSize:amount.length > 8 ? 35 : amount.length > 7 ? 40 : 46}}>
-        <span aria-hidden="true" dir="ltr" className="bp-amount-caret">{formatted || "۰"}</span>
+      <div className="bp-amount-hero">
+        <svg className="bp-amount-mark" aria-hidden="true" width="82" height="58" viewBox="0 0 82 58" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+          <g transform="rotate(-12 36 30)">
+            <rect x="17" y="13" width="39" height="27" rx="6" fill="var(--bp-raised)" stroke="var(--bp-faint)" strokeOpacity=".42"/>
+            <path d="M18 21h37" strokeWidth="4" opacity=".22"/>
+          </g>
+          <rect x="24" y="21" width="40" height="28" rx="7" stroke="var(--bp-faint)" strokeOpacity=".65" fill="var(--bp-surface)"/>
+          <path d="M31 40h8m4 0h3" strokeWidth="2"/>
+          <g className="bp-incoming">
+            <circle cx="58" cy="17" r="13" fill="var(--bp-green-tint)" stroke="var(--bp-bg)" strokeWidth="3"/>
+            <path d="M58 12v10m-4-4 4 4 4-4" stroke="var(--bp-green-ink)" strokeWidth="2"/>
+          </g>
+        </svg>
+        <label htmlFor={id}>مبلغ واریز به تومان</label>
+      <div className="bp-amount-value" style={{fontSize:amount.length > 8 ? 36 : amount.length > 7 ? 42 : amount.length > 6 ? 48 : 54}}>
+        <span aria-hidden="true" dir="ltr" className="bp-amount-caret">
+          {formatted || "۰"}
+        </span>
         <input ref={input} id={id} dir="ltr" type="text" inputMode="none" enterKeyHint="next"
           autoComplete="off" placeholder="۰" value={formatted} aria-describedby={id + "-hint"}
           aria-invalid={error}
@@ -1371,32 +1570,25 @@ function DepositAmount({ amount, setAmount, description, onContinue }) {
               press("⌫");
             }
           }}/>
-        {(amount || error) && <button type="button" aria-label="پاک کردن مبلغ"
+        <button type="button" aria-label="پاک کردن مبلغ" disabled={!amount && !error}
           onClick={() => { update(""); input.current.focus({preventScroll:true}); }}>
           <X size={15} weight="bold"/>
-        </button>}
+        </button>
       </div>
       <p id={id + "-hint"} aria-live="polite" className="bp-amount-hint">
-        {error ? "مبلغ را حداکثر در ۹ رقم وارد کنید." : numeric ? description : "مبلغ را وارد یا انتخاب کنید."}
+        {error ? "مبلغ را حداکثر در ۹ رقم وارد کنید." : numeric ? description : "مبلغ را وارد کنید یا از گزینه‌های زیر انتخاب کنید"}
       </p>
+      </div>
       <div className="bitpin-card-amount__presets">
         {[2,5,15,25].map(millions => (
           <button type="button" key={millions} aria-pressed={numeric === millions * 1_000_000}
             onClick={()=>update(String(millions * 1_000_000))}>{faNumber.format(millions)} میلیون</button>
         ))}
       </div>
-      <button type="submit" className="bitpin-card-transfer__copy" disabled={!numeric || error}>ادامه</button>
-      <div className="bp-deposit-pad" role="group" aria-label="صفحه‌کلید عددی" dir="ltr">
-        {amountKeys.map(value => {
-          const key = value || "000";
-          return (
-            <button type="button" key={key} aria-label={key === "⌫" ? "پاک کردن رقم آخر" : undefined}
-              onPointerDown={e => e.preventDefault()} onClick={()=>press(key)}>
-              {key === "⌫" ? <Backspace size={23}/> : key === "000" ? "۰۰۰" : faNumber.format(key)}
-            </button>
-          );
-        })}
-      </div>
+      <AmountKeypad onPress={press}/>
+      <button type="submit" className="bitpin-card-transfer__copy" disabled={!numeric || error}>
+        انتخاب کارت مبدأ
+      </button>
     </form>
   );
 }
@@ -1440,7 +1632,8 @@ function CardTransferScreenContent({ bankHandoff, stage, setStage, amount, setAm
   // Illustrative recommendations for the two amount ranges in this prototype.
   const suggestedMethod = smallAmount ? "card" : "sheba";
   const recommended = cardTransferBanks.source[cardTransferBankDefaults[suggestedMethod].source];
-  const choosingCard = stage === "amount";
+  const historyOpen = chooser === "history";
+  const choosingCard = stage === "amount" && !historyOpen;
   const options = choosingCard
     ? [recommended, ...cardTransferBanks.source.filter(bank => bank !== recommended)]
     : cardTransferBanks[chooser] ?? [];
@@ -1462,7 +1655,7 @@ function CardTransferScreenContent({ bankHandoff, stage, setStage, amount, setAm
         <Header title="راهنمای واریز" actions={false} animatedIcons onBack={() => setGuide(false)} />
         <DepositGuide initialMethod={stage === "amount" ? suggestedMethod : method} />
       </> : <>
-      <Header title="واریز بانکی" animatedIcons onBack={onBack} onHelp={() => setGuide(true)} />
+      <Header title="واریز بانکی" animatedIcons onBack={onBack} onHelp={() => setGuide(true)} onHistory={() => setChooser("history")} />
       {stage === "amount" ? (
         <DepositAmount amount={amount} setAmount={setAmount} description={amountInWords} onContinue={()=>setChooser("source")} />
       ) : (
@@ -1577,9 +1770,13 @@ function CardTransferScreenContent({ bankHandoff, stage, setStage, amount, setAm
             <Drawer.Popup className="bitpin-card-transfer__sheet" data-source={chooser === "source" || undefined}>
               <span className="bitpin-card-transfer__handle" aria-hidden="true" />
               <div className="bitpin-card-transfer__sheet-head">
-                <Drawer.Title>{choosingCard ? "با کدام کارت واریز می‌کنید؟" : chooser === "source" ? "انتخاب کارت مبدأ" : "انتخاب بانک مقصد"}</Drawer.Title>
+                <Drawer.Title>{historyOpen ? "تاریخچه واریز" : choosingCard ? "با کدام کارت واریز می‌کنید؟" : chooser === "source" ? "انتخاب کارت مبدأ" : "انتخاب بانک مقصد"}</Drawer.Title>
                 <Drawer.Close aria-label="بستن"><Cancel01 size={20} animateOnHover aria-hidden="true" /></Drawer.Close>
               </div>
+              {historyOpen && <div className="bp-deposit-history">
+                <ClockCounterClockwise size={34} aria-hidden="true"/>
+                <p>هنوز واریزی ثبت نشده است.</p>
+              </div>}
               {choosingCard && <p className="bp-source-amount">مبلغ واریز <bdi>{faNumber.format(numericAmount)}</bdi> تومان</p>}
               <div className={chooser === "source" ? "bp-source-list" : undefined}>
                 {options.map(bank => {
@@ -1754,10 +1951,10 @@ export function BridgeSheetScreen({ version = "v2", play = true }) {
 }
 
 
-function EmptyCardsArt() {
+function BankingArt({ direct = false }) {
   const id = useId();
   return (
-    <svg className="bp-empty-cards" viewBox="0 0 300 230" width="234" aria-hidden="true">
+    <svg className="bp-empty-cards self-center shrink-0" viewBox="0 0 300 230" width="234" aria-hidden="true">
       <defs>
         <linearGradient id={id} x2="1" y2="1">
           <stop stopColor="var(--art-start, #b7bfbd)" /><stop offset="1" stopColor="var(--art-end, #737e7b)" />
@@ -1773,17 +1970,33 @@ function EmptyCardsArt() {
           <path d="M43 76h164" stroke="var(--art-stripe, #171719)" strokeWidth="19"/>
         </g>
       </g>
-      <g className="bp-card-art-front">
-        <g transform="rotate(8 169 132)">
-          <rect x="81" y="76" width="176" height="110" rx="16" fill={`url(#${id})`}/>
-          <rect x="98" y="95" width="28" height="21" rx="5" fill="currentColor" opacity=".62"/>
-          <path d="M99 143h22m9 0h22m9 0h22m9 0h22M99 162h50" stroke="var(--art-number, #313937)" opacity=".55" strokeWidth="4" strokeLinecap="round"/>
-          <circle cx="220" cy="105" r="11" fill="currentColor" opacity=".45"/>
-          <circle cx="232" cy="105" r="11" fill="currentColor" opacity=".75"/>
+      {direct ? <>
+        <g className="bp-card-art-front">
+          <g transform="rotate(9 172 114)">
+            <path d="M128 37h67l31 31v105q0 14-14 14h-84q-14 0-14-14V51q0-14 14-14Z" fill={`url(#${id})`}/>
+            <path d="M195 37v20q0 11 11 11h20" fill="currentColor" opacity=".53"/>
+            <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" fill="none" strokeWidth="3">
+              <path d="m134 73 15-9 15 9Zm4 5v10m11-10v10m11-10v10m-26 5h30"/>
+              <path d="M135 111h68m-68 13h51" opacity=".55" strokeWidth="4"/>
+              <path d="M135 161q25-35 22-18t-5 10q5-7 10-1t10-1l9-1" opacity=".85"/>
+            </g>
+          </g>
         </g>
-      </g>
-      <circle cx="225" cy="176" r="22" fill="var(--art-badge, #e1e8e5)" stroke={BP.bg} strokeWidth="4"/>
-      <path d="M216 176h18m-9-9v18" stroke="var(--art-plus, #00875d)" strokeWidth="3" strokeLinecap="round"/>
+        <circle cx="211" cy="170" r="26" fill="var(--art-badge, #e1e8e5)" stroke={BP.bg} strokeWidth="4"/>
+        <path d="M214 155 200 172h9l-2 13 15-18h-10Z" fill="var(--art-plus, #00875d)" stroke="var(--art-plus, #00875d)" strokeWidth="2" strokeLinejoin="round"/>
+      </> : <>
+        <g className="bp-card-art-front">
+          <g transform="rotate(8 169 132)">
+            <rect x="81" y="76" width="176" height="110" rx="16" fill={`url(#${id})`}/>
+            <rect x="98" y="95" width="28" height="21" rx="5" fill="currentColor" opacity=".62"/>
+            <path d="M99 143h22m9 0h22m9 0h22m9 0h22M99 162h50" stroke="var(--art-number, #313937)" opacity=".55" strokeWidth="4" strokeLinecap="round"/>
+            <circle cx="220" cy="105" r="11" fill="currentColor" opacity=".45"/>
+            <circle cx="232" cy="105" r="11" fill="currentColor" opacity=".75"/>
+          </g>
+        </g>
+        <circle cx="225" cy="176" r="22" fill="var(--art-badge, #e1e8e5)" stroke={BP.bg} strokeWidth="4"/>
+        <path d="M216 176h18m-9-9v18" stroke="var(--art-plus, #00875d)" strokeWidth="3" strokeLinecap="round"/>
+      </>}
       <path d="M240 40v16m-8-8h16M49 172v10m-5-5h10" stroke={BP.muted} opacity=".45" strokeWidth="2" strokeLinecap="round"/>
     </svg>
   );
@@ -1925,7 +2138,7 @@ function AccountPanel({ stage, children, onBack, onChecked }) {
       onKeyDown={event => {
         if (event.key === "Escape") { event.stopPropagation(); onBack(); }
       }}>
-      <span className="mx-auto mb-4 block h-1 w-10 rounded-full" style={{ background: BP.line }} />
+      <span className="mx-auto mb-4 block h-1 w-10 rounded-full" style={{ background: "var(--bp-grip, var(--bp-line))" }} />
       {children}
     </motion.div>
   );
@@ -2253,9 +2466,11 @@ function DirectDepositPanel({ saved, contract, onSelect, onAdd, onAccounts }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 text-center">
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">
-        <div className="bp-direct-illustration" aria-hidden="true">
-          {contract ? <CheckCircle size={36} /> : <Lightning size={32} weight="fill" />}
-        </div>
+        {contract || choosing ? (
+          <div className="bp-direct-illustration" aria-hidden="true">
+            {contract ? <CheckCircle size={36} /> : <Bank size={32} />}
+          </div>
+        ) : <BankingArt direct />}
         <strong>{contract ? "واریز مستقیم فعال شد" : choosing ? "حساب مبدأ را انتخاب کنید" : "هنوز قراردادی ندارید"}</strong>
         <div className="text-sm leading-7" style={{ color: BP.muted }}>
           {contract ? <>{contract.name} · <bdi>{contract.digits.slice(-4)}</bdi></> :
@@ -2291,14 +2506,14 @@ const exampleAccounts = ["6219861900001234", "6274120000005678", "58921000000034
   ...identifyBank("card", digits), method:"card", digits,
 }));
 
-export function AddCardScreen() {
+export function AddCardScreen({ onExit, startAtProfile = false }) {
   const reduced = useReducedMotion();
   const list = useRef(null);
   const [selected, setSelected] = useState(null);
   const optionsTrigger = useRef(null);
   const addButton = useRef(null);
   const seeded = useRef(false);
-  const [page, setPage] = useState("list");
+  const [page, setPage] = useState(startAtProfile ? "profile" : "list");
   const [saved, setSaved] = useState([]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [primary, setPrimary] = useState(null);
@@ -2337,13 +2552,14 @@ export function AddCardScreen() {
   }
   function goBack() {
     if (accountOpen) { setAccountOpen(false); return; }
+    if (onExit && (!startAtProfile || profile)) return onExit();
     setActiveTab("accounts");
     setPage("profile");
   }
   return (
     <ProductScreen>
       <div inert={!!selected} className="contents">
-      <Header title={title} actions={false} back={!profile} onBack={goBack}/>
+      <Header title={title} actions={false} back={!profile || !!onExit} onBack={goBack}/>
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <AnimatePresence initial={false} mode="wait">
           {profile ? (
@@ -2381,7 +2597,7 @@ export function AddCardScreen() {
                   ))}
                   {!saved.length && (
                     <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                      <EmptyCardsArt />
+                      <BankingArt />
                       <strong>هنوز حسابی اضافه نکرده‌اید</strong>
                       <span className="text-sm" style={{ color: BP.muted }}>برای واریز، کارت یا شبای خود را ثبت کنید.</span>
                     </div>

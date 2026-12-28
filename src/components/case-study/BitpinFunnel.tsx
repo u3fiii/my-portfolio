@@ -18,6 +18,7 @@ import * as React from "react";
 import { animate, AnimatePresence, motion, type MotionValue, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, useVelocity } from "framer-motion";
 import { VizFrame } from "./viz";
 import "./BitpinFunnel.css";
+import { stages, depositShareAt } from "./bitpinDepositData";
 
 const GLIDE = [0.22, 1, 0.36, 1] as const;
 // The reveal and the count share this gentler ease-out so they finish together.
@@ -151,7 +152,7 @@ const W = 800;
 const H = 240;
 const MID = H / 2;
 const MAX_HALF = 110;
-const RAMP = 120;
+
 // Each band's share of the full thickness, outer to inner.
 const BANDS = [
   { scale: 1, alpha: 0.22 },
@@ -159,44 +160,13 @@ const BANDS = [
   { scale: 0.36, alpha: 1 },
 ] as const;
 
-const smooth = (t: number) => {
-  const x = Math.min(1, Math.max(0, t));
-  return x * x * (3 - 2 * x);
-};
-
-const stages = [
-  {
-    label: "Sign-up", value: 100, detail: "All new users",
-    question: "Did people know what they needed before their first purchase?",
-    chips: ["Preview the steps", "List required documents"],
-  },
-  {
-    label: "KYC", value: 60, detail: "Verified their identity",
-    question: "Could users tell why they needed to verify their identity and how long it would take?",
-    chips: ["Explain ID checks", "Show review time", "Confirm approval"],
-  },
-  {
-    label: "Card added", value: 20, detail: "Linked a bank card",
-    question: "Did linking a card make people expect a familiar checkout screen?",
-    chips: ["Explain card ownership", "Preview the transfer", "Show eligible banks"],
-  },
-  {
-    label: "First deposit", value: 8, detail: "Made a deposit within one month",
-    question: "Without the usual payment gateway, how could users tell who would receive their money?",
-    chips: ["Explain the missing gateway", "Identify the recipient", "Open the banking app"],
-  },
-];
 const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 // Adapt GrowthStream to a narrowing cohort, centered on four equal hit areas.
 function bandPath(scale: number) {
   const top = [], bottom = [];
   for (let x = 0; x <= W; x += 4) {
-    let share = stages[0].value;
-    stages.slice(1).forEach(({ value }, i) => {
-      const center = W * (i + 1) / stages.length;
-      share += (value - stages[i].value) * smooth((x - center) / RAMP + .5);
-    });
+    const share = depositShareAt(x / W);
     const h = MAX_HALF * share / 100 * scale;
     top.push(`${x} ${MID - h}`);
     bottom.unshift(`${x} ${MID + h}`);
@@ -213,6 +183,16 @@ export default function BitpinFunnel() {
   const [picked, pick] = React.useState<number | null>(null);
   const [hover, preview] = React.useState<number | null>(null);
   const active = hover ?? picked;
+  const insight = React.useRef<HTMLDivElement>(null);
+  const [height, setHeight] = React.useState<number>();
+  // Keep the surrounding article in flow while exiting chips fade out of layout.
+  React.useLayoutEffect(() => {
+    const content = insight.current!;
+    setHeight(content.getBoundingClientRect().height);
+    const observer = new ResizeObserver(([entry]) => setHeight(entry.contentRect.height));
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
   const { value, detail } = stages[active ?? 3];
   const shown = useMotionValue(0);
   React.useEffect(() => {
@@ -263,20 +243,24 @@ export default function BitpinFunnel() {
           <span>{stage.label}</span>
         </button>)}
       </div>
-      <div className="bp-flow-insight" aria-live="polite">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={active ?? "hint"}
-            initial={reduce ? false : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0 : .16 }}>
-            {active === null ? "Hover or tap a stage to explore what might have held users back." : stages[active].question}
-          </motion.div>
-        </AnimatePresence>
-        <motion.div initial={false} animate={{ height: active === null ? 0 : "auto" }}
-          style={{ overflow: "hidden", position: "relative" }} transition={{ duration: reduce ? 0 : .52, ease: GLIDE }}>
+      <motion.div className="bp-flow-insight" aria-live="polite" initial={false}
+        style={{ overflow: "hidden" }}
+        animate={{ height: height ?? "auto" }}
+        transition={reduce ? { duration: 0 } : active === null
+          ? { duration: .46, ease: [.4, 0, .2, 1] }
+          : { duration: .52, ease: GLIDE }}>
+        <div ref={insight} style={{ position: "relative" }}>
           <AnimatePresence mode="popLayout" initial={false}>
-            {active !== null && <motion.div key={active} className="bp-flow-chips"
-              exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : .13 }}>
+            <motion.div key={active ?? "hint"}
+              initial={reduce ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -3, transition: { duration: reduce ? 0 : .16 } }}
+              transition={{ duration: reduce ? 0 : .2, delay: reduce ? 0 : .14 }}>
+              {active === null ? "Hover or tap a stage to explore what might have held users back." : stages[active].question}
+            </motion.div>
+            {active !== null && <motion.div key={`chips-${active}`} className="bp-flow-chips"
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -5 }} transition={{ duration: reduce ? 0 : .2 }}>
               {stages[active].chips.map((chip, i) => (
                 <motion.span key={chip} initial={reduce ? false : { opacity: 0, y: 7, scale: .97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -286,8 +270,8 @@ export default function BitpinFunnel() {
               ))}
             </motion.div>}
           </AnimatePresence>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
     </div>
   </VizFrame>;
 }

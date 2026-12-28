@@ -29,9 +29,9 @@ export const bitpinPurchase = {
 };
 
 export const bitpinPurchaseTimeline = [
-  0, 450, 1380,
-  ...Array.from(digits, (_, index) => 1760 + index * 90),
-  2720, 3150, 3380, 3520, 3670, 3820, 4140, 4550, 5100, 6900,
+  0, 450, 1600,
+  ...Array.from(digits, (_, index) => 2160 + index * 90),
+  3120, 3550, 3780, 3920, 4070, 4220, 4540, 4950, 5500, 7300,
 ];
 
 export const bitpinPurchaseLoop = bitpinPurchaseTimeline[bitpinPurchase.stages.credited] + 2_800;
