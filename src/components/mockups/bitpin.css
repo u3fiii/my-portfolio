@@ -1708,7 +1708,7 @@ html.dark .bp-account-actions .bp-delete { color:#ff7886; }
 .bitpin-tabs__item[aria-current="true"] svg { animation:bp-tab-pop .34s cubic-bezier(.2,.8,.2,1); }
 .bitpin-tabs__item[aria-current="true"]::after {
   content:""; position:absolute; inset:auto 24% 4px; height:2px; border-radius:4px;
-  background:var(--bp-green-ink); transform:scaleX(0); animation:bp-tab-line .34s .04s ease-out forwards;
+  display:none;
 }
 @keyframes bp-tab-pop { 0%{transform:scale(.72) rotate(-8deg)} 65%{transform:scale(1.12) rotate(2deg)} 100%{transform:scale(1) rotate(0)} }
 @keyframes bp-tab-line { to{transform:scaleX(1)} }
