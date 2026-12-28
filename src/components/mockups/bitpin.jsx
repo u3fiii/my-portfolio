@@ -2562,7 +2562,7 @@ export function AddCardScreen({ onExit, startAtProfile = false }) {
   return (
     <ProductScreen>
       <div inert={!!selected} className="contents">
-      <Header title={title} actions={false} back={!profile || !!onExit} onBack={goBack}/>
+      <Header title={title} actions={false} back onBack={goBack}/>
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <AnimatePresence initial={false} mode="wait">
           {profile ? (
