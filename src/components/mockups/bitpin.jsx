@@ -2421,40 +2421,28 @@ const profileSections = [
 
 function BankProfile({ count, onAccounts }) {
   const reduce = useReducedMotion();
-  const quick = profileSections[0];
-  const tools = profileSections[1];
+  const items = [...profileSections[0], ...profileSections[1]];
   return (
     <div className="bp-profile" data-profile-dashboard>
       <motion.div className="bp-profile-hero" initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.3,ease:UI_ENTER}}>
-        <div className="bp-profile-avatar" aria-hidden="true"><UserCircle size={31} weight="duotone"/></div>
-        <div className="bp-profile-identity">
-          <strong>علی یوسفی</strong>
-          <span><Star size={14} color="#e5a839" weight="fill"/> سطح پیشرفته</span>
-        </div>
+        <div className="bp-profile-avatar" aria-hidden="true"><UserCircle size={29} weight="duotone"/></div>
+        <div className="bp-profile-identity"><strong>علی یوسفی</strong><span><Star size={14} color="#e5a839" weight="fill"/> سطح پیشرفته</span></div>
         <button type="button" className="bp-profile-settings" aria-label="تنظیمات"><Gear size={18}/></button>
       </motion.div>
       <div className="bp-profile-fees" aria-label="کارمزدها">
-        <span><small>میکر</small><bdi>۰٫۳٪</bdi></span>
-        <span><small>تیکر</small><bdi>۰٫۳۵٪</bdi></span>
+        <span><small>میکر</small><bdi>۰٫۳٪</bdi></span><span><small>تیکر</small><bdi>۰٫۳۵٪</bdi></span>
         <span className="bp-profile-fees__label">کارمزد پایه ریال و تتر</span>
       </div>
-      <section className="bp-profile-section">
-        <h3>حساب و امنیت</h3>
-        <div className="bp-profile-grid">
-          {quick.map(({label, icon:Icon, accounts}) => (
-            <button key={label} type="button" className="bp-profile-action" onClick={accounts?onAccounts:undefined}>
-              <span><Icon size={19}/></span><b>{label}</b>
-              <small>{accounts?(count?faNumber.format(count)+" حساب":"افزودن"):"مشاهده"}</small><CaretLeft size={14}/>
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="bp-profile-section bp-profile-section--tools">
-        <h3>ابزارها و پشتیبانی</h3>
-        <div className="bp-profile-list">
-          {tools.map(({label, icon:Icon}) => <button key={label} type="button" className="bp-profile-row"><Icon size={18}/>{label}<CaretLeft className="mr-auto" size={14}/></button>)}
-        </div>
-      </section>
+      <div className="bp-profile-simple-list">
+        <p>حساب و تنظیمات</p>
+        {items.map(({label, icon:Icon, accounts}) => (
+          <button key={label} type="button" className="bp-profile-simple-row" onClick={accounts?onAccounts:undefined}>
+            <span className="bp-profile-simple-icon"><Icon size={18}/></span><span>{label}</span>
+            {accounts && <small>{count ? faNumber.format(count)+" حساب" : "افزودن"}</small>}
+            <CaretLeft className="mr-auto" size={14}/>
+          </button>
+        ))}
+      </div>
       <button type="button" className="bp-profile-signout"><SignOut size={17}/> خروج از حساب کاربری</button>
     </div>
   );
