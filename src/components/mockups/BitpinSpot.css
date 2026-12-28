@@ -1,0 +1,109 @@
+.bp-trade {
+  --red:light-dark(#bc314c,#ff7187);--green:light-dark(#00724e,#26d39e);
+  --action:#00c98b;--panel:color-mix(in srgb,var(--bp-ink) 5%,var(--bp-bg));
+  --line:color-mix(in srgb,var(--bp-ink) 9%,transparent);
+  display:flex;flex-direction:column;min-height:0;flex:1;font-size:13px;font-variant-numeric:tabular-nums;
+}
+.bp-trade[data-side="1"] {--action:#ff7187}
+.bp-trade button {cursor:pointer;transition:background .16s,color .16s,opacity .16s}
+.bp-trade button:disabled {cursor:default;opacity:.42}
+.bp-trade button:active:not(:disabled) {opacity:.68}
+.bp-trade button:focus-visible {outline:1px solid var(--bp-muted);outline-offset:-2px}
+.spot-tabs,.spot-head,.spot-head button,.spot-filter,.spot-funds,.spot-pct,.spot-side,.spot-type,.spot-field,.spot-filter label,.spot-list>div,.spot-layer header,.spot-layer section>button {display:flex;align-items:center}
+.spot-tabs,.spot-head,.spot-filter {padding-inline:16px}
+.spot-tabs {height:40px;border-bottom:1px solid var(--line);gap:22px;color:var(--bp-muted)}
+.spot-tabs button {position:relative;height:100%;padding-inline:3px}
+.spot-tabs button[aria-pressed=true] {color:var(--bp-ink);font-weight:650}
+.spot-tabs button[aria-pressed=true]::after {content:"";position:absolute;inset:auto 2px -1px;height:3px;background:#00c98b;border-radius:4px}
+.spot-tabs small,.spot-tabs button:last-child,.spot-head>button:nth-of-type(2),.spot-filter label {margin-inline-start:auto}
+.spot-tabs small {font-size:10px;color:var(--bp-faint)}
+.spot-head {height:54px;gap:6px;color:var(--bp-muted)}
+.spot-head button {height:34px;min-width:30px;justify-content:center;gap:7px}
+.spot-head button:first-child {font-size:16px;font-weight:700;color:var(--bp-ink)}
+.spot-head img,.spot-head i {width:26px;height:26px}
+.spot-head i {background:conic-gradient(#ffe676,#ca9300,#fff08b,#efbf17,#ffe676);border-radius:42% 60% 48% 60%;transform:rotate(-28deg);mask:radial-gradient(circle,transparent 41%,black 45%)}
+.spot-head>bdi {color:var(--green);font-size:11px}
+.spot-head>bdi[data-down=true],.spot-funds:has([data-error=true]) span {color:var(--red)}
+.spot-grid {display:grid;grid-template-columns: minmax(0,1.52fr) minmax(0,1fr);gap:13px;margin:0 16px 6px}
+.spot-form {display:grid;grid-template-rows:35px 40px 49px 49px 26px 49px 42px 44px;gap:7px;min-width:0}
+.spot-side,.spot-field,.spot-type,.spot-pct button {background:var(--panel);border-radius:12px}
+.spot-side {padding:3px;border-radius:22px}
+.spot-side button {flex:1;height:100%;border-radius:18px;color:var(--bp-muted)}
+.spot-side button[aria-pressed=true],.bp-trade .spot-send {background:var(--action);color:#091710;font-weight:650}
+.bp-trade .spot-send {border-radius:13px;font-size:15px;justify-content:center}
+.bp-trade .spot-send:disabled {opacity:1;background:color-mix(in srgb,var(--action) 17%,var(--bp-bg));color:color-mix(in srgb,var(--action) 65%,var(--bp-ink))}
+.spot-type button:first-child,.spot-field button,.spot-funds button {width:31px;height:100%;display:grid;place-items:center;flex:none;color:var(--bp-muted);font-size:15px}
+.spot-type button:last-child {width:100%;height:100%;padding-left:12px;display:grid;grid-template-columns:1fr 16px;align-items:center}
+.spot-field {position:relative;transition:box-shadow .16s;min-width:0}
+.spot-field:focus-within {box-shadow:inset 0 0 0 1px var(--action)}
+.spot-field[data-invalid=true] {box-shadow:inset 0 0 0 1px var(--red)}
+.spot-field[data-locked=true] {opacity:.62}
+.spot-field label {position:relative;height:100%;min-width:0;flex:1;text-align:center;cursor:text}
+.spot-field span {position:absolute;inset:50% 0 auto;transform:translateY(-50%);color:var(--bp-muted);pointer-events:none;transition:transform .18s}
+.spot-field label[data-open=true] span {transform:translateY(-100%) scale(.8)}
+.spot-field input {width:100%;height:100%;text-align:center;outline:none;background:none;padding-top:15px;color:var(--bp-ink);font-size:14px;font-weight:550;caret-color:var(--action)}
+.spot-pct {gap:5px}
+.spot-pct button {flex:1;height:100%;font-size:11px;color:var(--bp-muted)}
+.spot-pct button[aria-pressed=true] {background:var(--bp-raised);color:var(--bp-ink);box-shadow:inset 0 0 0 1px var(--bp-faint)}
+.spot-funds {font-size:11px}
+.spot-funds div {display:grid;gap:3px;margin-left:auto}
+.spot-funds span {color:var(--bp-muted)}
+.spot-book {display:grid;grid-template-rows:35px repeat(13,1fr) 24px 32px;min-width:0;font-size:11px}
+.spot-book>div,.spot-depth {display:flex;align-items:center;justify-content:space-between}
+.spot-book>div:first-child {font-size:10px;line-height:1.35;color:var(--bp-muted)}
+.spot-book>div:first-child button {text-align:left}
+.spot-book svg {display:inline}
+.spot-depth {--tone:var(--green);position:relative;padding-inline:2px;color:var(--tone);border-radius:3px;letter-spacing:-.15px}
+.spot-depth[data-ask=true] {--tone:var(--red)}
+.spot-depth::before {content:"";position:absolute;inset:1px 0 1px auto;width:var(--depth);background:var(--tone);opacity:.11;border-radius:3px}
+.spot-depth[data-ask=true]::before {left:0;right:auto}
+.spot-depth bdi:last-child {color:var(--bp-muted);font-size:10px}
+.spot-depth:hover,.spot-view button:hover,.spot-pct button:hover {background:var(--bp-raised)}
+.spot-last {color:var(--green);font-size:14px;font-weight:700}
+.spot-ratio {gap:5px;font-size:10px;color:var(--green)}
+.spot-ratio i {height:5px;border-radius:4px;flex:1;background:linear-gradient(to right,var(--red) 51%,transparent 51% 53%,var(--green) 53%)}
+.spot-ratio span:last-child {color:var(--red)}
+.spot-view button {display:flex;align-items:center;justify-content:center;width:34px;height:30px;gap:2px;border-radius:8px;opacity:.55}
+.spot-view button[aria-pressed=true] {opacity:1;background:var(--panel)}
+.spot-view i {width:7px;height:16px;background:var(--bp-muted);mask:repeating-linear-gradient(black 0 4px,transparent 4px 6px)}
+.spot-view i+i {background:linear-gradient(var(--red) 50%,var(--green) 50%)}
+.spot-view button:nth-child(2) i+i {background:var(--green)}
+.spot-view button:last-child i+i {background:var(--red)}
+.spot-filter {gap:4px;height:43px;color:var(--bp-muted);font-size:11px}
+.spot-filter button {padding:5px 9px;border-radius:14px}
+.spot-filter button[aria-pressed=true] {background:var(--bp-raised);color:var(--bp-ink)}
+.spot-filter label {gap:6px;cursor:pointer}
+.spot-filter input {accent-color:#00c98b}
+.spot-list {min-height:0;flex:1;overflow:auto;scrollbar-width:none;font-size:12px}
+.spot-list section {display:grid;justify-items:center;align-content:center;gap:6px;height:100%;color:var(--bp-faint)}
+.spot-list>div {justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--line)}
+.spot-list button {color:var(--red)}
+.spot-layer {position:absolute;inset:0;z-index:40;background:#0007;backdrop-filter:blur(4px);display:flex;align-items:end}
+.spot-layer section {width:100%;padding:20px 20px 26px;background:var(--bp-sheet);border-radius:24px 24px 0 0;border-top:1px solid var(--line)}
+.spot-layer header {justify-content:space-between;font-size:16px;font-weight:650;margin-bottom:12px}
+.spot-layer header button {background:var(--panel);border-radius:50%;padding:7px}
+.spot-layer section>button {height:46px;justify-content:space-between;width:100%;border-top:1px solid var(--line)}
+.spot-layer button[aria-pressed=true] {color:var(--green)}
+.spot-layer p {line-height:2;color:var(--bp-muted);margin-bottom:10px}
+@media(prefers-reduced-motion:no-preference) {
+ .spot-layer section {animation:bp-amount-rise .2s ease-out}
+ .spot-refresh {animation:spot-turn .45s ease-out}
+ @keyframes spot-turn {to{transform:rotate(360deg)}}
+}
+.spot-content {display:flex;flex-direction:column;min-height:0;flex:1}
+.bp-journey:has(.spot-layer) .bp-journey-nav {visibility:hidden}
+@media(prefers-reduced-motion:no-preference) {
+  .spot-content>.spot-tabs,.spot-head,.spot-book,.spot-form>*,.spot-filter {
+    animation:bp-tab-enter 240ms cubic-bezier(.2,.75,.22,1) var(--enter,0ms) backwards;
+  }
+  .spot-head {--enter:30ms}
+  .spot-book,.spot-side {--enter:60ms}
+  .spot-type {--enter:80ms}
+  .spot-field {--enter:100ms}
+  .spot-field+.spot-field {--enter:120ms}
+  .spot-pct {--enter:140ms}
+  .spot-pct+.spot-field {--enter:155ms}
+  .spot-funds,.spot-form>.spot-send {--enter:170ms}
+  .spot-grid+.spot-tabs,.spot-filter {--enter:195ms}
+  .spot-list {animation:bp-tab-enter 220ms ease-out 210ms backwards}
+}

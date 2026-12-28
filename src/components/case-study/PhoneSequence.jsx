@@ -14,12 +14,13 @@ export function useMobilePhoneLayout() {
   return useSyncExternalStore(subscribe, () => window.matchMedia(mobileQuery).matches, () => false);
 }
 
-export default function PhoneSequence({ steps, inView, activeStep, radius = 23, replayDelayKey = 0, pauseAuto = false, stepRequest, highlightActiveLabel = false, expandable = false }) {
+export default function PhoneSequence({ playback, lockDuringPlay = false, steps, inView, activeStep, radius = 23, replayDelayKey = 0, pauseAuto = false, stepRequest, highlightActiveLabel = false, expandable = false }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
   const controlled = activeStep !== undefined;
   const index = activeStep ?? step;
+  const playing = playback ? playback.playing : !controlled && !paused && !pauseAuto && !reduce && !!inView;
   const { label, screen, duration = 3400 } = steps[index];
 
   useEffect(() => {
@@ -42,9 +43,10 @@ export default function PhoneSequence({ steps, inView, activeStep, radius = 23, 
         data-active={highlightActiveLabel || undefined}
         data-pulse={highlightActiveLabel && !reduce || undefined}
       >{label}</p>
-      <PhoneFrame width={232} radius={radius} expandable={expandable} label={expandable ? label : undefined} interactive={expandable}>
+      <PhoneFrame width={232} radius={radius} expandable={expandable} label={expandable ? label : undefined} interactive={expandable || !!playback}>
         <AnimatePresence initial={false}>
           <motion.div
+            inert={lockDuringPlay && playing || undefined}
             key={index}
             className="absolute inset-0"
             initial={{ opacity: 0, x: reduce ? 0 : 14 }}
@@ -57,8 +59,10 @@ export default function PhoneSequence({ steps, inView, activeStep, radius = 23, 
         </AnimatePresence>
       </PhoneFrame>
       <div className="case-study-phone-sequence__steps" aria-label="Flow steps">
-        <StepPlayer steps={steps.length} activeStep={index} pace={duration / 1000} isPlaying={!controlled && !paused && !pauseAuto && !reduce && !!inView}
-          showPlay={!controlled && !reduce} readOnly={controlled} onPlayingChange={(playing) => setPaused(!playing)} onStepChange={(i) => { if (!controlled) { setPaused(true); setStep(i); } }} />
+        <StepPlayer steps={steps.length} activeStep={index} pace={duration / 1000} isPlaying={playing}
+          showPlay={(!controlled || !!playback) && !reduce} readOnly={controlled && !playback}
+          onPlayingChange={playback?.onPlayingChange ?? (next => setPaused(!next))}
+          onStepChange={playback?.onStepChange ?? (i => { if (!controlled) { setPaused(true); setStep(i); } })} />
       </div>
     </div>
   );

@@ -1,11 +1,10 @@
 import { stages as funnelStages, depositShareAt } from "./bitpinDepositData";
 import { playUiSound } from "../../lib/uiSounds.js";
 /** Bitpin deposit flow figures: screens rebuilt in code, paired to tell the flow. */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import useAnimateUICarousel from "@animate-ui/react/primitives/carousel";
 import { StepPlayer } from "../ui/bencho-step-player/StepPlayer";
-import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
 import PhoneFrame, { PhoneResetContext } from "../mockups/PhoneFrame.jsx";
 import { bitpinPurchase, bitpinPurchaseLoop, bitpinPurchaseTimeline } from "../mockups/bitpinPurchase.js";
 import {
@@ -13,6 +12,7 @@ import {
   BankMatchScreen,
   BankAppChooserScreen,
   CardTransferScreen,
+  CryptoDepositPreview,
   BridgeSheetScreen,
   EasyBuyScreen,
   GatewayScreen,
@@ -76,7 +76,7 @@ export function BitpinGatewayFigure() {
   const mobile = useMobilePhoneLayout();
   const [flowState, setFlowState] = useState({ activeIndex: 0, stage: 0 });
   const { activeIndex, stage } = flowState;
-  const [viewportRef, carousel] = useAnimateUICarousel({ align: "center", containScroll: false, loop: true, slidesToScroll: 1, scale: 0.9, visible: 2 });
+  const [viewportRef, carousel] = useAnimateUICarousel({ align: "center", containScroll: false, loop: true, watchDrag: (_,event) => !event.target.closest("[data-explore]"), slidesToScroll: 1, scale: 0.9, visible: 2 });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [playbackKey, setPlaybackKey] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -123,12 +123,8 @@ export function BitpinGatewayFigure() {
   }, [carousel]);
 
   useEffect(() => {
-    if (!playing && !reduce) return undefined;
+    if (!playing || reduce) return undefined;
     if (mobile) {
-      if (reduce) {
-        setFlowState((current) => ({ ...current, stage: bitpinPurchase.stages.credited }));
-        return;
-      }
       if (!inView) {
         setFlowState((current) => ({ ...current, stage: 0 }));
         return;
@@ -152,10 +148,6 @@ export function BitpinGatewayFigure() {
       return () => timers.forEach(window.clearTimeout);
     }
 
-    if (reduce) {
-      setFlowState((current) => ({ ...current, stage: bitpinPurchase.stages.credited }));
-      return;
-    }
     if (!inView || !carousel) {
       setFlowState((current) => ({ ...current, stage: 0 }));
       return;
@@ -187,23 +179,31 @@ export function BitpinGatewayFigure() {
 
   const stepIndex = mobile ? (stage >= bitpinPurchase.stages.wallet ? 2 : stage >= bitpinPurchase.stages.gateway ? 1 : 0) : activeIndex;
   const title = "From purchase to payment confirmation";
-  if (mobile) {
-    return (
-      <Tray frameRef={ref} title={title}>
-        <PhoneSequence highlightActiveLabel activeStep={reduce ? undefined : stepIndex} steps={[
-          { label: "Easy buy", screen: <EasyBuyScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
-          { label: "Shaparak gateway", screen: <GatewayScreen purchaseExample flowStage={reduce ? undefined : stage} /> },
-          { label: "Wallet confirmation", screen: <WalletSuccessScreen flowStage={reduce ? bitpinPurchase.stages.credited : stage} /> },
-        ]} />
-      </Tray>
-    );
-  }
+  const locked = playing && !reduce;
   const steps = [
-    { label: "Easy buy", screenLabel: "Animated Bitpin easy buy flow", render: (flowStage) => <EasyBuyScreen purchaseExample flowStage={flowStage} /> },
-    { label: "Shaparak gateway", screenLabel: "Animated Shaparak payment page", render: (flowStage) => <GatewayScreen purchaseExample flowStage={flowStage} /> },
-    { label: "Wallet confirmation", screenLabel: "Bitpin wallet with successful payment message", render: (flowStage) => <WalletSuccessScreen flowStage={Number.isInteger(flowStage) ? flowStage : reduce ? bitpinPurchase.stages.credited : bitpinPurchase.stages.wallet} /> },
+    { label: "Easy buy", screenLabel: "Bitpin easy buy flow" },
+    { label: "Shaparak gateway", screenLabel: "Shaparak payment page" },
+    { label: "Wallet confirmation", screenLabel: "Bitpin wallet with successful payment message" },
   ];
-  const goToStep = (step) => {
+  function screenFor(index, active) {
+    const manual = active && !locked;
+    const frame = active ? stage : undefined;
+    if (index === 0) return manual
+      ? <WalletScreen startPage="خرید آسان" buyStage={frame}/>
+      : <EasyBuyScreen purchaseExample flowStage={frame}/>;
+    if (index === 1) return <GatewayScreen purchaseExample flowStage={frame}
+      onCancel={manual ? () => goToStep(0) : undefined}
+      onPay={manual ? () => goToStep(2) : undefined}/>;
+    const walletStage = walletApproaching && !reduce ? bitpinPurchase.stages.confirmation : bitpinPurchase.stages.wallet;
+    return <WalletSuccessScreen key={manual ? "manual" : "preview"}
+      flowStage={frame ?? (reduce ? bitpinPurchase.stages.credited : walletStage)}/>;
+  }
+  function goToStep(step) {
+    if (mobile) {
+      setPlaying(false);
+      setFlowState({activeIndex:step,stage:[0,bitpinPurchase.stages.gateway,bitpinPurchase.stages.confirmation][step]});
+      return;
+    }
     if (!carousel) return;
     playbackTimers.current.forEach(window.clearTimeout);
     const current = carousel.selectedScrollSnap();
@@ -216,7 +216,14 @@ export function BitpinGatewayFigure() {
     } else {
       carousel.scrollTo(target);
     }
-  };
+  }
+  if (mobile) {
+    return <Tray frameRef={ref} title={title}>
+      <PhoneSequence highlightActiveLabel activeStep={stepIndex} lockDuringPlay
+        playback={{playing:locked,onPlayingChange:setPlaying,onStepChange:goToStep}}
+        steps={steps.map(({label},index)=>({label,screen:screenFor(index,index===stepIndex)}))}/>
+    </Tray>;
+  }
   return (
     <figure ref={ref} className="case-study-block case-study__ui case-study-phones bitpin-gateway-carousel">
       <p className="case-study-phones__title">{title}</p>
@@ -224,7 +231,7 @@ export function BitpinGatewayFigure() {
         <div className="bitpin-gateway-carousel__viewport" ref={viewportRef}>
           <div className="bitpin-gateway-carousel__track">
             {carouselSlides.map((stepIndex, index) => {
-              const { label, screenLabel, render } = steps[stepIndex];
+              const { label, screenLabel } = steps[stepIndex];
               const active = index === selectedIndex;
               return (
                 <div className="bitpin-gateway-carousel__slide" key={`${label}-${index}`} data-active={active ? "true" : "false"} role="group" aria-roledescription="slide" aria-label={`${label}${active ? ", active" : ""}`}>
@@ -232,11 +239,11 @@ export function BitpinGatewayFigure() {
                     <motion.div className="bitpin-gateway-carousel__motion" initial={false}
                       animate={{ y: active || reduce ? 0 : 20, scale: active || reduce ? 1 : 0.96 }}
                       transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : active ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] }}>
-                      <Tilt maxTilt={2.2} perspective={1000} className="bitpin-gateway-carousel__tilt">
-                        <TiltContent className="bitpin-gateway-carousel__tilt-content">
-                          <PhoneFrame width={232} label={screenLabel}>{render(active && stepIndex === activeIndex && !reduce ? stage : stepIndex === 2 && walletApproaching && !reduce ? bitpinPurchase.stages.confirmation : undefined)}</PhoneFrame>
-                        </TiltContent>
-                      </Tilt>
+                      <div className="bitpin-gateway-carousel__tilt" data-explore={!locked && active || undefined} inert={locked || !active || undefined}>
+                        <PhoneFrame interactive={!locked && active} width={232} label={screenLabel}>
+                          {screenFor(stepIndex,active)}
+                        </PhoneFrame>
+                      </div>
                     </motion.div>
                   } />
                 </div>
@@ -255,97 +262,49 @@ export function BitpinGatewayFigure() {
   );
 }
 
-/** The workaround: pick a method, then follow manual transfer instructions. */
+// Each phone owns its route so Back also works when the other frames are offscreen.
+function WorkaroundPhone({ start, play = false }) {
+  const [step, setStep] = useState(start);
+  const [method, setMethod] = useState("واریز با شبا");
+  const showMethods = () => setStep(1);
+  if (step < 2) {
+    return <MethodSheetScreen open={step === 1} animateOnMount={false}
+      onDeposit={showMethods} onBack={()=>setStep(0)}
+      onMethodSelect={({title})=>{setMethod(title);setStep(2)}}/>;
+  }
+  if (method === "واریز با شبا") {
+    return <ShebaScreen copyFeedback play={play} onBack={showMethods}/>;
+  }
+  if (method === "واریز رمزارز") return <CryptoDepositPreview onBack={showMethods}/>;
+  const bankMethod = {"کارت به کارت":"card","حساب به حساب":"account","واریز مستقیم":"direct"}[method];
+  return <CardTransferScreen guidePreview initialMethod={bankMethod} onExit={showMethods}/>;
+}
+
 export function BitpinWorkaroundFigure() {
   const ref = useRef(null);
-  const transferRef = useRef(null);
-  const reopenTimer = useRef(null);
-  const methodSelectTimer = useRef(null);
-  const [replayDelayKey, setReplayDelayKey] = useState(0);
-  const [mobileEditing, setMobileEditing] = useState(false);
-  const [stepRequest, setStepRequest] = useState(null);
-  const [methodOpen, setMethodOpen] = useState(true);
-  const [selectedMethod, setSelectedMethod] = useState(null);
-  const [previewStep, setPreviewStep] = useState(0);
-  const [transferRevealKey, setTransferRevealKey] = useState(0);
-  const transferLabel = selectedMethod?.screenLabel ?? "Transfer instructions";
   const inView = useInView(ref, { amount: 0.2 });
-  const transferVisible = useInView(transferRef, { amount: 0.4 });
   const mobile = useMobilePhoneLayout();
-  const reduce = useReducedMotion();
-  useEffect(() => () => {
-    window.clearTimeout(reopenTimer.current);
-    window.clearTimeout(methodSelectTimer.current);
-  }, []);
-
-  const openMethodSheet = useCallback(() => {
-    setPreviewStep(1);
-    if (mobile) {
-      setStepRequest({ index: 1 });
-      return;
-    }
-    if (!methodOpen || reduce) {
-      window.clearTimeout(reopenTimer.current);
-      setMethodOpen(true);
-      return;
-    }
-    setMethodOpen(false);
-    reopenTimer.current = window.setTimeout(() => setMethodOpen(true), 265);
-  }, [mobile, reduce]);
-
-  const chooseMethod = useCallback((method) => {
-    setSelectedMethod(method);
-    setTransferRevealKey((key) => key + 1);
-    setPreviewStep(2);
-    if (!mobile) return;
-    setMobileEditing(true);
-    window.clearTimeout(methodSelectTimer.current);
-    methodSelectTimer.current = window.setTimeout(() => setStepRequest({ index: 2 }), reduce ? 0 : 185);
-  }, [mobile, reduce]);
-
-  const backToWallet = useCallback(() => {
-    setPreviewStep(0);
-    setMethodOpen(false);
-  }, []);
-  const backToMethods = useCallback(() => {
-    setPreviewStep(1);
-    setMethodOpen(true);
-  }, []);
-  const previewWallet = useCallback(() => setPreviewStep(0), []);
-  const previewMethods = useCallback(() => { setPreviewStep(1); setMethodOpen(true); }, []);
-  const previewTransfer = useCallback(() => setPreviewStep(2), []);
-  const expandedScreen = previewStep === 0
-    ? <WalletScreen onDeposit={openMethodSheet} depositExpanded={false} />
-    : previewStep === 1
-      ? <MethodSheetScreen open onMethodSelect={chooseMethod} onBack={backToWallet} selectedMethod={selectedMethod?.title} />
-      : <ShebaScreen copyFeedback play={false} revealKey={transferRevealKey} revealOnMount screenTitle={selectedMethod?.title ?? transferLabel} onBack={backToMethods} />;
-
-  if (mobile) {
-    return (
-      <Tray frameRef={ref}>
-        <PhoneSequence expandable inView={inView} pauseAuto={mobileEditing} stepRequest={stepRequest} replayDelayKey={replayDelayKey} steps={[
-          {
-            label: "Wallet",
-            screen: <WalletScreen onDeposit={openMethodSheet} />,
-            duration: 4600,
-          },
-          { label: "Choose a method", screen: <MethodSheetScreen onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} /> },
-          { label: transferLabel, screen: <ShebaScreen copyFeedback play={inView} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} revealOnMount onBack={() => setStepRequest({ index: 1 })} onManualCopy={() => setReplayDelayKey((key) => key + 1)} />, duration: shebaCopyPreviewInterval + 3000 },
-        ]} />
-      </Tray>
-    );
-  }
+  const labels = ["Bitpin wallet deposit screen","Deposit method sheet","Transfer instructions"];
+  const steps = ["Wallet", "Choose a method", "Transfer instructions"].map((label,index)=>({
+    label,
+    screen:<WorkaroundPhone start={index} play={inView && index===2}/>,
+    duration:[4600,3400,shebaCopyPreviewInterval + 3000][index],
+  }));
+  if (mobile) return (
+    <Tray frameRef={ref}>
+      <PhoneSequence expandable lockDuringPlay inView={inView} steps={steps}/>
+    </Tray>
+  );
   return (
     <Tray frameRef={ref} threeStep>
-      <Column label="Wallet" phone={
-        <PhoneFrame expandable width={210} label="Bitpin wallet deposit screen" interactive expandedChildren={expandedScreen} onPreviewOpen={previewWallet}>
-          <WalletScreen onDeposit={openMethodSheet} depositExpanded={methodOpen} />
-        </PhoneFrame>
-      } />
-      <Arrow />
-      <Column label="Choose a method" phone={<PhoneFrame expandable width={210} label="Deposit method sheet" interactive expandedChildren={expandedScreen} onPreviewOpen={previewMethods}><MethodSheetScreen open={methodOpen} animateOnMount={false} onMethodSelect={chooseMethod} selectedMethod={selectedMethod?.title} onBack={backToWallet} /></PhoneFrame>} />
-      <Arrow />
-      <Column label={transferLabel} phone={<PhoneFrame expandable width={210} label={transferLabel} interactive expandedChildren={expandedScreen} onPreviewOpen={previewTransfer}><div ref={transferRef} className="h-full"><ShebaScreen copyFeedback play={inView && transferVisible} revealKey={transferRevealKey} screenTitle={selectedMethod?.title} onBack={backToMethods} /></div></PhoneFrame>} />
+      {steps.map(({label,screen},index)=>(
+        <Fragment key={label}>
+          {index > 0 && <Arrow/>}
+          <Column label={label} phone={
+            <PhoneFrame expandable width={210} label={labels[index]} interactive>{screen}</PhoneFrame>
+          }/>
+        </Fragment>
+      ))}
     </Tray>
   );
 }
@@ -516,20 +475,21 @@ export function BitpinCardTransferFigure() {
 }
 
 function GuidePreview() {
-  return <CardTransferScreen guidePreview />;
+  return <CardTransferScreen startAtGuide initialMethod="sheba" />;
 }
 
 export function BitpinDepositGuideFigure() {
   return (
     <DepositStory id="deposit-guide" eyebrow="05 · Deposit guide" title="Show what happens next"
       stage={3} phoneLabel="Interactive deposit guide" phone={GuidePreview}>
-      <p>Tap the question mark to explore each method step by step. The guide keeps the amount and account details in place when you return.</p>
+      <p>Choose a deposit method or jump to any step. Your amount and account details stay in place when you return.</p>
     </DepositStory>
   );
 }
 
 function CopyShebaPreview() {
-  return <ShebaScreen screenTitle="واریز بانکی" copyFeedback play={false} />;
+  const [wallet, setWallet] = useState(false);
+  return wallet ? <WalletScreen /> : <ShebaScreen screenTitle="واریز بانکی" copyFeedback play={false} onBack={()=>setWallet(true)}/>;
 }
 
 function BankHandoffPreview() {
