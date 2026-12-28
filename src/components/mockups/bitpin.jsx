@@ -2426,7 +2426,7 @@ function BankProfile({ count, onAccounts }) {
     <div className="bp-profile" data-profile-dashboard>
       <motion.div className="bp-profile-hero" initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.3,ease:UI_ENTER}}>
         <div className="bp-profile-avatar" aria-hidden="true"><UserCircle size={29} weight="duotone"/></div>
-        <div className="bp-profile-identity"><strong>علی یوسفی</strong><span><Star size={14} color="#e5a839" weight="fill"/> سطح پیشرفته</span></div>
+        <div className="bp-profile-identity"><strong>علی یوسفی</strong><span><Star size={14} color="var(--bp-muted)" weight="fill"/> سطح پیشرفته</span></div>
         <button type="button" className="bp-profile-settings" aria-label="تنظیمات"><Gear size={18}/></button>
       </motion.div>
       <div className="bp-profile-fees" aria-label="کارمزدها">
