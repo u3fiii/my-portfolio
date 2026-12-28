@@ -166,7 +166,7 @@ function TabBar({ activeTab = "خرید آسان", onSelect }) {
     <div className="bitpin-tabs" role="list" aria-label="تب‌های بیت‌پین">
       {bitpinTabs.map(({ icon, label }, index) => (
         <Tab key={label} {...(onSelect ? { type:"button", onClick:()=>onSelect(label) } : {role:"listitem"})} className="bitpin-tabs__item" aria-current={label === activeTab || undefined} aria-label={label} title={label}>
-          {label === activeTab && !reduced && onSelect
+          {label === activeTab && !reduced && onSelect && label !== "خرید آسان"
             ? <Lottie className="bp-nav-motion" aria-hidden="true" loop={false}
                 animationData={tabAnimations[`../../assets/movo/${tabNames[index]}.json`]}/>
             : icon ? <span className="bitpin-tabs__icon" aria-hidden="true" style={{ maskImage: `url("${icon}")` }} />
