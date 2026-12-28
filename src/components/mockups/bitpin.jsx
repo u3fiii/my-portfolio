@@ -2408,7 +2408,6 @@ const profileSections = [
     { label: "مشخصات کاربری", icon: User },
     { label: "امنیت حساب", icon: ShieldCheck },
     { label: "اطلاعات بانکی", icon: CreditCard, accounts: true },
-    { label: "بیت‌پین کارت", icon: ContactlessPayment },
   ],
   [
     { label: "جوایز و تخفیف‌ها", icon: SealPercent },
@@ -2421,46 +2420,44 @@ const profileSections = [
 
 function BankProfile({ count, onAccounts }) {
   const reduce = useReducedMotion();
+  const quick = profileSections[0];
+  const tools = profileSections[1];
   return (
-    <div className="bp-profile">
-      <div className="flex items-center gap-3">
-        <span className="grid size-14 place-items-center rounded-full bg-[#b9f1dc] text-lg font-bold text-[#145946]">ع ی</span>
-        <div>
-          <strong className="text-[17px]">علی یوسفی</strong>
-          <div className="mt-1 flex items-center gap-1 text-xs" style={{color:BP.muted}}>
-            <Star size={15} color="#e5a839" weight="fill"/>سطح پیشرفته
-          </div>
+    <div className="bp-profile" data-profile-dashboard>
+      <motion.div className="bp-profile-hero" initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.3,ease:UI_ENTER}}>
+        <div className="bp-profile-avatar" aria-hidden="true"><UserCircle size={31} weight="duotone"/></div>
+        <div className="bp-profile-identity">
+          <strong>علی یوسفی</strong>
+          <span><Star size={14} color="#e5a839" weight="fill"/> سطح پیشرفته</span>
         </div>
+        <button type="button" className="bp-profile-settings" aria-label="تنظیمات"><Gear size={18}/></button>
+      </motion.div>
+      <div className="bp-profile-fees" aria-label="کارمزدها">
+        <span><small>میکر</small><bdi>۰٫۳٪</bdi></span>
+        <span><small>تیکر</small><bdi>۰٫۳۵٪</bdi></span>
+        <span className="bp-profile-fees__label">کارمزد پایه ریال و تتر</span>
       </div>
-      <div className="flex items-center justify-between rounded-xl border p-3 text-xs" style={{borderColor:BP.line}}>
-        <span style={{color:BP.muted}}>کارمزد پایه ریال و تتر</span>
-        <span>میکر ۰٫۳٪</span>
-        <span>تیکر ۰٫۳۵٪</span>
-      </div>
-      {profileSections.map((rows,index) => (
-        <motion.div key={index} className="rounded-2xl" style={{ background:BP.surface }}
-          initial={reduce ? false : { opacity:0, y:8 }} animate={{ opacity:1, y:0 }}
-          transition={{duration:.26, delay:index * .06, ease:UI_ENTER}}>
-          {rows.map(({label, icon:Icon, accounts}) => {
-            const Row = accounts ? "button" : "div";
-            return (
-              <Row key={label} className="bp-profile-row" {...(accounts ? { type:"button", onClick:onAccounts } : {})}>
-                <Icon size={20} color={accounts ? BP.greenText : BP.muted}/>
-                {label}
-                {accounts && <span className="mr-auto flex items-center gap-2 text-xs" style={{color:BP.greenText}}>
-                  {count ? faNumber.format(count) + " حساب" : "افزودن"}<CaretLeft size={15}/>
-                </span>}
-              </Row>
-            );
-          })}
-        </motion.div>
-      ))}
-      <div className="bp-profile-row" style={{color:"var(--bp-danger)"}}><SignOut size={20}/>خروج از حساب کاربری</div>
-      <span className="text-center text-xs" dir="ltr" style={{color:BP.faint}}>v10.291.2</span>
+      <section className="bp-profile-section">
+        <h3>حساب و امنیت</h3>
+        <div className="bp-profile-grid">
+          {quick.map(({label, icon:Icon, accounts}) => (
+            <button key={label} type="button" className="bp-profile-action" onClick={accounts?onAccounts:undefined}>
+              <span><Icon size={19}/></span><b>{label}</b>
+              <small>{accounts?(count?faNumber.format(count)+" حساب":"افزودن"):"مشاهده"}</small><CaretLeft size={14}/>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="bp-profile-section bp-profile-section--tools">
+        <h3>ابزارها و پشتیبانی</h3>
+        <div className="bp-profile-list">
+          {tools.map(({label, icon:Icon}) => <button key={label} type="button" className="bp-profile-row"><Icon size={18}/>{label}<CaretLeft className="mr-auto" size={14}/></button>)}
+        </div>
+      </section>
+      <button type="button" className="bp-profile-signout"><SignOut size={17}/> خروج از حساب کاربری</button>
     </div>
   );
 }
-
 function DirectDepositPanel({ saved, contract, onSelect, onAdd, onAccounts }) {
   const [choosing, setChoosing] = useState(false);
   return (
