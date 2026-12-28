@@ -1,6 +1,8 @@
 .bp-journey {position:relative;height:100%;display:flex;flex-direction:column;background:var(--bp-bg);color:var(--bp-ink)}
 .bp-journey-body {flex:1;min-height:0;position:relative}
-.bp-journey-nav {height:78px;flex:none}
+/* Reserve nav space inside the content box. Absolute sheets use the full padding box. */
+.bp-journey-body[data-tab="true"] .bp-product-content {padding-bottom:78px}
+.bp-journey-nav {position:absolute;inset:auto 0 0}
 .bp-journey-nav .bitpin-tabs {bottom:12px}
 .bp-journey-nav .bitpin-tabs__item {cursor:pointer}
 .bp-journey-nav .bp-nav-motion {width:25px;height:25px;filter:brightness(0) saturate(100%) invert(83%) sepia(24%) saturate(708%) hue-rotate(95deg)}

@@ -149,19 +149,16 @@ html.dark .bitpin-screen.bitpin-gateway {
 .bitpin-sheet-overlay {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 50;
   background: rgb(0 0 0 / 23%);
   backdrop-filter: blur(3px);
 }
 
+.bitpin-screen .bitpin-sheet { z-index:60; }
+
 html.dark :is(.bitpin-sheet-overlay, .bitpin-card-transfer__backdrop) {
   background: rgb(0 0 0 / 48%);
 }
-
-.bitpin-sheet-overlay { z-index:65 !important; }
-.bitpin-sheet { z-index:70 !important; }
-.bitpin-card-transfer__backdrop { z-index:65 !important; }
-.bitpin-card-transfer__drawer-viewport { z-index:70 !important; }
 
 html.dark :is(.bitpin-sheet, .bitpin-card-transfer__sheet, .bitpin-buy-menu) {
   border-radius: 26px 26px 0 0;
@@ -369,7 +366,7 @@ html.dark .bw-collateral {
 
 .bitpin-tabs {
   position:absolute;
-  z-index:40;
+  z-index:15;
   inset-inline:16px;
   bottom:16px;
   margin:0;
@@ -1270,8 +1267,8 @@ button.bitpin-method-row:not(:disabled) { cursor: pointer; }
 .bitpin-card-transfer__item:first-child .bitpin-physical-card { -webkit-mask-image:radial-gradient(circle 22px at 50% calc(100% + 4px), transparent 98%, #000 100%); mask-image:radial-gradient(circle 22px at 50% calc(100% + 4px), transparent 98%, #000 100%); }
 .bitpin-card-transfer__item + .bitpin-card-transfer__item .bitpin-physical-card { -webkit-mask-image:radial-gradient(circle 22px at 50% -4px, transparent 98%, #000 100%); mask-image:radial-gradient(circle 22px at 50% -4px, transparent 98%, #000 100%); }
 
-.bitpin-card-transfer__backdrop { position:absolute; inset:0; z-index:20; background:#0006; backdrop-filter:blur(3px); }
-.bitpin-card-transfer__drawer-viewport { position:absolute; inset:0; z-index:21; display:flex; align-items:flex-end; pointer-events:none; }
+.bitpin-card-transfer__backdrop { position:absolute; inset:0; z-index:50; background:#0006; backdrop-filter:blur(3px); }
+.bitpin-card-transfer__drawer-viewport { position:absolute; inset:0; z-index:60; display:flex; align-items:flex-end; pointer-events:none; }
 .bitpin-card-transfer__drawer-viewport .bitpin-card-transfer__sheet { pointer-events:auto; touch-action:none; }
 
 .bitpin-deposit-steps { position:relative; display:grid; gap:11px; margin:0; padding:10px 0 14px; list-style:none; }
@@ -1718,9 +1715,3 @@ html.dark .bp-account-actions .bp-delete { color:#ff7886; }
 @keyframes bp-tab-pop { 0%{transform:scale(.72) rotate(-8deg)} 65%{transform:scale(1.12) rotate(2deg)} 100%{transform:scale(1) rotate(0)} }
 @keyframes bp-tab-line { to{transform:scaleX(1)} }
 @media(prefers-reduced-motion:reduce){.bitpin-tabs__item[aria-current="true"] .bitpin-tabs__icon,.bitpin-tabs__item[aria-current="true"] svg,.bitpin-tabs__item[aria-current="true"]::after{animation:none;transform:none;}}
-/* Modal sheets own the phone surface, including the persistent navigation. */
-.bitpin-screen:has(.bitpin-sheet) .bitpin-tabs,
-.bitpin-screen:has(.bitpin-buy-menu) .bitpin-tabs,
-.bitpin-screen:has(.bitpin-card-transfer__backdrop) .bitpin-tabs { display:none !important; }
-.bitpin-screen:has(.bitpin-sheet) .bitpin-sheet-overlay,
-.bitpin-screen:has(.bitpin-card-transfer__backdrop) .bitpin-card-transfer__backdrop { z-index:65 !important; }

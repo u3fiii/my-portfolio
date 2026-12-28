@@ -108,7 +108,7 @@ function BankLogo({ bank, size = 32 }) {
 function ProductScreen({ children, gateway = false, containerRef }) {
   return (
     <div ref={containerRef} dir="rtl" lang="fa" className={`bitpin-screen h-full ${gateway ? "bitpin-gateway" : ""}`}>
-      <Screen ripple={false} className="flex h-full flex-col" style={{ background: BP.bg, color: BP.text }}>
+      <Screen ripple={false} className="bp-product-content flex h-full flex-col" style={{ background: BP.bg, color: BP.text }}>
         <StatusBar color={gateway ? "var(--bp-gateway-head-ink)" : BP.text} background={gateway ? "var(--bp-gateway-head)" : BP.bg} />
         {children}
       </Screen>
@@ -902,7 +902,7 @@ function WalletPreview({ onHome, onCards, onDeposit, depositExpanded, onBack, re
       </div>
 
       <Drawer.Root open={Boolean(panel)} onOpenChange={open=>{if(!open)setPanel(null)}} modal={false}>
-        <Drawer.Portal container={container}>
+        <Drawer.Portal container={container.current?.closest(".bitpin-screen")}>
           <Drawer.Backdrop className="bitpin-card-transfer__backdrop"/>
           <Drawer.Viewport className="bitpin-card-transfer__drawer-viewport">
             <Drawer.Popup className="bitpin-card-transfer__sheet bw-sheet">
