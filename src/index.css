@@ -1662,9 +1662,93 @@ input:-webkit-autofill:focus {
   background: var(--color-zinc-700);
 }
 
-.case-study-journey__track { inset-inline: var(--journey-edge, 10%); }
+.case-study-journey__track {
+  --journey-clearance: min(27px, calc(var(--journey-segment) / 2));
+  inset-inline: var(--journey-edge, 10%);
+  mask-image: repeating-linear-gradient(
+    to right,
+    transparent 0 var(--journey-clearance),
+    black var(--journey-clearance) calc(var(--journey-segment) - var(--journey-clearance)),
+    transparent calc(var(--journey-segment) - var(--journey-clearance)) var(--journey-segment)
+  );
+}
 .case-study-journey__step { cursor: default; }
 .case-study-journey__step * { cursor: inherit; }
+
+.case-study-journey__stop-label {
+  background: #d32b3e;
+  color: #fff;
+  box-shadow: 0 0 10px rgb(255 60 81 / 24%);
+}
+
+.case-study-journey__marker[data-state="upcoming"] {
+  background-color: transparent;
+  border-color: color-mix(in srgb, var(--color-zinc-500) 32%, transparent);
+  color: color-mix(in srgb, var(--color-zinc-500) 60%, transparent);
+}
+
+.case-study-journey__marker[data-state="passed"] {
+  --journey-fill: #00b86b;
+  --journey-glow: rgb(0 220 125 / 30%);
+  --journey-glow-size: 8px;
+  --journey-glow-peak: 14px;
+  --journey-pulse-scale: 1.06;
+  --journey-pulse-duration: 2.8s;
+}
+
+.case-study-journey__marker[data-state="stop"] {
+  --journey-fill: #d32b3e;
+  --journey-glow: rgb(255 60 81 / 48%);
+  --journey-glow-size: 13px;
+  --journey-glow-peak: 24px;
+  --journey-pulse-scale: 1.16;
+  --journey-pulse-duration: 1.6s;
+}
+
+.case-study-journey__marker:is([data-state="passed"], [data-state="stop"]) {
+  background-color: var(--journey-fill);
+  border-color: var(--journey-fill);
+  color: #fff;
+  box-shadow: 0 0 var(--journey-glow-size) var(--journey-glow);
+}
+
+.case-study-journey__marker[data-state="stop"]::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1.5px solid rgb(255 105 115 / 40%);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgb(255 70 85 / 18%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .case-study-journey__stop-label {
+    animation: journey-label-pulse 2.4s ease-in-out infinite;
+  }
+  .case-study-journey__marker[data-pulsing] {
+    animation: journey-marker-pulse var(--journey-pulse-duration) var(--journey-pulse-delay) ease-in-out infinite;
+  }
+  .case-study-journey__marker[data-state="stop"][data-pulsing]::after {
+    animation: journey-stop-ring var(--journey-pulse-duration) calc(var(--journey-pulse-delay) + 0.4s) ease-in-out infinite;
+  }
+}
+
+@keyframes journey-label-pulse {
+  50% { scale: 1.04; box-shadow: 0 0 16px rgb(255 60 81 / 40%); }
+}
+
+@keyframes journey-stop-ring {
+  0%, 100% { transform: scale(0.96); opacity: 0; }
+  50% { transform: scale(1.08); opacity: 0.9; }
+}
+
+@keyframes journey-marker-pulse {
+  50% {
+    scale: var(--journey-pulse-scale);
+    box-shadow: 0 0 var(--journey-glow-peak) var(--journey-glow);
+  }
+}
 
 .case-study-journey__hover-circle {
   position: relative;

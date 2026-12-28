@@ -1,4 +1,4 @@
-import { PriceTargetFan, PriceTargetFanPlot } from "../../beui/components/charts/price-target-fan";
+import { PriceTargetFan, PriceTargetFanPlot, PriceTargetFanSvg, PriceTargetFanTooltip } from "../../beui/components/charts/price-target-fan";
 import { VizFrame, useInViewOnce } from "./viz.jsx";
 
 const history = [
@@ -18,8 +18,7 @@ const targets = [
 export default function BitpinDepositScenarios() {
   const [chartRef, inView] = useInViewOnce(0.25);
   return (
-    <VizFrame kicker="First deposit rate" title="From our starting point to the next goal.">
-      <p className="mb-5 text-sm text-zinc-500">The rate rose from 8% to 10%. The monthly trend and the 13% goal are examples for now and will be replaced with verified figures.</p>
+    <VizFrame kicker="First deposit rate" title="First deposits over time">
       <div ref={chartRef} className="bitpin-scenarios-slot">
       {inView ? <PriceTargetFan
         current={10}
@@ -39,10 +38,31 @@ export default function BitpinDepositScenarios() {
         }}
         className="bitpin-scenarios"
       >
-        <PriceTargetFanPlot />
+        <PriceTargetFanPlot>
+          <PriceTargetFanSvg />
+          <PriceTargetFanTooltip className="bitpin-chart-tooltip">
+            {(overlay) => (
+              <span className="bitpin-chart-tooltip__content">
+                <span className="bitpin-chart-tooltip__title">{overlay.title}</span>
+                {overlay.metrics.map((metric) => (
+                  <span className="bitpin-chart-tooltip__metric" key={metric.label}>
+                    <span className="bitpin-chart-tooltip__label">{metric.label}</span>
+                    <strong className="bitpin-chart-tooltip__value">{metric.value}</strong>
+                  </span>
+                ))}
+                {overlay.accent && (
+                  <span className="bitpin-chart-tooltip__change">
+                    <span>{overlay.accent.label}</span>
+                    <strong style={{ color: overlay.accent.color }}>{overlay.accent.value}</strong>
+                  </span>
+                )}
+              </span>
+            )}
+          </PriceTargetFanTooltip>
+        </PriceTargetFanPlot>
       </PriceTargetFan> : null}
       </div>
-      <p className="mt-3 text-xs text-zinc-500">Share of new users who deposited within their first month. Yellow: before · Blue: measured after · Green: example goal.</p>
+      <p className="mt-3 text-xs text-zinc-500">The 8% baseline and 10% result were measured. The monthly trend and 13% goal are illustrative.</p>
     </VizFrame>
   );
 }

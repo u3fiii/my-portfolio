@@ -1,0 +1,27 @@
+.bp-guide-open {
+  display:grid;place-items:center; width:36px;height:36px;margin:-7px;
+  color:var(--bp-green-ink); background:var(--bp-green-tint);border-radius:50%;
+}
+.bp-guide { flex:1; min-height:0; display:flex; flex-direction:column; padding:0 20px 20px; gap:12px; }
+.bp-guide button,.bp-guide-open { cursor:pointer; }
+.bp-guide-tabs { display:grid; grid-template-columns:1fr 1.25fr .8fr 1.4fr; gap:2px; padding:5px; background:var(--bp-surface); border-radius:14px; }
+.bp-guide-tabs button { padding:10px 0; white-space:nowrap; font-size:13px; color:var(--bp-muted); border-radius:10px; transition:background .2s; }
+.bp-guide-tabs button[aria-pressed=true] { background:var(--bp-raised); color:var(--bp-ink);font-weight:650; }
+.bp-guide-body { flex:1; min-height:0; overflow:auto; scrollbar-width:thin; }
+.bp-guide-art { width:100%;height:clamp(150px,39%,220px); color:var(--bp-faint); margin:4px auto 16px; }
+
+.bp-guide-steps { display:grid; gap:8px; }
+.bp-guide-step { border-radius:16px; background:var(--bp-surface); }
+.bp-guide-step button { width:100%; display:flex; gap:12px; align-items:center; font-size:15px; color:var(--bp-ink); font-weight:550; padding:14px; border-radius:16px; }
+.bp-guide-step span { width:28px;height:28px;display:grid;place-items:center;background:var(--bp-raised);border-radius:50%;font-size:14px;color:var(--bp-muted); }
+.bp-guide-step button svg { margin-inline-start:auto; color:var(--bp-faint); }
+.bp-guide-step [aria-current] svg { transform:rotate(180deg); }
+.bp-guide-step [aria-current] span { background:var(--bp-green-tint); color:var(--bp-green-ink); }
+.bp-guide-step > div { display:grid; grid-template-rows:0fr; opacity:0; }
+.bp-guide-step[data-active=true] > div { grid-template-rows:1fr; opacity:1; }
+.bp-guide-step p { min-height:0; overflow:hidden; font-size:14px; color:var(--bp-muted);line-height:1.9;margin:0 16px; }
+.bp-guide-step p::after { content:""; display:block; height:16px; }
+@media (prefers-reduced-motion:no-preference) {
+  .bp-guide-step > div { transition:grid-template-rows .26s ease, opacity .2s ease; }
+  .bp-guide-step button svg { transition:transform .26s ease; }
+}

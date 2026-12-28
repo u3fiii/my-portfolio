@@ -736,10 +736,13 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
         <div
           className="case-study-journey__track absolute top-[16.5px] h-[3px] rounded-full bg-zinc-200"
           aria-hidden
-          style={{ "--journey-edge": `${50 / steps.length}%` }}
+          style={{
+            "--journey-edge": `${50 / steps.length}%`,
+            "--journey-segment": `${100 / Math.max(1, steps.length - 1)}%`,
+          }}
         >
           <motion.div
-            className="h-full rounded-full bg-[#111] dark:bg-[#737780]"
+            className="h-full rounded-full bg-[#00b86b]"
             style={{ originX: 0 }}
             initial={{ scaleX: reduce ? reach / 100 : 0 }}
             animate={inView ? { scaleX: reach / 100 } : undefined}
@@ -780,42 +783,31 @@ export function JourneyLine({ steps, stopAt, stopLabel, kicker, title, caption }
               >
                 <span className="case-study-journey__hover-circle">
                 <motion.span
+                  data-state={isStop ? "stop" : passed ? "passed" : "upcoming"}
+                  data-pulsing={inView && !reduce && (passed || isStop) ? true : undefined}
+                  style={{ "--journey-pulse-delay": `${delay + 0.35}s` }}
                   initial={{ scale: reduce || isStop ? 1 : 0.6, opacity: reduce || isStop ? 1 : 0.4 }}
                   animate={inView ? { scale: 1, opacity: 1 } : undefined}
                   transition={{ duration: 0.35, delay: index <= stopIndex ? delay : 1.5 }}
-                  className={`relative flex h-8 w-8 -translate-y-[2px] items-center justify-center rounded-full border-[3px] text-[11px] font-bold ${
-                    isStop
-                      ? "border-[#E5807A] bg-[#FCEBEB] text-[#A32D2D] dark:border-[#7A3A3A] dark:bg-[#3A1D1D] dark:text-[#FFB4B4]"
-                      : passed
-                        ? "border-[#111] bg-white text-[#111] dark:border-[#737780] dark:text-zinc-900"
-                        : "border-zinc-300 bg-white text-zinc-500"
-                  }`}
+                  className="case-study-journey__marker relative flex h-8 w-8 -translate-y-[2px] items-center justify-center rounded-full border-[3px] text-[11px] font-bold"
                 >
-                  {isStop && !reduce ? (
-                    <motion.span
-                      aria-hidden
-                      className="absolute inset-[-6px] rounded-full border-2 border-[#E5807A] dark:border-[#7A3A3A]"
-                      initial={{ opacity: 0.55, scale: 1 }}
-                      animate={inView ? { opacity: [0.55, 0.2, 0.55], scale: [1, 1.18, 1] } : undefined}
-                      transition={{ duration: 1.8, delay: 0, repeat: Infinity, repeatDelay: 0.3 }}
-                    />
-                  ) : null}
                   {passed ? "✓" : index + 1}
                 </motion.span>
-                </span>
-                <span className={`mt-2.5 px-0.5 text-[11px] leading-tight font-semibold md:px-0 md:text-[12px] ${index > stopIndex ? "text-zinc-500" : "text-zinc-900"}`}>
-                  {step}
                 </span>
                 {isStop ? (
                   <motion.span
                     initial={reduce ? false : { opacity: 0, y: 4 }}
                     animate={inView ? { opacity: 1, y: 0 } : undefined}
                     transition={{ duration: 0.4, delay: 1.5 }}
-                    className="mt-1 rounded-full bg-[#FCEBEB] px-1 py-0.5 text-[9px] md:px-2 md:text-[10px] font-semibold text-[#A32D2D] dark:bg-[#3A1D1D] dark:text-[#FFB4B4]"
+                    className="case-study-journey__stop-label mt-[18px] rounded-full px-2 py-0.5 text-[11px] leading-tight font-semibold md:text-[12px]"
                   >
-                    {stopLabel}
+                    {step}
                   </motion.span>
-                ) : null}
+                ) : (
+                  <span className={`mt-[18px] px-0.5 text-[11px] leading-tight font-semibold md:px-0 md:text-[12px] ${index > stopIndex ? "text-zinc-500" : "text-zinc-900"}`}>
+                    {step}
+                  </span>
+                )}
               </li>
             );
           })}

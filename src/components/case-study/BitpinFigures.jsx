@@ -5,9 +5,10 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import useAnimateUICarousel from "@animate-ui/react/primitives/carousel";
 import { StepPlayer } from "../ui/bencho-step-player/StepPlayer";
 import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
-import PhoneFrame from "../mockups/PhoneFrame.jsx";
+import PhoneFrame, { PhoneResetContext } from "../mockups/PhoneFrame.jsx";
 import { bitpinPurchase, bitpinPurchaseLoop, bitpinPurchaseTimeline } from "../mockups/bitpinPurchase.js";
 import {
+  AddCardScreen,
   BankMatchScreen,
   BankAppChooserScreen,
   CardTransferScreen,
@@ -17,12 +18,15 @@ import {
   MethodSheetScreen,
   ShebaScreen,
   shebaCopyPreviewInterval,
+  RecommendedCardScreen,
   SourceCardScreen,
   WalletScreen,
   WalletSuccessScreen,
 } from "../mockups/bitpin.jsx";
 import PhoneSequence, { useMobilePhoneLayout } from "./PhoneSequence.jsx";
 import { useInViewOnce } from "./viz.jsx";
+import "./PindoCartAccess.css";
+import PindoMiniFunnel from "./PindoMiniFunnel.jsx";
 
 
 function Column({ label, phone, tone, width, className = "", active, pulse }) {
@@ -59,48 +63,6 @@ function Tray({ frameRef, children, series = false, threeStep = false, title, ro
     <figure ref={frameRef} className="case-study-block case-study__ui case-study-phones">
       {title ? <p className="case-study-phones__title">{title}</p> : null}
       <div className={`case-study-phones__row case-study-phones__row--labeled${series ? " case-study-phones__row--series" : ""}${threeStep ? " case-study-phones__row--three-step" : ""} ${rowClassName}`}>{children}</div>
-    </figure>
-  );
-}
-
-export function BitpinCardTransferFigure() {
-  const [amount, setAmount] = useState("5000000");
-  const [draftAmount, setDraftAmount] = useState("5000000");
-  const [method, setMethod] = useState("card");
-  const [previewScreen, setPreviewScreen] = useState(0);
-  const [screenEntryKeys, setScreenEntryKeys] = useState([0, 0, 0]);
-  const directActive = false;
-
-  function activateScreen(nextScreen) {
-    setPreviewScreen(nextScreen);
-    setScreenEntryKeys((current) => current.map((key, index) => index === nextScreen ? key + 1 : key));
-  }
-
-  const handleDeposit = useCallback(() => activateScreen(1), []);
-  const handleContinue = useCallback((nextAmount) => {
-    setAmount(nextAmount);
-    setDraftAmount(nextAmount);
-    activateScreen(2);
-  }, []);
-  const handleBackToWallet = useCallback(() => activateScreen(0), []);
-  const handleBackToAmount = useCallback(() => activateScreen(1), []);
-  const previewWallet = useCallback(() => setPreviewScreen(0), []);
-  const previewAmount = useCallback(() => setPreviewScreen(1), []);
-  const previewTransfer = useCallback(() => setPreviewScreen(2), []);
-  const expandedScreen = previewScreen === 0
-    ? <WalletScreen onDeposit={handleDeposit} depositExpanded={false} revealKey={screenEntryKeys[0]} />
-    : previewScreen === 1
-      ? <CardTransferScreen stage="amount" amount={draftAmount} setAmount={setDraftAmount} method={method} setMethod={setMethod} directActive={directActive} onContinue={handleContinue} onBack={handleBackToWallet} revealKey={screenEntryKeys[1]} />
-      : <CardTransferScreen stage="transfer" amount={amount} setAmount={setAmount} method={method} setMethod={setMethod} directActive={directActive} onBack={handleBackToAmount} revealKey={screenEntryKeys[2]} />;
-
-  return (
-    <figure className="case-study-block case-study__ui case-study-phones">
-      <p className="case-study-phones__title">Choose an amount and explore the transfer</p>
-      <div className="case-study-phones__row case-study-phones__row--labeled bitpin-transfer-story">
-        <Column label="Wallet" phone={<PhoneFrame expandable width={240} label="Wallet" expandedChildren={expandedScreen} onPreviewOpen={previewWallet}><WalletScreen onDeposit={handleDeposit} depositExpanded={false} revealKey={screenEntryKeys[0]} /></PhoneFrame>} />
-        <Column label="Enter an amount" phone={<PhoneFrame expandable width={240} label="Deposit amount" interactive expandedChildren={expandedScreen} onPreviewOpen={previewAmount}><CardTransferScreen stage="amount" amount={draftAmount} setAmount={setDraftAmount} method={method} setMethod={setMethod} directActive={directActive} onContinue={handleContinue} onBack={handleBackToWallet} revealKey={screenEntryKeys[1]} /></PhoneFrame>} />
-        <Column label="Choose a method" phone={<PhoneFrame expandable width={240} label="Deposit methods" interactive expandedChildren={expandedScreen} onPreviewOpen={previewTransfer}><CardTransferScreen stage="transfer" amount={amount} setAmount={setAmount} method={method} setMethod={setMethod} directActive={directActive} onBack={handleBackToAmount} revealKey={screenEntryKeys[2]} /></PhoneFrame>} />
-      </div>
     </figure>
   );
 }
@@ -392,14 +354,14 @@ export function BitpinIterationsFigure() {
   const [ref, inView] = useInViewOnce(0.2);
   const items = [
     { label: "Source card", screen: <SourceCardScreen play={inView} /> },
-    { label: "Grouped methods", screen: <MethodSheetScreen variant="grouped" play={inView} /> },
+    { label: "Recommended card", interactive: true, screen: <RecommendedCardScreen play={inView} /> },
     { label: "Same-bank match", screen: <BankMatchScreen play={inView} /> },
   ];
 
   return (
     <Tray frameRef={ref} series>
-      {items.map(({ label, screen }) => (
-        <Column key={label} width={222} label={label} phone={<PhoneFrame expandable radius={16} width={222} label={label}>{screen}</PhoneFrame>} />
+      {items.map(({ label, screen, interactive }) => (
+        <Column key={label} width={222} label={label} phone={<PhoneFrame interactive={interactive} expandable radius={16} width={222} label={label}>{screen}</PhoneFrame>} />
       ))}
     </Tray>
   );
@@ -501,5 +463,102 @@ export function BitpinBridgeFigure() {
         </PhoneFrame>
       } />
     </Tray>
+  );
+}
+
+const depositStages = [
+  { label: "Signed up", before: 100 },
+  { label: "completed KYC", before: 60 },
+  { label: "added a card", before: 20 },
+  { label: "made a deposit", before: 8 },
+];
+
+function DepositStory({ id, eyebrow, title, stage, phoneLabel, phone: Screen, comparison, children }) {
+  const [resetKey, setResetKey] = useState(0);
+  const reduce = useReducedMotion();
+  return (
+    <figure id={id} className="case-study-block pindo-cart-access bitpin-add-card-story">
+      <div className="pindo-cart-access__copy">
+        {comparison}
+        <span className="pindo-cart-access__eyebrow">{eyebrow}</span>
+        <h3>{title}</h3>
+        <div className="pindo-cart-access__metric">
+          <strong>{depositStages[stage - 1].before}%</strong><span>{depositStages[stage - 1].label}</span>
+          <i aria-hidden="true">→</i>
+          <strong>{depositStages[stage].before}%</strong><span>{depositStages[stage].label}</span>
+        </div>
+        <PindoMiniFunnel endBoundary stages={depositStages} activeIndex={stage === depositStages.length - 1 ? stage + 1 : stage} reduce={reduce} label="Illustrative deposit funnel" />
+        {children}
+      </div>
+      <div className="pindo-cart-access__preview">
+        <PhoneResetContext.Provider value={() => setResetKey(key => key + 1)}>
+          <PhoneFrame interactive expandable radius={24} width={260} label={phoneLabel}>
+            <Screen key={resetKey} />
+          </PhoneFrame>
+        </PhoneResetContext.Provider>
+      </div>
+    </figure>
+  );
+}
+
+export function BitpinAddCardFigure() {
+  return (
+    <DepositStory id="link-bank-account" eyebrow="03 · Linking a bank account" title="Add a card in one step"
+      stage={2} phoneLabel="Bank account flow" phone={AddCardScreen}>
+      <p>One field accepts a card number or an IBAN. Try either to see how the prototype identifies the bank and simulates an ownership check.</p>
+    </DepositStory>
+  );
+}
+
+export function BitpinCardTransferFigure() {
+  return (
+    <DepositStory id="first-deposit" eyebrow="04 · First deposit" title="Choose how to deposit"
+      stage={3} phoneLabel="First deposit flow" phone={CardTransferScreen}>
+      <p>Start with the amount. Bitpin suggests a card and shows the source and destination together so people can check where their money will go.</p>
+    </DepositStory>
+  );
+}
+
+function GuidePreview() {
+  return <CardTransferScreen guidePreview />;
+}
+
+export function BitpinDepositGuideFigure() {
+  return (
+    <DepositStory id="deposit-guide" eyebrow="05 · Deposit guide" title="Show what happens next"
+      stage={3} phoneLabel="Interactive deposit guide" phone={GuidePreview}>
+      <p>Tap the question mark to explore each method step by step. The guide keeps the amount and account details in place when you return.</p>
+    </DepositStory>
+  );
+}
+
+function CopyShebaPreview() {
+  return <ShebaScreen screenTitle="واریز بانکی" copyFeedback play={false} />;
+}
+
+function BankHandoffPreview() {
+  return <CardTransferScreen bankHandoff />;
+}
+
+export function BitpinBankHandoffFigure() {
+  const [after, setAfter] = useState(false);
+  const reduce = useReducedMotion();
+  const comparison = (
+    <div className="pindo-cart-access__toggle" role="group" aria-label="Compare the bank transfer experience">
+      {["Before", "After"].map((label, index) => {
+        const active = after === Boolean(index);
+        return <button key={label} type="button" aria-pressed={active} onClick={() => setAfter(Boolean(index))}>
+          {active && <motion.span className="pindo-cart-access__toggle-indicator" layoutId="bitpin-handoff-toggle"
+            transition={reduce ? {duration:0} : {type:"spring", stiffness:440, damping:27}} />}
+          <span className="pindo-cart-access__toggle-label">{label}</span>
+        </button>;
+      })}
+    </div>
+  );
+  return (
+    <DepositStory id="bank-handoff" eyebrow="06 · Banking apps" title="Continue in the banking app"
+      stage={3} comparison={comparison} phoneLabel="Banking app comparison" phone={after ? BankHandoffPreview : CopyShebaPreview}>
+      <p>Switch to After to try the app picker. It lists the source bank first and keeps the IBAN available to copy. The demo stops at app selection.</p>
+    </DepositStory>
   );
 }
