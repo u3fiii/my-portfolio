@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="0" x2=".85" y2="1">
+      <stop stop-color="#58d2b2"/><stop offset="1" stop-color="#00765f"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 3Q44 10 58 12Q61 13 61 17V33Q61 54 34 68Q32 69 30 68Q3 54 3 33V17Q3 13 6 12Q20 10 32 3Z" fill="url(#glass)" stroke="#ecfffa" stroke-width="3"/>
+  <path d="M32 8v55Q8 50 8 33V17Q20 15 32 8" fill="#fff" opacity=".12"/>
+  <path d="m19 34 9 9 17-18" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

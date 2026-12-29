@@ -5,25 +5,49 @@ import useAnimateUICarousel from "@animate-ui/react/primitives/carousel";
 import PhoneFrame, { PhoneResetContext } from "../mockups/PhoneFrame.jsx";
 import { StepPlayer } from "../ui/bencho-step-player/StepPlayer";
 import { VizFrame } from "./viz.jsx";
-import Asa from "./asan/Asa.jsx";
+import { createGuidePointer } from "./asan/guidePointer.js";
+import { askAsa, attachAsaPreview } from "./asan/asaTour.js";
+import asaPreview from "./asan/AsaPreview.css?inline";
+import pointerStyle from "./asan/GuidePointer.css?inline";
+import comparisonPreview from "./asan/Comparison.css?inline";
+import inquiryPreview from "./asan/InquiryPreview.css?inline";
+import scanPreview from "./asan/ScanPreview.css?inline";
+import { AsaPortrait } from "./asan/Asa.jsx";
+import { funnelShareAt } from "./funnelShareAt";
 import PindoMiniFunnel from "./PindoMiniFunnel.jsx";
+
+// Click time, selector, optional arc and travel time.
+const scanDemo = {
+  duration: 10900,
+  actions: [[2520, ".camera-confirm"], [5800, ".camera-confirm"], [6750, ".quote-next button"]],
+};
+
+function compareMetrics(start) {
+  return [
+    [start, '.pair-stat[data-metric="annual"]', { bend:35 }],
+    [start + 1310, '.pair-stat[data-metric="today"]', { bend:18, travel:420 }],
+    [start + 2630, '.pair-stat[data-metric="centers"]', { bend:14, travel:420 }],
+  ];
+}
+
+const comparison = [
+  [820, ".pair-open", { bend:19 }],
+  [1920, '[data-insurer="d"]', { bend:-23 }],
+  [2810, '[data-insurer="g"]', { bend:-39 }],
+  [3700, ".pair-submit", { bend:24 }],
+  ...compareMetrics(5070),
+];
+
+// A visitor can reach the same screens through any embedded entry point.
+const phoneStyles = [pointerStyle, scanPreview, inquiryPreview, comparisonPreview, asaPreview].join("\n");
 
 // Each action uses the same controls as the visitor. No page navigation,
 // camera permission or credentials are needed to play the walkthrough.
 const scenes = [
-  { scene: "plate", label: "Scan the vehicle card", duration: 14100, actions: [
-    [800, ".scan-icon-button"], [2500, ".camera-permission .primary"],
-    [5050, ".camera-confirm"], [8300, ".camera-confirm"], [9600, ".quote-next button"],
-  ] },
-  { scene: "offers", label: "Compare offers", duration: 11500, actions: [
-    [850, ".amount-slider", 5], [3200, ".pair-open"], [4400, '[data-insurer="a"]'],
-    [5350, '[data-insurer="e"]'], [6450, ".pair-submit"], [8850, '.pair-stat[data-metric="centers"]'],
-  ] },
-  { scene: "offers", label: "Ask Asa", duration: 10800, actions: [
-    [600, ".offer-list", "scroll"], [2050, ".asa-trigger"],
-    [2650, ".asa-chat textarea", { text:"تعاون و آسیا رو مقایسه کن" }],
-    [4300, '.asa-chat button[type="submit"]'],
-  ] },
+  // Keep the completed inquiry visible before handing off to the offers.
+  { scene: "scan", label: "Scan the vehicle card", ...scanDemo },
+  { scene: "offers", label: "Compare offers", duration: 9400, actions: comparison },
+  { scene: "offers", label: "Ask Asa", duration: 9900, actions: askAsa },
 ];
 
 // Inside the iframe, allow the same grab-to-scroll gesture as the Pindo phones.
@@ -31,20 +55,27 @@ const scenes = [
 function dragToScroll(doc, onSwipe) {
   const events = new AbortController();
   const options = { capture: true, signal: events.signal };
-  let start, dragged, swipe;
-  doc.addEventListener("pointerdown", event => {
+  let start, dragged, swipe, suppressClick;
+  function reset() {
     start = null;
-    dragged = false;
-    swipe = false;
+    dragged = swipe = false;
+  }
+  doc.addEventListener("pointerdown", event => {
+    reset();
+    suppressClick = false;
     if (event.pointerType !== "mouse" || event.button ||
         event.target.closest("input,textarea,select,[role=slider],.address-map,.sheet-title,[data-wheel-picker]")) return;
-    start = { node:event.target, x:event.clientX, y:event.clientY };
+    start = { node:event.target, x:event.clientX, y:event.clientY, id:event.pointerId };
   }, options);
   doc.addEventListener("pointermove", event => {
-    if (!start || !(event.buttons & 1) || swipe) return;
+    if (!start || start.id !== event.pointerId) return;
+    if (!(event.buttons & 1)) return reset();
+    if (swipe) return;
     const dx = start.x - event.clientX, dy = start.y - event.clientY;
     if (!dragged && Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
     if (!dragged) {
+      // Keep the release inside the demo even when the mouse crosses the iframe.
+      if (onSwipe) doc.documentElement.setPointerCapture(event.pointerId);
       const horizontal = Math.abs(dx) > Math.abs(dy);
       if (horizontal && onSwipe) { swipe = true; event.preventDefault(); return; }
       const axis = horizontal ? "X" : "Y";
@@ -64,13 +95,23 @@ function dragToScroll(doc, onSwipe) {
     event.preventDefault();
   }, options);
   doc.addEventListener("pointerup", event => {
-    if (swipe && start && Math.abs(event.clientX - start.x) > 40) onSwipe(event.clientX < start.x ? 1 : -1);
-    if (!swipe) start = null;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = start.x - event.clientX;
+    const advance = swipe && Math.abs(dx) > 40;
+    suppressClick = !!(dragged || swipe);
+    reset();
+    if (advance) onSwipe(dx > 0 ? 1 : -1);
   }, options);
+  for (const type of ["pointercancel", "lostpointercapture"]) {
+    doc.addEventListener(type, event => {
+      if (start?.id === event.pointerId) reset();
+    }, options);
+  }
+  doc.defaultView.addEventListener("blur", reset, { signal: events.signal });
   doc.addEventListener("dragstart", event => { if (start) event.preventDefault(); }, options);
   doc.addEventListener("click", event => {
-    if ((dragged || swipe) && event.detail) { event.preventDefault(); event.stopPropagation(); }
-    dragged = false; swipe = false; start = null;
+    if (suppressClick && event.detail) { event.preventDefault(); event.stopPropagation(); }
+    suppressClick = false;
   }, options);
   return () => events.abort();
 }
@@ -116,14 +157,13 @@ function usePlayback(ref, index, duration, next) {
     setEnabled(value);
     setWaiting(false);
   }
-  return { running:available && !waiting, enabled, play, zoom, interact };
+  return { running:available && !waiting, inView:visible && foreground, enabled, play, zoom, interact };
 }
 
 function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onReady, previewControls, active = true }) {
   const iframe = useRef(null);
   const [reset, setReset] = useState(0);
   const [loaded, setLoaded] = useState(false);
-  const [pointer, setPointer] = useState(null);
   const activity = useEffectEvent(() => onInteract?.());
   const swipe = useEffectEvent(direction => onSwipe?.(direction));
   const ready = useEffectEvent(() => onReady?.());
@@ -148,9 +188,9 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     const wheel = event => {
       // The enlarged phone handles its own scrolling, including nested lists.
       if (frame.closest('.mockup-zoom__overlay[open]')) return;
-      // Give checkout and the branch directory the wheel until they reach an edge.
+      // Scroll long insurer details and checkout inside the phone until they reach an edge.
       const scroller = event.target.closest?.(".asa-log, .address-fields, .address-results, .checkout-scroll, .sheet")
-        || (doc.querySelector(".branch-cities") && doc.scrollingElement);
+        || (doc.querySelector(".insurer-profile") && doc.scrollingElement);
       if (scroller && (event.deltaY > 0
         ? scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1
         : event.deltaY < 0 && scroller.scrollTop > 0)) {
@@ -163,17 +203,15 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     doc.addEventListener("wheel", wheel, { passive: false });
     const style = doc.createElement("style");
     style.textContent = `html, body { overscroll-behavior: contain; }
-      .amount-thumb-position::after {
-        content:""; position:absolute; inset:50% auto auto 50%; width:44px; height:44px;
-        border:3px solid white; box-shadow:0 0 0 5px #ffffff42; border-radius:50%;
-        pointer-events:none; opacity:0; transform:translate(-50%,-50%) scale(1.16);
-        transition:opacity .22s ease, transform .32s ease;
-      }
-      html.theme-dark .amount-thumb-position::after { filter:invert(1); }
-      .amount-slider[data-guided] .amount-thumb-position::after {
-        opacity:1; transform:translate(-50%,-50%) scale(1);
-      }
+      ${canSwipe ? `
+        body, body *:not(input, textarea, [contenteditable=true]) {
+          -webkit-user-select:none !important;
+          user-select:none !important;
+        }
+      ` : ""}
+      ${phoneStyles}
       * { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; }`;
+    const detachAsa = attachAsaPreview(doc);
     doc.head.appendChild(style);
     const syncTheme = () => doc.documentElement.classList.toggle("theme-dark", document.documentElement.classList.contains("dark"));
     syncTheme();
@@ -181,14 +219,22 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const events = ["pointerdown", "pointermove", "pointerup", "keydown", "input", "touchmove"];
     events.forEach(name => doc.addEventListener(name, interrupt, true));
-    return () => { detachDrag(); themeObserver.disconnect(); style.remove(); doc.removeEventListener("wheel", wheel); events.forEach(name => doc.removeEventListener(name, interrupt, true)); };
+    return () => { detachAsa(); detachDrag(); themeObserver.disconnect(); style.remove(); doc.removeEventListener("wheel", wheel); events.forEach(name => doc.removeEventListener(name, interrupt, true)); };
   }, [loaded, active, canSwipe]);
 
   useEffect(() => {
     if (!loaded || !guide) return;
     const doc = iframe.current.contentDocument;
+    if (guide === comparison) doc.querySelector(".pair-sheet .close")?.click();
+    if (guide === askAsa) {
+      doc.querySelector('.asa-chat [aria-label="بستن گفتگو"]')?.click();
+      doc.defaultView.scrollTo({ top:0, behavior:"instant" });
+    }
+    const pointer = createGuidePointer(doc);
     const timers = [];
-    for (const [at, selector, steps] of guide) {
+    for (const [index, action] of guide.entries()) {
+      const [at, selector, steps] = action;
+      const travel = steps?.travel ?? 575;
       const get = () => doc.querySelector(selector);
       if (steps === "scroll") {
         timers.push(setTimeout(() => doc.defaultView.scrollTo({ top:140, behavior:"smooth" }), at));
@@ -201,43 +247,54 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
         for (let i = 1; i <= steps.text.length; i++) {
           timers.push(setTimeout(() => {
             const field = get();
-            if (!field || doc.querySelector(".asa-turn")) return;
+            if (!field) return;
             setValue.call(field, steps.text.slice(0, i));
             field.dispatchEvent(new view.Event("input", { bubbles:true }));
-          }, at + i * 44));
+          }, at + i * 28));
         }
         continue;
       }
-      if (steps) {
-        // Attach the gesture to the live thumb so its spring and the hint never diverge.
-        timers.push(setTimeout(() => get()?.setAttribute("data-guided", ""), at - 340));
+      const slider = typeof steps === "number";
+      const target = () => slider ? get()?.querySelector(".amount-thumb-position") : get();
+      const hold = slider ? steps * 300 : 0;
+      const next = guide[index+1];
+      const continuous = next && !next[2]?.text && (next[0] - at < 1150 || next[1].startsWith(".pair-stat"));
+      timers.push(setTimeout(() => {
+        const node = target();
+        if (node) pointer.approach(node, travel, steps?.bend);
+      }, at - travel - 80));
+      timers.push(setTimeout(() => {
+        const node = target();
+        if (node) pointer.press(node, hold);
+      }, at - 95));
+      if (slider) {
         for (let i = 0; i < steps; i++) {
           timers.push(setTimeout(() => get()?.dispatchEvent(
             new KeyboardEvent("keydown", { key:"ArrowLeft", bubbles:true })
           ), at + i * 300));
         }
-        timers.push(setTimeout(() => get()?.removeAttribute("data-guided"), at + steps * 300 + 240));
-        continue;
       }
       timers.push(setTimeout(() => {
-        const node = get();
+        const node = target();
         if (!node) return;
-        const { left, top, width, height } = node.getBoundingClientRect();
-        setPointer({ x: left + width / 2, y: top + height / 2, at, pressed: false });
-      }, at - 620));
-      timers.push(setTimeout(() => {
-        const node = get();
-        if (!node) return;
-        setPointer(p => p ? { ...p, pressed: true } : p);
+        pointer.release(node, continuous);
+        if (slider || node.disabled) return;
+        if (node.matches(".pair-open, .pair-sheet button, .pair-stat, .asa-trigger, .asa-chat button")) {
+          node.animate([{scale:1}, {scale:.95,offset:.21}, {scale:1.018,offset:.65}, {scale:1}],
+            {duration:320, easing:"ease-out"});
+        }
         node.click();
-      }, at));
-      timers.push(setTimeout(() => setPointer(p => p?.at === at ? { ...p, pressed: false } : p), at + 240));
-      timers.push(setTimeout(() => setPointer(p => p?.at === at ? { ...p, hidden: true } : p), at + 370));
+        if (guide === askAsa && node.matches(".asa-trigger")) {
+          timers.push(setTimeout(() => {
+            doc.querySelector('.asa-chat [aria-label="گفت‌وگوی تازه"]')?.click();
+            doc.querySelector(".asa-chat")?.classList.add("asa-scripted");
+          }, 40));
+        }
+      }, at + hold));
     }
     return () => {
       timers.forEach(clearTimeout);
-      doc.querySelector("[data-guided]")?.removeAttribute("data-guided");
-      setPointer(null);
+      pointer.destroy();
     };
   }, [guide, loaded]);
 
@@ -246,10 +303,6 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
       <iframe ref={iframe} key={reset} title={label} tabIndex={active ? 0 : -1}
         className="asan-app" src={`/demos/asan/index.html?scene=${scene}`}
         allow="camera 'none'; microphone 'none'; geolocation 'none'" onLoad={() => setLoaded(true)} />
-      {pointer && <motion.span className="asan-tap" aria-hidden initial={{ opacity:0, x:pointer.x - 28, y:pointer.y + 35 }}
-        animate={{ opacity:pointer.hidden ? 0 : 1, x:pointer.x, y:pointer.y, scale:pointer.pressed ? .78 : 1 }} transition={{ duration:.48, ease:[.22,1,.36,1] }}>
-        <i/>
-      </motion.span>}
     </PhoneFrame>
   </PhoneResetContext.Provider>;
 }
@@ -274,14 +327,20 @@ export function Walkthrough() {
   const [index, setIndex] = useState(0);
   const [run, setRun] = useState(0);
   const [touched, setTouched] = useState({});
-  const { running:autoplay, interact:pause, zoom, play, enabled } = usePlayback(ref, index, scenes[index].duration, () => {
+  const { running:autoplay, inView, interact:pause, zoom, play, enabled } = usePlayback(ref, index, scenes[index].duration, () => {
     if (index === scenes.length - 1) setRun(n => n + 1);
     api?.scrollNext();
   });
   const takeOver = () => {
     pause();
-    setTouched(current => index in current ? current : { ...current, [index]: run });
+    // The scanner is a one-shot sequence. Only retain the other interactive
+    // phones across visits, so a swipe cannot disable future scans.
+    if (scenes[index].scene !== "scan") {
+      setTouched(current => index in current ? current : { ...current, [index]: run });
+    }
   };
+  // The scanner starts timing on mount, even in a preloaded side slide.
+  const scanPreviewOnly = scenes[index].scene !== "scan" || (!inView && enabled && !still);
   useEffect(() => {
     if (!api) return;
     const change = () => setIndex(api.selectedScrollSnap());
@@ -293,7 +352,13 @@ export function Walkthrough() {
   const move = direction => { play(enabled); if (direction > 0) api?.scrollNext(!!still); else api?.scrollPrev(!!still); };
   return <figure ref={ref} className="case-study-block case-study__ui case-study-phones pindo-journey-carousel asan-tour">
     <div className="bitpin-gateway-carousel__root" role="region" aria-label="Interactive insurance walkthrough" aria-roledescription="carousel">
-      <div className="asan-window bitpin-gateway-carousel__viewport" ref={viewport}>
+      <div className="asan-window bitpin-gateway-carousel__viewport" ref={viewport}
+        onPointerDownCapture={event => {
+          // Keep the outer carousel drag alive across embedded phone boundaries.
+          if (event.pointerType === "mouse" && event.button === 0) {
+            event.target.setPointerCapture(event.pointerId);
+          }
+        }}>
         <div className="bitpin-gateway-carousel__track">
           {scenes.map(({ scene, label, actions }, i) => <div key={label} className="asan-slide"
             data-active={index === i} role="group" aria-label={label} aria-roledescription="slide">
@@ -303,7 +368,8 @@ export function Walkthrough() {
                 animate={{ y: i === index || still ? 0 : 20, scale: i === index || still ? 1 : .96 }}
                 transition={{ duration: still ? 0 : .7, ease:[.22,1,.36,1] }}>
                 <div inert={i !== index} style={{width, minHeight:(width - 12) * 812 / 375 + 12}}>
-                  {nearby && <Phone key={touched[i] ?? run} {...{width, scene, label}} active={index === i}
+                  {nearby && <Phone key={scene === "scan" && scanPreviewOnly ? "preview" : touched[i] ?? run}
+                    {...{width, scene, label}} active={index === i}
                     guide={autoplay && i === index && !(i in touched) ? actions : null} onZoom={zoom} onInteract={takeOver} onSwipe={move}/>}
                 </div>
                 {i !== index && <button className="asan-side" tabIndex={-1} aria-label={`Show slide: ${label}`} onClick={() => choose(i)}/>}
@@ -324,47 +390,22 @@ export function Walkthrough() {
           }} onStepChange={choose}/>
       </div>
     </div>
-    <figcaption>Tap a phone to take over. The card, quotes and claims networks are illustrative.</figcaption>
+    <figcaption>Tap a phone to take over. The card, quotes, reviews and claims networks are illustrative.</figcaption>
   </figure>;
 }
 
 const demos = {
-  scan: { duration:9400, actions:[[2910, ".camera-confirm"], [6450, ".camera-confirm"]] },
+  scan: scanDemo,
   offers: { actions:[[1250, ".amount-slider", 4]] },
+  reviews: { duration:8200 },
   signin: { scene:"offers", actions:[[2350, ".offer-select"]] },
-  compare: { duration:13500, actions:[
-    [3600, '.pair-stat[data-metric="annual"]'],
-    [6600, '.pair-stat[data-metric="today"]'],
-    [9800, '.pair-stat[data-metric="centers"]'],
-  ] },
-  chat: { duration:10500, actions:[[4700, '.pair-stat[data-metric="today"]'], [7700, '.pair-stat[data-metric="centers"]']] },
-  match: { duration:10300, actions:[[1700, ".asa-start"], [3600, '[data-choice="monthly"]'], [5450, '[data-choice="branches"]']] },
+  compare: { duration:6200, actions:compareMetrics(1850) },
+  chat: { duration:7300, actions:compareMetrics(2950) },
+  match: { duration:6800, actions:[[2600, '.asa-prompts [data-topic="monthly"]', { bend:18 }]] },
   city: { duration:8800, actions:[[5200, ".asa-result"]] },
   address: { duration:9900, actions:[[2300, ".checkout-add"], [6100, ".address-map-actions .primary"]] },
   review: { duration:8200, actions:[[2400, ".checkout-choice:nth-child(2)"], [5400, ".checkout-schedule button"]] },
 };
-
-function AsaPortrait({ scene }) {
-  const ref = useRef(null);
-  const visible = useInView(ref, { amount:.5 });
-  const [greeting, greet] = useState(false);
-  const [mood, setMood] = useState("idle");
-  useEffect(() => {
-    if (!visible) return;
-    setMood(scene === "match" ? "listening" : "thinking");
-    const answer = setTimeout(() => setMood(scene === "match" ? "welcome" : "speaking"), 730);
-    const rest = setTimeout(() => setMood("idle"), 1960);
-    return () => { clearTimeout(answer); clearTimeout(rest); };
-  }, [scene, visible]);
-  useEffect(() => {
-    if (!greeting) return;
-    const timer = setTimeout(() => greet(false), 880);
-    return () => clearTimeout(timer);
-  }, [greeting]);
-  return <button type="button" className="asan-portrait" ref={ref} aria-label="Say hi to Asa" onClick={() => greet(true)}>
-    <Asa mood={greeting ? "delighted" : mood}/>
-  </button>;
-}
 
 export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funnelInsight, assistant = false }) {
   const reduce = useReducedMotion();
@@ -376,7 +417,7 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
   const [scene,,, focus] = steps[selected];
   const stage = focus?.stage ?? funnelStage;
   const duration = demos[scene]?.duration ?? 6500;
-  const { running, enabled, play, zoom, interact } = usePlayback(ref, selected, duration,
+  const { running, enabled, play, zoom, interact, inView } = usePlayback(ref, selected, duration,
     () => setSelected(i => (i + 1) % steps.length));
   // Keep the visitor’s forms, messages and scroll position across rotations.
   const [retained, setRetained] = useState({});
@@ -384,6 +425,14 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
     interact();
     setRetained(current => current[scene] ? current : { ...current, [scene]:true });
   };
+  function selectDemo(i) {
+    if (i === selected) return;
+    const next = steps[i][0];
+    // Selecting a guided example starts it. Input inside a phone still takes over.
+    if ((next === "scan" || next === "compare" || assistant) && !retained[next]) play(enabled);
+    else interact();
+    setSelected(i);
+  }
   const playback = !reduce && <button className="mockup-zoom__trigger asan-play" type="button"
     aria-label={enabled ? "Pause autoplay" : "Start autoplay"} onClick={() => play(!enabled)}>
     {enabled ? <Pause size={14} weight="light" aria-hidden/> : <Play size={14} weight="light" aria-hidden/>}
@@ -391,14 +440,15 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
   return <VizFrame title={title} kicker={kicker} className={assistant ? "asan-explorer asan-assistant" : "asan-explorer"}>
     <div className="asan-lab">
       <div className="asan-explorer__copy">
-        {assistant && <AsaPortrait scene={scene}/>}
+        {assistant && <AsaPortrait className="asan-portrait" label="Say hi to Asa"/>}
         {funnelStages && <div className="asan-explorer__funnel">
           <span>Hypothesis · {funnelStages[stage].label}</span>
-          <PindoMiniFunnel key={stage} label="Hypothetical purchase funnel" stages={funnelStages} activeIndex={stage} reduce={reduce}/>
+          <PindoMiniFunnel key={stage} label="Hypothetical purchase funnel" stages={funnelStages.map(({ label, value }) => ({ label, before:value }))}
+            shareAt={position => funnelShareAt(funnelStages, position)} activeIndex={stage} reduce={reduce}/>
           <p>{focus?.insight ?? funnelInsight}</p>
         </div>}
       <div className="asan-choices" role="group" aria-label={title}>
-        {steps.map(([key, name, hint], i) => <button type="button" key={key} aria-label={name} aria-pressed={selected === i} onClick={() => { interact(); setSelected(i); }}>
+        {steps.map(([key, name, hint], i) => <button type="button" key={key} aria-label={name} aria-pressed={selected === i} onClick={() => selectDemo(i)}>
           <span>{name}</span><small>{hint}</small>
           {selected === i && running && <i className="asan-progress" aria-hidden style={{ animationDuration:duration + "ms" }}/>}
         </button>)}
@@ -416,7 +466,8 @@ export function Explorer({ title, steps, kicker, funnelStages, funnelStage, funn
               animate={{ opacity:shown === i ? 1 : 0, y:shown === i || reduce ? 0 : 5 }}
               exit={{ opacity:0, y:reduce ? 0 : -4 }}
               transition={{ duration:reduce ? 0 : .32, ease:[.22,.72,.28,1] }}>
-              <Phone scene={demos[key]?.scene ?? key} label={label} width={width} active={selected === i}
+              <Phone key={key === "scan" && !inView && enabled && !reduce && !retained[key] ? "preview" : key}
+                scene={demos[key]?.scene ?? key} label={label} width={width} active={selected === i}
                 guide={running && selected === i && !retained[key] ? demos[key]?.actions : null}
                 previewControls={selected === i ? playback : null} onReady={() => setShown(i)} onInteract={takeOver} onZoom={zoom}/>
             </motion.div>)}

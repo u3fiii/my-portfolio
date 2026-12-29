@@ -13,10 +13,7 @@
 .asan-pass b { font-size:1.45em; display:block; margin-bottom:.2em; letter-spacing:-.04em; }
 .asan-pass svg { width:48%; height:auto; --tilt-layer-depth:10px; }
 .asan-app { display:block; width:375px; height:812px; border:0; flex:none; background:#fafafa; }
-.asan-tap { position:absolute; top:-21px; left:-21px; z-index:4; pointer-events:none; }
-.asan-tap i { display:block; width:42px; height:42px; border-radius:50%; background:#1b1f2799; border:3px solid white; box-shadow:0 2px 12px #0003; animation:asan-tap .56s ease both; }
-@keyframes asan-tap { 0%,100% {opacity:0; scale:1.15} 42% {opacity:1; scale:.76} 66% {opacity:.85; scale:1} }
-.asan-tour { text-align:center; overflow:clip; }
+.asan-tour { text-align:center; overflow:clip; -webkit-user-select:none; user-select:none; }
 .asan-tour .bitpin-gateway-carousel__root { display:block; overflow:hidden; }
 .asan-window { width:min(100%,520px); margin:auto; touch-action:pan-y pinch-zoom; min-height:min(738px,219cqw); }
 .asan-slide {
@@ -56,8 +53,6 @@
 .asan-slide { width:calc(232px + 44px); padding:10px 22px 28px; }
 .asan-slide[data-active=false] { transform:scale(.96); }
 .asan-handset::before { height:490px; }
-.asan-tap { top:-22px; left:-22px; z-index:20; }
-.asan-tap i { width:44px; height:44px; background:#1b1f2799; border:3px solid #fff; box-shadow:0 2px 12px #0005, 0 0 0 5px #ffffff42; animation:none; }
 .asan-cover .paired-card-cover__title { font-size: 15.1cqw; letter-spacing:-.055em; }
 
 .asan-policy { color:#fff; background:linear-gradient(150deg,#2754a6,#132f70); }
@@ -66,29 +61,24 @@
 .asan-card-brand img { width:2.1em; height:2.1em; filter:brightness(0) invert(1); }
 .asan-card-brand b { font-family:AsanPlate, sans-serif; font-size:1.05em; font-weight:600; letter-spacing:0; margin:0; white-space:nowrap; }
 .asan-card-brand small { font-family:Arial, sans-serif; font-size:.42em; letter-spacing:.1em; display:block; margin-top:.4em; text-align:center; }
-.asan-funnel .pindo-cart-access__funnel { width:100%; height:auto; color:#5085d4; --pindo-funnel-line-glow:#4f86e3; }
-.asan-funnel .pindo-cart-access__funnel-track { stroke:var(--color-zinc-300); }
-.asan-funnel .pindo-cart-access__funnel-guides { stroke:var(--color-zinc-200); }
-.asan-funnel .pindo-cart-access__funnel-marker { fill:var(--color-zinc-400); }
-.asan-funnel .pindo-cart-access__funnel-line { fill:none; stroke-width:2; }
-.asan-funnel .pindo-cart-access__funnel-handle { cursor:grab; }
-.asan-funnel__stages { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
-.asan-funnel__stages button { display:grid; gap:5px; text-align:left; padding:12px 9px; border-radius:10px; cursor:pointer; color:var(--color-zinc-500); }
-.asan-funnel__stages button[aria-pressed=true] { background:var(--color-zinc-100); color:var(--color-zinc-900); }
-.asan-funnel__stages strong { font-size:clamp(17px,2.4vw,25px); color:var(--color-zinc-900); }
-.asan-funnel__stages span { font-size:12px; line-height:1.35; }
-.asan-funnel p { margin:22px 0 8px; font-size:14px; color:var(--color-zinc-700); line-height:1.6; }
-.asan-funnel small { color:var(--color-zinc-500); font-size:12px; line-height:1.5; }
+.bp-flow.asan-funnel, .asan-explorer__funnel {
+  --flow-accent: #224698;
+  --flow-ink: #fff;
+}
+html.dark .bp-flow.asan-funnel, html.dark .asan-explorer__funnel {
+  --flow-accent: #86b1ff;
+  --flow-ink: #0c2249;
+}
+html .asan-explorer__funnel .pindo-cart-access__funnel { width:min(100%, 300px); --pindo-funnel-line-glow: var(--flow-accent); }
+html .asan-explorer__funnel .pindo-cart-access__funnel-highlight { color: var(--flow-accent); }
 @media (max-width:680px) {
   .asan-window { width:min(100%, 300px); }
   .asan-slide { width:calc(232px + 28px); padding-inline:14px; }
-  .asan-funnel__stages button { padding:8px 3px; }
-  .asan-funnel__stages span { font-size:10px; }
+  .asan-funnel .bp-flow-plot button span { font-size: clamp(10px, 3vw, 12px); }
 }
 .asan-explorer__copy { min-width:0; }
 .asan-explorer__funnel { margin-bottom:22px; max-width:320px; }
 .asan-explorer__funnel > span { color:var(--color-zinc-500); font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
-.asan-explorer__funnel .pindo-cart-access__funnel { width:min(100%, 300px); }
 .asan-explorer__funnel p { margin:12px 0 0; color:var(--color-zinc-600); font-size:13px; line-height:1.55; }
 
 /* Use the same animated carousel layout and wrapped slide motion as Pindo. */
@@ -234,22 +224,39 @@ html.dark .asan-product-link { background:#f4f4f5; color:#18181b; }
 }
 .asan-portrait .asa { width:100%; height:auto; display:block; }
 .asan-portrait::after {
-  content:""; position:absolute; inset:auto 22% 5%; height:7%;
+  content:""; position:absolute; inset:auto 26% -2%; height:5%;
   border-radius:50%; background:var(--color-zinc-500); opacity:.2; filter:blur(3px);
 }
-/* Keep the whole width of each slice tappable, even at the narrow end. */
-.pindo-flow-funnel__chart:has(.funnel-stage-targets) { position:relative; }
-.funnel-stage-targets { position:absolute; inset:14px 10px; display:flex; }
-.funnel-stage-targets button { flex:1; min-width:0; cursor:pointer; background:transparent; }
-.funnel-stage-targets button:focus-visible { outline:2px solid currentColor; border-radius:8px; }
 @media (max-width:680px) {
   .asan-portrait { width:86px; margin-bottom:16px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .asan-portrait::after { animation:asan-shadow 12s 6s ease-in-out infinite; }
+  /* Independent rhythms keep a change of phone demo from restarting the pose. */
+  .asan-portrait .asa { animation: asan-float 7.6s ease-in-out infinite; }
+  .asan-portrait::after { animation: asan-shadow 7.6s ease-in-out infinite; }
+  .asan-portrait .asa .asa-look { animation: asan-look 19s ease-in-out infinite; }
+  .asan-portrait .asa[data-mood=idle] .asa-head { animation: asan-tilt 23s ease-in-out infinite; }
+  @keyframes asan-float {
+    0%, 100% { transform: none; }
+    28% { transform: translateY(-2px); }
+    48% { transform: translateY(-1px); }
+    74% { transform: translateY(-3px); }
+  }
   @keyframes asan-shadow {
-    0%,4%,100% { transform:none; opacity:.2; }
-    2% { transform:scale(.75); opacity:.12; }
+    0%, 100% { transform: none; opacity: .2; }
+    28%, 74% { transform: scaleX(.9); opacity: .15; }
+    48% { transform: scaleX(.97); opacity: .18; }
+  }
+  @keyframes asan-look {
+    0%, 13%, 26%, 43%, 51%, 76%, 89%, 100% { transform: none; }
+    15%, 23% { transform: translate(3px,1px); }
+    45%, 49% { transform: translate(-2px,-1px); }
+    78%, 86% { transform: translate(2px,2px); }
+  }
+  @keyframes asan-tilt {
+    0%, 14%, 23%, 62%, 71%, 100% { transform: none; }
+    17%, 19% { transform: rotate(2.5deg); }
+    65%, 67% { transform: rotate(-2deg); }
   }
 }
 @media (max-width:680px) {

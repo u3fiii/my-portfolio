@@ -1,0 +1,108 @@
+/* The quote's stretched link remains clickable outside the rating. */
+.rating-link {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: 5px;
+  min-height: 32px; margin-block: -2px -5px; border-radius: 6px;
+  color: var(--text-default); font-size: 12px; line-height: 1.5;
+}
+.rating-link span { margin-inline-start: 4px; color: var(--text-muted); }
+.rating-link svg:last-child { margin-inline-start: -4px; color: var(--text-muted); }
+.rating-link .lucide-star, .review-list .lucide-star { color: #ce8612; }
+.theme-dark :is(.rating-link, .review-list) .lucide-star { color: #e8ab41; filter: hue-rotate(180deg) invert(1); }
+.rating-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.rating-link:hover span, .rating-link:focus-visible span { color: var(--brand); text-decoration: underline; }
+.offer-card .offer-card-heading { margin-bottom: 3px; }
+body:has(.insurer-profile) { --profile-paper: white; background: var(--profile-paper); }
+.theme-dark body:has(.insurer-profile) { --profile-paper: #efeff0; }
+body:has(.insurer-profile) .flow-header,
+.insurer-profile .profile-purchase { background: var(--profile-paper); }
+.insurer-profile {
+  --profile-muted: #63656d; --profile-blue: #2453a3; --track: #edeef0;
+  --profile-border: #e7e7ea;
+  gap: 0;
+  padding-top: 6px;
+}
+.theme-dark .insurer-profile { --track: #d3d3d6; --profile-border: #d4d4d7; --profile-muted: #52545b; }
+#root .insurer-profile :is(.insurer-overview, .insurer-content, .insurer-navigation) {
+  background: var(--profile-paper);
+}
+.insurer-profile :is(.insurer-overview, .insurer-content) {
+  border: none; border-radius: 0; padding: 14px 4px;
+}
+.insurer-profile .insurer-nameplate { gap: 11px; }
+.insurer-profile .insurer-nameplate img { width: 49px; height: 49px; padding: 3px; border-radius: 12px; }
+.insurer-profile .insurer-nameplate h1 { font-size: 18px; margin: 0; }
+.insurer-nameplate .insurer-source { width: auto; margin: 0; margin-inline-start: auto; gap: 4px; }
+.insurer-overview p { text-wrap: pretty; margin: 11px 0 0; color: var(--profile-muted); font-size: 12px; line-height: 1.95; }
+.profile-facts {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
+  border-top: 1px solid var(--profile-border); margin-top: 13px; padding-top: 11px;
+}
+.profile-facts button, .profile-facts summary { text-align: start; list-style: none; cursor: pointer; }
+.profile-facts summary::-webkit-details-marker { display:none; }
+.profile-facts span { display: flex; align-items:center; gap: 4px; font-size: 11px; color: var(--profile-muted); }
+.profile-facts strong { display: block; margin-top: 3px; font-size: 14px; }
+.profile-facts details[open] svg { transform: rotate(180deg); }
+.profile-facts details p { width: 200%; margin: 8px 0 0; }
+.insurer-profile .insurer-navigation {
+  position: sticky; top: 0; z-index: 5; border-radius: 0; gap:0;
+  padding: 0; border-bottom: 1px solid var(--profile-border);
+}
+.insurer-profile .insurer-navigation button { border-radius: 0; font-size: 13px; }
+.insurer-profile .insurer-navigation button[data-state=active] { color: var(--profile-blue); font-weight: 700; }
+.insurer-profile .profile-underline { position: absolute; inset: auto 15% -1px; height: 2px; border-radius: 2px; background: var(--profile-blue); }
+.insurer-profile :is(.rating-link, summary, .profile-facts button, .review-sort select):focus-visible {
+  outline: 2px solid var(--profile-blue); outline-offset: 2px;
+}
+.insurer-profile .branch-cities li { display:grid; grid-template-columns: 1fr 30% 68px; min-height: 55px; }
+.insurer-profile .branch-cities li + li { border-color: var(--profile-border); }
+.insurer-profile .branch-count { background: transparent; padding: 0; text-align: end; }
+.review-heading, .review-list li > div, .review-sort, .review-list b {
+  display: flex; align-items: center; gap: 8px;
+}
+.review-heading { justify-content: space-between; min-height: 35px; }
+.review-heading h2 { font-size: 14px; }
+.insurer-reviews small { font-size: 11px; color: var(--profile-muted); }
+.review-chart { padding: 4px 0 14px; margin: 0 0 5px; border-bottom: 1px solid var(--profile-border); }
+.review-chart > div { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; min-height: 30px; font-size: 13px; }
+.review-chart dd { display: flex; align-items: center; margin: 0; gap: 10px; }
+.review-chart b { min-width: 2.2em; text-align: end; }
+.review-meter, .branch-meter { display: block; flex: 1; background: var(--track); height: 6px; border-radius: 8px; }
+.review-meter i, .branch-meter i { display: block; height:100%; border-radius: inherit; background: var(--profile-blue); transform-origin: right; }
+.review-sort { color: var(--profile-blue); font-size: 12px; gap: 5px; }
+.review-sort select {
+  color: inherit; font: inherit; appearance: none; cursor: pointer; min-height: 42px;
+  background: transparent; border: 0; padding: 0; text-align: end; field-sizing: content;
+}
+.review-list { margin:0; padding:0; list-style:none; font-size:13px; }
+.review-list li { padding: 9px 0 15px; }
+.review-list li + li { border-top:1px solid var(--profile-border); padding-top:15px; }
+.review-list b { gap: 4px; margin-inline-start: auto; }
+.insurer-reviews .review-list p { color: var(--text-default); margin: 5px 0 0; line-height: 2; }
+@media (height < 730px) {
+  .flow-header:has(~ .insurer-profile) { padding-block: 6px; }
+  .insurer-profile .insurer-overview { padding-block: 5px 8px; }
+  .insurer-profile .insurer-content { padding-block: 7px; }
+  .review-chart > div { min-height: 25px; }
+  .review-chart { padding-block: 0 9px; margin-bottom: 0; }
+  .review-list li { padding-top: 2px; }
+  .insurer-overview p { margin-top: 6px; line-height: 1.7; }
+  .profile-facts { margin-top: 6px; padding-top: 6px; }
+}
+@media (width < 355px) {
+  .insurer-profile .insurer-nameplate { gap: 7px; }
+  .insurer-profile .insurer-nameplate h1 { font-size: 16px; }
+  .insurer-profile .insurer-nameplate img { width: 40px; height: 40px; }
+  .profile-facts strong { font-size: 13px; }
+}
+@media (min-width:760px) {
+  .insurer-profile { column-gap: 36px; }
+  .insurer-profile .insurer-navigation { position: relative; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .review-meter i { animation: rating-in .38s cubic-bezier(.22,.7,.25,1) backwards; }
+  .review-chart > div:nth-child(2) i { animation-delay: .04s; }
+  .review-chart > div:nth-child(3) i { animation-delay: .08s; }
+  .review-chart > div:nth-child(4) i { animation-delay: .12s; }
+  .profile-facts svg { transition: transform .18s; }
+}
+@keyframes rating-in { from { transform: scaleX(0); } }

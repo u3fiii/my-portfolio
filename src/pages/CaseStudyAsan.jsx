@@ -4,7 +4,7 @@ import CaseStudyLayout, { Chapter, P } from "../components/case-study/CaseStudyL
 import AsanVehicle from "../components/case-study/AsanVehicle.jsx";
 import PairedCardCover from "../components/case-study/PairedCardCover.jsx";
 import asanLogo from "../assets/illustrations/asan-bime-mark.svg";
-import PindoPurchaseFunnel from "../components/case-study/PindoPurchaseFunnel.jsx";
+import { JourneyFunnel } from "../components/case-study/BitpinFunnel";
 import "../components/mockups/pindo.css";
 import "../components/case-study/PindoCartAccess.css";
 import { ComparisonRadar } from "../components/case-study/PindoCategoryRadar.jsx";
@@ -51,20 +51,12 @@ function Ranking() {
 
 // A design hypothesis, not analytics. Each percentage uses the same starting cohort.
 const stages = [
-  { label:"Start", before:100, note:"Asking for an account up front could put off drivers who just want a price.", ideas:["Quote first", "Sign in at checkout"] },
-  { label:"Vehicle", before:72, note:"Typing a 17-character VIN can slow down the first quote.", ideas:["Two-sided scan", "Manual plate entry", "Review before submitting"] },
-  { label:"Compare", before:54, note:"A low annual price says little about the first payment or local service.", ideas:["Side-by-side costs", "Search by city", "Ask Asa"] },
-  { label:"Checkout", before:32, note:"Drivers may have picked a policy without having their documents handy.", ideas:["Upload later", "Save an address"] },
-  { label:"Purchase", before:21, note:"A buyer may hesitate if the amount due today only appears at the last tap.", ideas:["First payment upfront", "Six due dates"] },
+  { label:"Start", value:100, detail:"Started a quote", question:"Asking for an account up front could put off drivers who just want a price.", chips:["Quote first", "Sign in at checkout"] },
+  { label:"Vehicle", value:72, detail:"Entered vehicle details", question:"Typing a 17-character VIN can slow down the first quote.", chips:["Two-sided scan", "Manual plate entry", "Review before submitting"] },
+  { label:"Compare", value:54, detail:"Compared offers", question:"A low annual price says little about the first payment or local service.", chips:["Side-by-side costs", "Insurer reviews", "Search by city", "Ask Asa"] },
+  { label:"Checkout", value:32, detail:"Reached checkout", question:"Drivers may have picked a policy without having their documents handy.", chips:["Upload later", "Save an address"] },
+  { label:"Purchase", value:21, detail:"Bought a policy", question:"A buyer may hesitate if the amount due today only appears at the last tap.", chips:["First payment upfront", "Six due dates"] },
 ];
-
-function JourneyFunnel() {
-  return <PindoPurchaseFunnel stageControls kicker="Design hypothesis · illustrative percentages"
-    title="Where might drivers drop off?" stages={stages}
-    notes={stages.map(stage => stage.note)} chips={stages.map(stage => stage.ideas)}
-    chartLabel="Share of drivers reaching each step" overview="From quote to purchase"
-    period="Hypothetical" description="illustrative share of drivers who started a quote"/>;
-}
 
 export default function CaseStudyAsan() {
   usePageDefaultTheme("light");
@@ -82,7 +74,9 @@ export default function CaseStudyAsan() {
         <DeviceMobile size={18} aria-hidden />Try the mobile prototype<ArrowUpRight size={16} aria-hidden />
       </a>
       <Walkthrough/>
-      <JourneyFunnel/>
+      <JourneyFunnel className="asan-funnel" stages={stages} title="From quote to purchase"
+        label="Share of drivers reaching each step"
+        caption="Illustrative percentages of drivers who started a quote. These figures represent a design hypothesis."/>
     </Chapter>
     <Chapter title="Let the card do the typing" nav="Vehicle details">
       <P>A VIN takes 17 characters to type. I gave drivers a two-sided scan with a chance to correct every field.</P>
@@ -104,8 +98,7 @@ export default function CaseStudyAsan() {
         funnelInsight="Show the trade-offs without leaving the list." steps={[
         ["compare","Side by side", "Tap a row for details or close to pick another pair."],
         ["offers","Coverage", "Release the slider to update every quote."],
-        ["branches","Local help", "Search for تبریز to check Tabriz."],
-        ["profile","Due dates", "See what’s due today and when the next five payments fall."],
+        ["sort","Sort offers", "Sort by price or by the number of claims centers."],
       ]}/>
     </Chapter>
     <Chapter title="Ask Asa" nav="Ask Asa">
@@ -113,8 +106,17 @@ export default function CaseStudyAsan() {
       <Explorer assistant title="Three ways to ask" funnelStages={stages} funnelStage={2}
         funnelInsight="Turn a question into a shortlist." steps={[
         ["chat", "Compare", "“Taavon or Asia?” Compare both in the reply."],
-        ["match", "Help me choose", "Two questions about payment and priorities lead to a quote."],
+        ["match", "Monthly cost", "Ask which offer has the lowest monthly payment."],
         ["city", "My city", "“Who has the most centers in Mashhad?” Tap to open the quote."],
+      ]}/>
+    </Chapter>
+    <Chapter title="A closer look at one insurer" nav="Insurer details">
+      <P>Drivers might like the price but struggle to file a claim. Tapping the rating on a quote shows how buyers scored each part of the experience.</P>
+      <Explorer title="Explore Taavon’s offer" funnelStages={stages} funnelStage={2}
+        funnelInsight="Keep the annual price in view while drivers check the details." steps={[
+        ["reviews","Reviews", "Compare the four scores, then sort the sample reviews by rating."],
+        ["branches","Local help", "Search for تبریز to see how many claims centers are in Tabriz."],
+        ["profile","Due dates", "Check the first installment and the next five due dates."],
       ]}/>
     </Chapter>
     <Chapter title="What’s due today?" nav="Checkout">

@@ -1,0 +1,127 @@
+/* Reuse the demo's actual results and progress. Only four fields are shown. */
+html .inquiry-flow {
+  --surface: white;
+  --line: #e8ecf1;
+  --track: #dee5ee;
+  --wash: #d3e2fe;
+  --focus: #325fae;
+  --verified: #078168;
+  min-height: calc(100dvh - 64px);
+  align-content: center;
+  padding: 26px 20px;
+  background: linear-gradient(180deg, #f8faff, #f1f4f9);
+}
+/* Cancel the embedded app's page-wide color inversion, including artwork. */
+html.theme-dark .inquiry-flow {
+  filter: hue-rotate(180deg) invert(1);
+  --ink: #edf2fb;
+  --sub: #a7b3c5;
+  color: var(--ink);
+  --surface: #1b2029;
+  --line: #ffffff10;
+  --track: #303948;
+  --wash: #243855;
+  --focus: #9dc1ff;
+  --verified: #65cfb5;
+  background: #10141b;
+}
+.inquiry-flow .inquiry-visual {
+  width: 100%;
+  height: 226px;
+  aspect-ratio: auto;
+  margin-bottom: 12px;
+  background: radial-gradient(ellipse at 50% 52%, var(--wash), transparent 68%);
+  isolation: isolate;
+}
+.inquiry-visual > :is(.quote-art, .inquiry-complete),
+.inquiry-flow .inquiry-ring circle,
+.inquiry-flow .inquiry-result h2,
+.inquiry-flow .inquiry-row b svg,
+.inquiry-flow .inquiry-row:not(:nth-child(3),:nth-child(5),:nth-child(8),:nth-child(10)) {
+  display: none;
+}
+.inquiry-visual::before, .inquiry-visual::after, .inquiry-visual .inquiry-ring {
+  position: absolute;
+  content: "";
+  background: center / contain no-repeat;
+}
+.inquiry-visual::before {
+  width: 117px;
+  height: 140px;
+  right: 46px;
+  top: 19px;
+  rotate: 12deg;
+  background-image: url("./Policy.svg");
+  filter: drop-shadow(0 10px 12px #1638671a);
+}
+.inquiry-visual .inquiry-ring {
+  inset: auto auto 34px 30px;
+  width: 74%;
+  height: 130px;
+  background-image: url("../../../assets/illustrations/asan-peugeot-206.png");
+  filter: drop-shadow(0 9px 5px #172c4e29);
+}
+.inquiry-visual::after {
+  width: 57px;
+  height: 64px;
+  right: 40px;
+  bottom: 30px;
+  background-image: url("./Coverage.svg");
+  filter: drop-shadow(0 7px 9px #0e57492b);
+}
+.inquiry-visual:not(.is-complete)::after { opacity: 0; }
+.inquiry-flow h1 { font-size: 19px; line-height: 32px; }
+.inquiry-flow > p { font-size: 13px; }
+.inquiry-flow .inquiry-result {
+  background: var(--surface);
+  padding: 6px 20px;
+  margin-top: 40px;
+  position: relative;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 26px -16px #1326471c;
+  border-radius: 22px;
+}
+.inquiry-result::before, .inquiry-result::after {
+  content: "";
+  position: absolute;
+  inset: -24px 24% auto;
+  height: 3px;
+  border-radius: 10px;
+  background: var(--track);
+}
+.inquiry-result::after {
+  transform-origin: right;
+  background: var(--focus);
+  scale: 0 1;
+}
+.inquiry-flow:has(.is-complete) .inquiry-result::after { background:var(--verified); scale: 1; }
+.inquiry-flow .inquiry-rows { margin: 0; }
+.inquiry-flow .inquiry-row { min-height: 53px; font-size: 14px; color: var(--sub); }
+.inquiry-flow .inquiry-row:not(:last-child) { border-bottom: 1px solid var(--line); }
+.inquiry-flow .inquiry-row b { font-size: 15px; font-weight: 700; }
+.inquiry-flow .inquiry-row i { margin: 0; height: 7px; background: var(--track); }
+@media (prefers-reduced-motion:no-preference) {
+  .inquiry-flow .inquiry-visual { animation: none; }
+  .inquiry-visual .inquiry-ring { animation: arrive-car .94s cubic-bezier(.16,.76,.22,1) both; }
+  .inquiry-visual::before { animation: lift-policy .8s .86s cubic-bezier(.19,.8,.24,1) both; }
+  .inquiry-visual.is-complete::after { animation: seal-policy .58s cubic-bezier(.18,.79,.18,1) both; }
+  .inquiry-result::after { animation: read-policy 3.2s linear both; transition: background .3s; }
+  .inquiry-flow .inquiry-row b { animation: preview-enter .32s ease-out both; }
+}
+@keyframes arrive-car {
+  0% { opacity: 0; translate: 75px 5px; }
+  60% { opacity: 1; translate: -5px 0; rotate: -1.5deg; }
+  82% { translate: 1px 0; rotate: .45deg; }
+  100% { translate: 0; rotate: 0deg; }
+}
+@keyframes lift-policy {
+  0% { opacity: 0; translate: -35px 81px; rotate: -12deg; scale: .75; }
+  64% { opacity: 1; translate: 2px -5px; rotate: 15deg; scale: 1; }
+  100% { translate: 0; rotate: 12deg; }
+}
+@keyframes seal-policy {
+  0% { opacity: 0; scale: .45; rotate: -14deg; translate: 0 9px; }
+  58% { opacity: 1; scale: 1.1; rotate: 4deg; translate: 0 -3px; }
+  100% { scale: 1; rotate: 0deg; translate: 0; }
+}
+@keyframes read-policy { to { scale: 1; } }

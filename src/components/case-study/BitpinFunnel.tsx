@@ -18,7 +18,8 @@ import * as React from "react";
 import { animate, AnimatePresence, motion, type MotionValue, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, useVelocity } from "framer-motion";
 import { VizFrame } from "./viz";
 import "./BitpinFunnel.css";
-import { stages, depositShareAt } from "./bitpinDepositData";
+import { stages as depositStages } from "./bitpinDepositData";
+import { funnelShareAt } from "./funnelShareAt";
 
 const GLIDE = [0.22, 1, 0.36, 1] as const;
 // The reveal and the count share this gentler ease-out so they finish together.
@@ -162,20 +163,39 @@ const BANDS = [
 
 const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
-// Adapt GrowthStream to a narrowing cohort, centered on four equal hit areas.
-function bandPath(scale: number) {
+type FunnelStage = {
+  label: string;
+  value: number;
+  detail: string;
+  question: string;
+  chips: string[];
+};
+
+function bandPath(stages: FunnelStage[], scale: number) {
   const top = [], bottom = [];
   for (let x = 0; x <= W; x += 4) {
-    const share = depositShareAt(x / W);
+    const share = funnelShareAt(stages, x / W);
     const h = MAX_HALF * share / 100 * scale;
     top.push(`${x} ${MID - h}`);
     bottom.unshift(`${x} ${MID + h}`);
   }
   return `M ${top.join(" L ")} L ${bottom.join(" L ")} Z`;
 }
-const paths = BANDS.map(b => bandPath(b.scale));
 
 export default function BitpinFunnel() {
+  return <JourneyFunnel stages={depositStages} title="First deposit funnel"
+    label="Share of new sign-ups"
+    caption="Share of all new sign-ups before the redesign. KYC and card figures are illustrative." />;
+}
+
+export function JourneyFunnel({ stages, title, caption, label, className = "" }: {
+  stages: FunnelStage[];
+  title: string;
+  caption: string;
+  label: string;
+  className?: string;
+}) {
+  const paths = React.useMemo(() => BANDS.map(b => bandPath(stages, b.scale)), [stages]);
   const ref = React.useRef<HTMLDivElement>(null);
   const id = React.useId().replace(/:/g, "");
   const visible = useInView(ref, { once: true, amount: .3 });
@@ -193,7 +213,7 @@ export default function BitpinFunnel() {
     observer.observe(content);
     return () => observer.disconnect();
   }, []);
-  const { value, detail } = stages[active ?? 3];
+  const { value, detail } = stages[active ?? stages.length - 1];
   const shown = useMotionValue(0);
   React.useEffect(() => {
     if (reduce) { shown.set(value); return; }
@@ -202,15 +222,16 @@ export default function BitpinFunnel() {
     return () => animation.stop();
   }, [value, active, visible, reduce, shown]);
 
-  return <VizFrame caption="Share of all new sign-ups before the redesign. KYC and card figures are illustrative.">
-    <div className="bp-flow" ref={ref}>
+  return <VizFrame caption={caption}>
+    <div className={`bp-flow ${className}`} ref={ref}>
       <div className="bp-flow-head">
-        <span>First deposit funnel</span>
+        <span>{title}</span>
         <div><strong>{reduce ? value : <Odometer amount={shown} format={format} label={String(value)} />}%</strong>
           <motion.span key={detail} initial={reduce ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .22 }}>{detail}</motion.span>
         </div>
       </div>
-      <div className="bp-flow-plot" role="group" aria-label="Share of new sign-ups" onPointerLeave={() => preview(null)}>
+      <div className="bp-flow-plot" role="group" aria-label={label}
+        style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))` }} onPointerLeave={() => preview(null)}>
         <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
           <defs>
             {stages.map(({ label }, i) => (

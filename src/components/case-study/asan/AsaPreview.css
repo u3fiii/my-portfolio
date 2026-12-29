@@ -1,0 +1,196 @@
+.asa-preview .asa-chat {
+  --paper: #fff;
+  --mist: #f5f5f6;
+  --line: #e6e6e9;
+  --muted: #65676f;
+  --ink: #1d1e23;
+  --blue: #2453a3;
+  height: 89dvh;
+  border-radius: 28px 28px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+/* The embedded app inverts neutral surfaces for dark mode. */
+.theme-dark .asa-preview .asa-chat {
+  --paper: #ededed;
+  --mist: #dedede;
+  --line: #ccc;
+  --muted: #54545a;
+  --ink: #111215;
+}
+.asa-preview .asa-chat header {
+  padding: 18px 14px 10px;
+  grid-template-columns: 44px 1fr 44px;
+}
+.asa-preview .asa-chat header button {
+  width: 36px;
+  height: 36px;
+  justify-self: center;
+  background: var(--mist);
+  color: var(--muted);
+}
+.asa-preview .asa-chat h2 { font-size: 15px; }
+.asa-preview .asa-log { padding: 16px 20px; }
+.asa-preview .asa-chat header button:is(:hover, :focus-visible) { background: var(--line); }
+.asa-preview .asa-intro {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  align-content: center;
+}
+.asa-preview .asa-portrait {
+  grid-row: 1;
+  width: 114px;
+  height: 114px;
+}
+.asa-preview .asa-portrait .asa { width: 105px; height: 105px; }
+.asa-preview .asa-portrait::before {
+  background: #10152024;
+  filter: blur(4px);
+  width: 50px;
+  height: 6px;
+}
+.asa-preview .asa-intro h3 {
+  grid-row: 2;
+  margin: 18px 0 0;
+  font-size: 24px;
+  line-height: 1.65;
+  font-weight: 750;
+}
+.asa-preview .asa-prompts {
+  grid-row: 3;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 24px 0 6px;
+}
+.asa-preview .asa-chat .asa-prompts button {
+  width: fit-content;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 24px;
+  background: var(--mist);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+  gap: 8px;
+}
+.asa-preview .asa-prompts svg:first-child { color: var(--blue); opacity: .88; }
+.asa-preview .asa-chat .asa-prompts button:is(:hover, :focus-visible, :active) {
+  color: var(--blue);
+  background: #eaf1ff;
+}
+.theme-dark .asa-preview .asa-chat .asa-prompts button:is(:hover, :focus-visible, :active) { background: #c6d6ef; }
+@media (max-height: 640px) {
+  .asa-preview .asa-prompts { margin-top: 18px; }
+  .asa-preview .asa-portrait { height: 82px; width: 82px; }
+  .asa-preview .asa-portrait .asa { width: 72px; height: 72px; }
+  .asa-preview .asa-intro h3 { margin-top: 10px; font-size: 21px; }
+}
+.asa-scripted .asa-turn:first-child .asa-result { display: none; }
+
+.asa-preview .asa-question {
+  max-width: 91%;
+  margin: 0 0 0 auto;
+  text-align: right;
+  padding: 9px 15px;
+  border-radius: 19px 19px 5px 19px;
+  background: var(--mist);
+  color: var(--ink);
+  font-weight: 500;
+}
+.asa-preview .asa-turn { font-size: 15px; line-height: 1.85; }
+.asa-preview .asa-turn + .asa-turn { margin-top: 28px; }
+.asa-preview .asa-reply { flex-direction: row-reverse; gap: 11px; text-align: right; }
+.asa-preview .asa-reply > div { padding: 2px 0 0; }
+.asa-preview .asa-reply > div:not(:has(.asa-result)) { flex: 0 1 auto; }
+.asa-preview .asa-chat .pair-lane { background: var(--blue); }
+.asa-preview .asa-chat .pair-lane::after { content: none; }
+.asa-preview .asa-result {
+  margin-top: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 13px;
+  border-radius: 16px;
+  font-size: 15px;
+}
+.asa-preview .asa-result:hover { background: var(--mist); }
+.asa-preview .asa-result img { width: 36px; height: 36px; }
+.asa-preview .asa-result small { font-size: 13px; color: var(--muted); }
+.asa-preview .asa-result .asa-view {
+  display: flex;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: 3px;
+  color: var(--blue);
+  font-size: 12px;
+}
+.asa-preview .asa-chat footer { padding: 10px 16px max(16px, env(safe-area-inset-bottom)); }
+.asa-preview .asa-chat form {
+  border-radius: 28px;
+  padding: 7px 15px 7px 7px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 6px #16162207, 0 6px 22px #16162209;
+}
+.asa-preview .asa-chat form:is(:focus-within, [data-ready=true]) {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.asa-preview .asa-chat form:has(textarea:focus),
+.asa-preview .asa-scripted form[data-ready=true] {
+  border-color: #4877c5;
+  box-shadow: 0 0 0 3px #2453a315;
+}
+.asa-preview .asa-chat textarea {
+  font-size: 16px;
+  line-height: 26px;
+  padding: 8px 2px;
+  min-height: 42px;
+  max-height: 120px;
+  color: var(--ink);
+  caret-color: var(--blue);
+  text-align: right;
+}
+.asa-preview .asa-chat textarea::placeholder { font-size: 15px; color: var(--muted); opacity: 1; }
+.asa-preview .asa-chat form button { width: 42px; height: 42px; background: var(--blue); }
+.asa-preview .asa-chat form button:disabled { background: var(--mist); color: var(--muted); opacity: 1; }
+.asa-preview .asa-chat form button:enabled:hover { background: #194589; }
+.asa-preview .asa-chat form[data-busy=true] button { background: var(--ink); color: var(--paper); }
+.asa-preview .asa-chat button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.asa-preview .asa-latest { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+
+@media (prefers-reduced-motion:no-preference) {
+  .asa-preview .asa-chat form { transition: background-color .18s, border-color .2s, box-shadow .22s; }
+  .asa-preview .asa-chat form button:enabled:active { scale: .88; transition-duration: .09s; }
+  .asa-preview .asa-chat form button:enabled svg { animation: asa-ready .29s cubic-bezier(.2,.8,.3,1.3); }
+  .asa-preview .asa-chat form[data-busy=true] svg { animation: asa-finish .22s ease-out; }
+  .asa-preview .asa-chat textarea::placeholder { transition: opacity .16s; }
+  .asa-preview .asa-chat textarea:focus::placeholder { opacity: .7; }
+  .asa-preview .asa-result { animation: asa-card-in .32s cubic-bezier(.19,.8,.24,1.08) backwards; }
+  .asa-preview .asa-intro h3 { animation: asa-in .35s .06s backwards; }
+  .asa-preview .asa-prompts button:hover { translate: 0 -2px; }
+}
+@keyframes asa-ready { from { opacity: 0; translate: 0 6px; scale: .78; } }
+@keyframes asa-finish { from { opacity: 0; scale: .55; rotate: -25deg; } }
+@keyframes asa-card-in { from { opacity: 0; transform: translateY(9px) scale(.98); } }
+
+.asa-preview .asa-pick .offer-card-link:focus-visible::after { outline: none; }
+.asa-preview .offer-card.asa-pick {
+  box-shadow: 0 0 0 2px #5984cf, 0 10px 28px #164baa23;
+}
+.asa-preview .offer-card.asa-pick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(112deg,transparent 36%,#619bf915 44%,#ffffffb0 50%,#619bf929 53%,transparent 62%) 100% 0 / 300% 100% no-repeat;
+  animation: asa-glint .78s .06s cubic-bezier(.33,.1,.36,1) both;
+}
+.theme-dark .asa-preview .offer-card.asa-pick::after {
+  background-image: linear-gradient(112deg,transparent 36%,#618cf022 44%,#3770bf55 50%,#619bf922 53%,transparent 62%);
+}
+@keyframes asa-glint { to { background-position: 0 0; } }

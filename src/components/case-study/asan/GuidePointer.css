@@ -1,0 +1,20 @@
+.asan-guide-pointer {
+  position: fixed;
+  inset: -18px auto auto -18px;
+  width: 36px;
+  height: 36px;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+.asan-guide-pointer span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #fffffff0;
+  background: linear-gradient(145deg, #dae3ef99, #91a4bd88);
+  box-shadow: 0 0 0 1px #38517438, 0 2px 6px #20334d29, inset 0 1px 3px #ffffff90;
+}
+.theme-dark .asan-guide-pointer { filter: hue-rotate(180deg) invert(1); }

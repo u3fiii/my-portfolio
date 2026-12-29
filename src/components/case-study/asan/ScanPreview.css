@@ -1,0 +1,215 @@
+/* Only the illustrated scanner in the article. Its iframe uses a 375 × 812 canvas. */
+html .camera-full.illustrated-camera {
+  --paper: #fff;
+  --canvas: #f2f5fa;
+  --ink: #162236;
+  --muted: #647188;
+  --rule: #e8ecf1;
+  --accent: #2453a3;
+  --success: #098067;
+  --dots: #24456819;
+  grid-template-rows: auto minmax(0, 1fr) 348px;
+  background: var(--canvas);
+  color: var(--ink);
+}
+html.theme-dark .camera-full.illustrated-camera {
+  --paper: #191e27;
+  --canvas: #10141b;
+  --ink: #f0f3f8;
+  --muted: #acb6c7;
+  --rule: #ffffff14;
+  --accent: #a7c7ff;
+  --success: #72d6bb;
+  --dots: #cedeeb1f;
+}
+.illustrated-camera::before {
+  background: radial-gradient(circle, var(--dots) 1px, transparent 1px) center / 16px 16px !important;
+  mask-image: linear-gradient(transparent 8%, black 28%, black 42%, transparent 58%);
+}
+.illustrated-camera .scan-bar .scan-tool {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+}
+html .illustrated-camera .scan-bar h2 { font-size: 17px; color: var(--ink); text-shadow: none; }
+
+/* One caption follows the flip. Keep both steps in the accessibility tree. */
+.illustrated-camera .scan-route {
+  display: grid;
+  grid-template-columns: 39px 64px;
+  margin-top: 10px;
+  gap: 9px;
+}
+.illustrated-camera .scan-route::before,
+.illustrated-camera .scan-route::after {
+  content: "";
+  grid-area: 1 / 1;
+  height: 5px;
+  width: 10px;
+  border-radius: 9px;
+  background: var(--muted);
+  opacity: .25;
+}
+.illustrated-camera .scan-route::before { justify-self: start; }
+.illustrated-camera .scan-route::after { justify-self: end; }
+.illustrated-camera .scan-route:has(li:first-child[aria-current])::before,
+.illustrated-camera .scan-route:has(li:last-child[aria-current])::after {
+  width: 24px;
+  background: var(--accent);
+  opacity: .86;
+}
+html .illustrated-camera .scan-route li {
+  grid-area: 1 / 2;
+  width: auto;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  justify-content: start;
+  opacity: 0;
+}
+.illustrated-camera .scan-route li[aria-current] { opacity: 1; }
+.illustrated-camera .scan-route li::before,
+.illustrated-camera .scan-route li::after,
+.illustrated-camera .scan-route svg { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .illustrated-camera .scan-route::before,
+  .illustrated-camera .scan-route::after {
+    transition: width .42s cubic-bezier(.22,.74,.24,1), opacity .32s, background-color .32s;
+  }
+  .illustrated-camera .scan-route li { transition: opacity .12s, translate .18s ease-out; }
+  .illustrated-camera .scan-route li:first-child:not([aria-current]) { translate: 0 -5px; }
+  .illustrated-camera .scan-route li:last-child:not([aria-current]) { translate: 0 5px; }
+  .illustrated-camera .scan-route li[aria-current] { transition-delay: .13s; }
+}
+html .illustrated-camera .camera-card-frame { width: 76cqw; }
+.illustrated-camera .scan-vin { top: calc(100% + 13px); font-size: 11px; }
+.illustrated-camera .scan-dock {
+  align-self: stretch;
+  padding: 24px 22px 22px;
+  background: var(--paper);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -6px 28px #15273c07, 0 -1px var(--rule);
+  display: grid;
+  align-items: center;
+}
+.illustrated-camera .scan-review {
+  height: 100%;
+  grid-template-rows: 30px 1fr 50px;
+  gap: 14px;
+}
+.illustrated-camera .scan-review-title {
+  font-size: 16px;
+  justify-content: flex-start;
+  color: var(--ink);
+}
+.illustrated-camera .scan-check { width: 20px; height: 20px; }
+.illustrated-camera .scan-plate { align-self: center; width: 86%; height: 62px; }
+.illustrated-camera .scan-details { display: grid; grid-template-columns: 1fr; gap: 0; }
+html .illustrated-camera .scan-details > div {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.illustrated-camera .scan-details > div + div { border-top: 1px solid var(--rule); }
+html .illustrated-camera .scan-details dt { font-size: 14px; color: var(--muted); }
+.illustrated-camera .scan-details strong { font-weight: 700; font-size: 15px; color: var(--ink); }
+.illustrated-camera .scan-details strong svg { display: none; }
+.illustrated-camera .scan-actions { gap: 12px; }
+.illustrated-camera .scan-actions .scan-tool {
+  width: 50px;
+  height: 50px;
+  background: var(--canvas);
+  color: var(--muted);
+  border: none;
+}
+.illustrated-camera .scan-actions .scan-cta { min-height: 50px; font-size: 15px; }
+.illustrated-camera .scan-instructions { color: var(--muted); }
+
+/* One continuous sweep per face, even when the demo switches detection states. */
+@media (prefers-reduced-motion: no-preference) {
+  .illustrated-camera .camera-card-frame .scan-beam::before {
+    background: linear-gradient(transparent, #107c751f);
+    border-color: #108979;
+    box-shadow: 0 2px 6px #10897933;
+    animation: preview-sweep .83s .30s cubic-bezier(.36,0,.54,1) both;
+  }
+  /* Frame both features in the card's 160 × 100 drawing coordinates. */
+  .illustrated-camera {
+    --focus-box: 65% 5% 7% 40%;
+    --focus-offset: -2% -4%;
+    --focus-ease: cubic-bezier(.22,.74,.24,1);
+  }
+  .illustrated-camera:has(.scan-route li:last-child[aria-current]) {
+    --focus-box: 34% 68% 28% 8%;
+    --focus-offset: 4% 0%;
+  }
+  .illustrated-camera .camera-card-frame {
+    transition: translate .46s var(--focus-ease), scale .46s var(--focus-ease);
+  }
+  .illustrated-camera .scan-window {
+    transition: inset .42s var(--focus-ease), border-radius .42s var(--focus-ease),
+      background-color .32s ease, box-shadow .32s ease;
+  }
+  .illustrated-camera .scan-window > i {
+    transition: width .42s var(--focus-ease), border-color .25s ease;
+  }
+  .illustrated-camera:is([data-stage=checking],[data-stage=reading],[data-stage=review]) .camera-card-frame {
+    scale: 1.09;
+    translate: var(--focus-offset);
+  }
+  html .illustrated-camera:is([data-stage=checking],[data-stage=reading],[data-stage=review]) .scan-window {
+    inset: var(--focus-box);
+    border-radius: 10px;
+    background-color: #ffffff10;
+    box-shadow: 0 0 0 1px #087c6233, 0 0 16px #087c621c;
+    --arm: 12px;
+    --thickness: 2px;
+  }
+  .illustrated-camera .scan-plate {
+    animation: preview-plate .43s var(--focus-ease) both;
+  }
+  .illustrated-camera .scan-meter circle {
+    animation: preview-progress 1.5s ease-in-out both;
+  }
+  .illustrated-camera .scan-window > i,
+  .illustrated-camera .scan-plate b,
+  .illustrated-camera .scan-check,
+  .illustrated-camera .scan-check::after { animation: none; }
+  .illustrated-camera .scan-check::after { display: none; }
+  .illustrated-camera .scan-meter svg:last-child,
+  .illustrated-camera .scan-copy { display: none; }
+  .illustrated-camera .scan-meter { width: 40px; color: var(--accent); }
+  .illustrated-camera .scan-instructions::after {
+    content: "در حال اسکن روی کارت";
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .illustrated-camera:has(.scan-route li:last-child[aria-current]) .scan-instructions::after {
+    content: "در حال اسکن پشت کارت";
+  }
+  .illustrated-camera :is(.scan-review, .scan-instructions) {
+    animation: preview-enter .32s ease-out both;
+  }
+  .illustrated-camera .scan-details strong {
+    animation: preview-enter .24s ease-out both;
+  }
+}
+@keyframes preview-progress {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes preview-enter {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@keyframes preview-sweep {
+  from { transform: translateY(-100%); opacity: 0; }
+  14%, 85% { opacity: 1; }
+  to { transform: translateY(178%); opacity: 0; }
+}
+@keyframes preview-plate {
+  from { transform: translate(10%, -22px) scale(.8); opacity: 0; }
+}
