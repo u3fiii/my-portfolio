@@ -347,11 +347,32 @@ function Walkthrough({ method }) {
   useLayoutEffect(()=>{
     setCue(0);
     if(reduced) return;
-    const context=gsap.context(()=>{
-      film.current=makeFilm(root.current,method,setCue);
-    },root);
+    const stage=root.current;
+    // The phone can mount under a hidden ancestor. Wait for layout before
+    // capturing the fixed endpoints used by both motion paths and ripples.
+    let context;
+    let geometry;
+    function measure() {
+      if (!stage.clientWidth || !stage.clientHeight) return;
+      const targets=Array.from(stage.querySelectorAll("[data-target]"));
+      if (targets.some(el=>!el.offsetWidth || !el.offsetHeight)) return;
+      const next=JSON.stringify([stage.clientWidth,stage.clientHeight,
+        ...targets.map(el=>targetPoint(el,stage))]);
+      if (geometry===next) return;
+      geometry=next;
+      const progress=film.current?.progress() ?? 0;
+      context?.revert();
+      context=gsap.context(()=>{
+        film.current=makeFilm(stage,method,setCue);
+        if (progress) film.current.progress(progress,true);
+      },stage);
+    }
+    const observer=new ResizeObserver(measure);
+    observer.observe(stage);
+    stage.querySelectorAll(".dg-panel,[data-target]").forEach(el=>observer.observe(el));
     return ()=>{
-      context.revert();
+      observer.disconnect();
+      context?.revert();
       film.current=null;
     };
   },[method,reduced]);
