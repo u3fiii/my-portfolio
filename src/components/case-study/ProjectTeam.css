@@ -100,6 +100,7 @@
 }
 
 .cs-project-details .cs-fact-card,
+.cs-project-details .cs-facts:has(+ .cs-project-team) .cs-fact-card,
 html.dark .cs-project-details .cs-fact-card,
 .cs-project-details .cs-fact-card:hover,
 html.dark .cs-project-details .cs-fact-card:hover {
