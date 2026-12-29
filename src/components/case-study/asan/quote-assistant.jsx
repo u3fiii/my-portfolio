@@ -168,7 +168,7 @@ function Chat({ quotes, coverage, messages, setMessages, showQuote, onClose }) {
 }
 
 // Only count time on the visible list. The portfolio preloads neighbouring phones.
-function FloatingTrigger({ active, resume }) {
+function FloatingTrigger({ active, resume, triggerRef }) {
   const [visible, setVisible] = useState(false);
   const anchor = useRef(null);
   useEffect(() => {
@@ -192,7 +192,9 @@ function FloatingTrigger({ active, resume }) {
     };
   }, [active, visible]);
   return <div ref={anchor} className="asa-dock">
-    {visible && <Dialog.Trigger className="asa-trigger" aria-label={resume ? 'ادامهٔ گفت‌وگو با آسا' : 'از آسا بپرس'}>
+    {visible && <Dialog.Trigger ref={triggerRef} className="asa-trigger"
+      onBlur={event => { delete event.currentTarget.dataset.restored; }}
+      aria-label={resume ? 'ادامهٔ گفت‌وگو با آسا' : 'از آسا بپرس'}>
       <Asa/>
     </Dialog.Trigger>}
   </div>;
@@ -207,6 +209,7 @@ export function QuoteAssistant({ active, preview, contextKey, quotes, coverage }
   });
   const still = useReducedMotion();
   const target = useRef(null);
+  const triggerRef = useRef(null);
   // Invalidate stale answers without remounting the entry button on each price change.
   const previousContext = useRef(contextKey);
   useEffect(() => {
@@ -220,13 +223,17 @@ export function QuoteAssistant({ active, preview, contextKey, quotes, coverage }
     }
     setOpen(next);
   }}>
-    <FloatingTrigger active={active} resume={messages.length > 0}/>
+    <FloatingTrigger active={active} triggerRef={triggerRef} resume={messages.length > 0}/>
     <Dialog.Portal>
       <Dialog.Overlay className="asa-overlay" />
       <Chat quotes={quotes} coverage={coverage} messages={messages} setMessages={setMessages}
         showQuote={id => { target.current = id; setOpen(false); }}
         onClose={event => {
-          if (!target.current) return;
+          if (!target.current) {
+            // Let Radix restore focus without highlighting the launcher until the next Tab.
+            if (triggerRef.current) triggerRef.current.dataset.restored = '';
+            return;
+          }
           const card = document.getElementById('quote-' + target.current);
           target.current = null;
           if (!card) return;

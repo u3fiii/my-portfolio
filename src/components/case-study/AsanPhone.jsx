@@ -188,9 +188,8 @@ function Phone({ scene, label, width, guide, onInteract, onSwipe, onZoom, onRead
     const wheel = event => {
       // The enlarged phone handles its own scrolling, including nested lists.
       if (frame.closest('.mockup-zoom__overlay[open]')) return;
-      // Scroll long insurer details and checkout inside the phone until they reach an edge.
-      const scroller = event.target.closest?.(".asa-log, .address-fields, .address-results, .checkout-scroll, .sheet")
-        || (doc.querySelector(".insurer-profile") && doc.scrollingElement);
+      // Scroll the current tab inside the phone, then hand the wheel back to the article.
+      const scroller = event.target.closest?.(".asa-log, .address-fields, .address-results, .checkout-scroll, .sheet, .insurer-scroll");
       if (scroller && (event.deltaY > 0
         ? scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1
         : event.deltaY < 0 && scroller.scrollTop > 0)) {

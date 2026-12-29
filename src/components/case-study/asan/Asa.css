@@ -1,3 +1,13 @@
+/* Dialog focus returns to this floating control. Show a soft halo for keyboard
+   navigation, without a rectangular browser outline after a dismissal. */
+.asa-dock .asa-trigger { border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.asa-dock .asa-trigger:focus-visible { outline: none; }
+.asa-dock .asa-trigger:focus-visible:not([data-restored]) .asa {
+  filter: drop-shadow(0 0 3px #3067db);
+}
+.theme-dark .asa-dock .asa-trigger:focus-visible:not([data-restored]) .asa {
+  filter: hue-rotate(180deg) invert(1) drop-shadow(0 0 3px #3067db);
+}
 .asa { width:36px; height:36px; flex:none; overflow:visible; transform-origin:50% 90%; }
 .asa-head { transform-origin:40px 72px; }
 .asa-eyes { transform-origin:40px 40px; }

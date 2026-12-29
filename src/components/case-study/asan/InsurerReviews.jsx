@@ -50,7 +50,7 @@ export function Reviews({ offer }) {
   const sorted = sort === 'new' ? rows : [...rows].sort((a,b) =>
     sort === 'high' ? b.rating - a.rating : a.rating - b.rating);
   return <div className="insurer-reviews">
-    <div className="review-heading"><h2>امتیازها از ۵</h2><small>امتیازها و نظرات نمونه‌اند</small></div>
+    <div className="review-heading"><h2>امتیاز از ۵</h2><small>داده‌های نمونه</small></div>
     <dl className="review-chart">
       {criteria.map((label, i) => <div key={label}>
         <dt>{label}</dt>
@@ -59,7 +59,7 @@ export function Reviews({ offer }) {
       </div>)}
     </dl>
     <div className="review-heading">
-      <h2>نظرها ({number.format(rows.length)})</h2>
+      <h2>{number.format(rows.length)} نظر</h2>
       <label className="review-sort"><ArrowDownUp size={14} aria-hidden/>
         <select value={sort} aria-label="ترتیب نظرها" onChange={event => setSort(event.target.value)}>
           <option value="new">جدیدترین</option>
