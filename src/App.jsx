@@ -65,6 +65,10 @@ export default function App() {
             />
             <Route
               path="/case-studies/bitpin-motion"
+              element={<Navigate to={workDetailPath("bitpin-motion")} replace />}
+            />
+            <Route
+              path={workDetailPath("bitpin-motion")}
               element={<ArticleBitpinMotion />}
             />
             <Route

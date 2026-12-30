@@ -40,7 +40,6 @@ export default function WorkCard({
   href,
   external,
   image,
-  Thumbnail,
   imageSrcSet,
   imageSizes,
   comingSoon = false,
@@ -53,9 +52,9 @@ export default function WorkCard({
   const content = (
     <>
       <div
-        className={`relative w-full shrink-0 ${Thumbnail ? "" : "overflow-hidden rounded-xl bg-[color:var(--color-background-secondary)]"} ${imageClassName}`}
+        className={`relative w-full shrink-0 overflow-hidden rounded-xl bg-[color:var(--color-background-secondary)] ${imageClassName}`}
       >
-        {Thumbnail ? <Thumbnail /> : image ? (
+        {image ? (
           <img
             src={image}
             srcSet={imageSrcSet}
@@ -63,7 +62,7 @@ export default function WorkCard({
             alt=""
             loading="lazy"
             decoding="async"
-            className={`h-full w-full object-cover transition-transform duration-3000 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100 ${comingSoon ? "grayscale opacity-65" : ""}`}
+            className="h-full w-full object-cover transition-transform duration-3000 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[color:var(--color-text-tertiary)]">
@@ -76,16 +75,11 @@ export default function WorkCard({
             </span>
           </div>
         )}
-        {comingSoon && (
-          <span className="absolute right-2 top-2 rounded-full bg-zinc-900/90 px-2 py-0.5 font-['DM_Sans',ui-sans-serif,sans-serif] text-[9px] lg:text-[10px] font-semibold uppercase tracking-[0.08em] text-white">
-            Coming soon
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col px-2 pb-2 pt-3 lg:px-2.5">
         <p
-          className="mb-1 text-[9px] text-[color:var(--color-text-tertiary)] lg:text-[10px]"
+          className="mb-1 flex items-center justify-between gap-1 text-[9px] text-[color:var(--color-text-tertiary)] lg:text-[10px]"
           style={{
             fontFamily: FONT_UI,
             fontWeight: 500,
@@ -94,6 +88,11 @@ export default function WorkCard({
           }}
         >
           {tag}
+          {comingSoon && (
+            <span className="rounded-full bg-zinc-100 px-1.5 text-[9px] font-semibold tracking-[0.06em] text-zinc-600">
+              Coming soon
+            </span>
+          )}
         </p>
         <h3
           title={title}

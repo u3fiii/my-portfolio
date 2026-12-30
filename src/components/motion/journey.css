@@ -1,0 +1,59 @@
+.motion-journey {
+  .paper-arrival {
+    animation:
+      paper-arrive 580ms cubic-bezier(.2, .8, .26, 1) var(--lift-delay) backwards,
+      paper-fade-in 280ms ease-out var(--lift-delay) backwards;
+  }
+  .paper-arrival.world { --lift-delay: 0ms; }
+  .paper-arrival.ticket { --lift-delay: 95ms; }
+  .paper-arrival.passport { --lift-delay: 180ms; }
+  .paper-aircraft { --lift-delay: 40ms; --entry-x: -42px; --entry-y: 30px; }
+
+  .paper-type {
+    transform-box: fill-box;
+    animation: paper-type-in 390ms steps(13, end) var(--lift-delay) backwards;
+  }
+  .paper-detail {
+    --detail-delay: calc(var(--lift-delay) + var(--after-lift, 0ms));
+    animation: var(--detail-motion, paper-detail-in) var(--detail-duration, 210ms)
+      cubic-bezier(.2, .75, .28, 1) var(--detail-delay) backwards;
+  }
+  .paper-seal, .paper-code, .paper-glint, .paper-title, .paper-barcode {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .paper-seal { --detail-motion: paper-stamp; --detail-duration: 290ms; }
+  .paper-title { --detail-motion: paper-title-in; --detail-duration: 250ms; }
+  .paper-city { --detail-motion: paper-fade-in; --detail-duration: 165ms; }
+  .paper-code { --detail-motion: paper-code-in; --detail-duration: 235ms; }
+  .paper-glint { --detail-motion: paper-code-in; --detail-duration: 280ms; }
+  .paper-route { --detail-motion: paper-draw; --detail-duration: 160ms; stroke-dasharray: 1; }
+  .paper-barcode { --detail-motion: paper-print; --detail-duration: 325ms; }
+  .paper-glints { animation: paper-detail-in 400ms ease-out 560ms backwards; }
+
+  :is(.paper-arrival, .paper-detail, .paper-type, .paper-glints) { animation-play-state: paused; }
+}
+
+@keyframes paper-arrive {
+  from { transform: translate(var(--entry-x, 0px), var(--entry-y, 36px)); }
+  to { transform: none; }
+}
+@keyframes paper-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes paper-detail-in { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes paper-stamp {
+  0% { opacity: 0; transform: scale(1.17); }
+  55% { opacity: 1; transform: scale(.97); }
+  100% { transform: scale(1); }
+}
+@keyframes paper-code-in {
+  0% { opacity: 0; transform: translateY(5px) scale(.92); }
+  72% { opacity: 1; transform: translateY(-.7px) scale(1.02); }
+  100% { transform: none; }
+}
+@keyframes paper-type-in { from { clip-path: inset(-.12em 100% -.12em 0); } to { clip-path: inset(-.12em -.07em -.12em 0); } }
+@keyframes paper-title-in {
+  from { clip-path: inset(100% -.07em -.12em 0); transform: translateY(4px); }
+  to { clip-path: inset(-.12em -.07em -.12em 0); transform: none; }
+}
+@keyframes paper-print { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes paper-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

@@ -1,4 +1,5 @@
 import { workDetailPath } from "../routes/paths.js";
+import { uiThumbnail } from "./uiCovers.js";
 
 /** Homepage work grid — single source for Projects section and related links. */
 export const WORK_CARDS = [
@@ -12,7 +13,7 @@ export const WORK_CARDS = [
     href: workDetailPath("price-signal"),
     external: false,
     comingSoon: false,
-    image: "/images/work/scenes/price-signal.webp",
+    ...uiThumbnail("price"),
   },
   {
     id: "bitpin-deposit",
@@ -24,8 +25,7 @@ export const WORK_CARDS = [
     href: workDetailPath("bitpin-deposit"),
     external: false,
     comingSoon: false,
-    image: "/images/work/scenes/deposit-flow.webp",
-    imageSrcSet: "/images/work/scenes/deposit-flow-384.webp 384w, /images/work/scenes/deposit-flow.webp 768w",
+    ...uiThumbnail("deposit"),
   },
   {
     id: "pindo-secure-purchase",
@@ -37,21 +37,19 @@ export const WORK_CARDS = [
     href: workDetailPath("pindo-secure-purchase"),
     external: false,
     comingSoon: false,
-    image: "/images/work/scenes/secure-purchase.webp",
-    imageSrcSet: "/images/work/scenes/secure-purchase-384.webp 384w, /images/work/scenes/secure-purchase.webp 768w",
+    ...uiThumbnail("purchase"),
   },
   {
     id: "bitpin-motion",
     filter: "article",
-    tag: "Article · Bitpin",
-    title: "Motion Loops",
+    tag: "Article · Motion design",
+    title: "Motion in the Interface",
     description:
-      "Product and campaign motion loops I designed at Bitpin — hero, splash, banners, and seasonal identity.",
+      "Explore my animations for Edunigo and Bitpin, from illustrated Lottie loops to logo reveals and app launches.",
     href: workDetailPath("bitpin-motion"),
     external: false,
     comingSoon: false,
-    image: "/images/work/scenes/motion-loops.webp",
-    imageSrcSet: "/images/work/scenes/motion-loops-384.webp 384w, /images/work/scenes/motion-loops.webp 768w",
+    ...uiThumbnail("motion"),
   },
   {
     id: "wander",
@@ -85,8 +83,7 @@ export const WORK_CARDS = [
     href: "#",
     external: true,
     comingSoon: true,
-    image: "/images/work/scenes/low-trust.webp",
-    imageSrcSet: "/images/work/scenes/low-trust-384.webp 384w, /images/work/scenes/low-trust.webp 768w",
+    ...uiThumbnail("trust"),
   },
   {
     id: "verified-listings",
@@ -98,8 +95,7 @@ export const WORK_CARDS = [
     href: "#",
     external: true,
     comingSoon: true,
-    image: "/images/work/scenes/verified-listings.webp",
-    imageSrcSet: "/images/work/scenes/verified-listings-384.webp 384w, /images/work/scenes/verified-listings.webp 768w",
+    ...uiThumbnail("verified"),
   },
 
 ];

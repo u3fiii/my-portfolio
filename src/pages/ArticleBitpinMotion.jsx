@@ -1,242 +1,144 @@
-import { useEffect, useRef } from "react";
-import { useInView } from "framer-motion";
-import CaseStudyLayout, { Chapter, P } from "../components/case-study/CaseStudyLayout.jsx";
+import { useState } from "react";
+import CaseStudyLayout, { Chapter, P } from "../components/case-study/CaseStudyLayout";
+import { Destination } from "../components/motion/Destination";
+import { Player } from "../components/motion/MotionPlayer";
+import "./motion-design.css";
 
-const HERO_PIECES = [
-  {
-    id: "hero",
-    title: "Hero motion",
-    body: "A looping hero for Bitpin's marketing pages. It had to feel premium without making the page slow.",
-    src: "/videos/bitpin-motion/hero.mp4",
-    aspectRatio: "1280 / 826",
-  },
-  {
-    id: "feature-loop",
-    title: "Feature loop",
-    body: "A second idea for the website hero: a short loop about a product feature, small enough to sit next to text.",
-    src: "/videos/bitpin-motion/feature-loop.mp4",
-    aspectRatio: "1440 / 900",
-  },
-];
+const illustrations = [
+  ["find-a-course", "Course search", "The front card slides away just long enough to reveal the next course."],
+  ["check-eligibility", "Eligibility", "The pointer leads the eye to Apply. The figures change just after the click."],
+  ["get-admitted", "Admission", "The files lift and settle in sequence. One checkmark lands at a time."],
+  ["accept-offer", "Offer acceptance", "The weight of the coins makes the little button feel solid."],
+  ["complete-enrolment", "Enrolment", "The ribbons keep moving after the cap has turned."],
+  ["budget", "Budgeting", "The display changes with each key press. The receipt gives the numbers a home."],
+  ["payments", "Payments", "A coin turns edge-on and catches the light as it spins."],
+  ["visa", "Visa documents", "The loose papers move around a steady passport."],
+  ["housing", "Housing", "The keys pivot around the ring, like a set swinging from a finger."],
+  ["travel", "Travel", "The ticket trails the suitcase. A few speed lines give the wheels a direction."],
+  ["agent", "Agents", "A single puzzle piece rotates to show the depth of its edges."],
+  ["institutions", "Institutions", "The pieces come together around the star in the middle."],
+].map(([id, title, note]) => ({ id, title, note, path: `/motion/edunigo/${id}.json` }));
 
-const MOBILE_PIECES = [
-  {
-    id: "app-banner",
-    title: "App download banner",
-    src: "/videos/bitpin-motion/app-banner.mp4",
-  },
-  {
-    id: "enquiry",
-    title: "Enquiry animation",
-    src: "/videos/bitpin-motion/enquiry.mp4",
-  },
-];
+const films = [
+  ["hero", "Homepage reveal", "Web", "wide"],
+  ["feature-loop", "Market map", "Web", "wide"],
+  ["app-banner", "App download", "Mobile", "portrait"],
+  ["enquiry", "Account enquiry", "Mobile", "portrait"],
+  ["splash", "Short splash", "Mobile", "portrait"],
+  ["splash-comp", "Offline screen", "Mobile", "portrait"],
+  ["btc-campaign", "Bitcoin campaign", "Campaign", "square"],
+  ["nowruz-logo", "Nowruz greeting", "Campaign", "square"],
+].map(([id, title, group, shape]) => ({ id, title, group, shape, videoId: id }));
 
-const CAMPAIGN_PIECES = [
-  {
-    id: "btc-campaign",
-    title: "BTC campaign",
-    src: "/videos/bitpin-motion/btc-campaign.mp4",
-  },
-  {
-    id: "nowruz",
-    title: "Nowruz logomotion",
-    src: "/videos/bitpin-motion/nowruz-logo.mp4",
-  },
-];
-
-const SPLASH_PIECES = [
-  {
-    id: "splash",
-    title: "Splash",
-    src: "/videos/bitpin-motion/splash.mp4",
-    startOffset: 0,
-  },
-  {
-    id: "splash-full",
-    title: "Splash full",
-    src: "/videos/bitpin-motion/splash-full.mp4",
-    startOffset: 1.4,
-  },
-  {
-    id: "offline",
-    title: "No connection",
-    src: "/videos/bitpin-motion/splash-comp.mp4",
-    startOffset: 0,
-  },
-];
-
-function ViewportVideo({ src, title, className, startOffset = 0 }) {
-  const videoRef = useRef(null);
-  const requested = useInView(videoRef, { margin: "240px 0px", once: true });
-  const visible = useInView(videoRef);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!requested || !video) return;
-
-    const syncPlayback = () => {
-      if (visible && !document.hidden) video.play().catch(() => {});
-      else video.pause();
-    };
-    syncPlayback();
-    document.addEventListener("visibilitychange", syncPlayback);
-    return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [requested, visible]);
-
+function Illustrations() {
+  const [clip, select] = useState(illustrations[0]);
   return (
-    <video
-      ref={videoRef}
-      src={requested ? src : undefined}
-      title={title}
-      className={className}
-      onLoadedMetadata={startOffset ? (event) => {
-        const video = event.currentTarget;
-        if (Number.isFinite(video.duration) && video.duration > 0) {
-          video.currentTime = startOffset % video.duration;
-        }
-      } : undefined}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-    />
+    <div className="motion-collection case-study__ui">
+      <Player clip={clip} layout="illustration" />
+      <div className="motion-grid" role="group" aria-label="Edunigo illustrations">
+        {illustrations.map(item => (
+          <button key={item.id} type="button" aria-pressed={clip === item}
+            aria-label={item.title} title={item.title} onClick={() => select(item)}>
+            <img data-preserve-background="" src={item.path.replace(".json", ".webp")} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+      <p className="motion-caption" aria-live="polite">
+        <strong>{clip.title}</strong> {clip.note}
+      </p>
+    </div>
   );
 }
 
-function DesktopFrame({ src, title, aspectRatio }) {
+function FilmLibrary() {
+  const [clip, select] = useState(films[0]);
   return (
-    <div className="w-full max-w-[700px] overflow-hidden rounded-[clamp(10px,1.5vw,18px)] bg-[var(--mockup-phone-bezel)] p-[clamp(4px,0.8vw,7px)]">
-      <div className="overflow-hidden rounded-[clamp(6px,1vw,12px)]" style={{ aspectRatio }}>
-        <ViewportVideo src={src} title={title} className="block h-full w-full" />
+    <div className="motion-library case-study__ui">
+      <Player clip={clip} layout={clip.shape} />
+      <div className="motion-index" role="group" aria-label="Bitpin films">
+        {["Web", "Mobile", "Campaign"].map(group => (
+          <div key={group}>
+            <h3>{group}</h3>
+            {films.filter(item => item.group === group).map(item =>
+              <button type="button" key={item.id} aria-pressed={clip === item}
+                onClick={() => select(item)}>{item.title}</button>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-function MobileFrame({ src, title, startOffset, radius = "phone" }) {
-  const softerRadius = radius === "softer";
-  return (
-    <div className={`aspect-[387/824] w-full overflow-hidden bg-[var(--mockup-phone-bezel)] p-[6px] ${softerRadius ? "rounded-[clamp(16px,2.2vw,26px)]" : "rounded-[clamp(20px,2.7vw,32px)]"}`}>
-      <ViewportVideo src={src} title={title} startOffset={startOffset} className={`block h-full w-full object-cover object-top ${softerRadius ? "rounded-[clamp(10px,calc(2.2vw-6px),20px)]" : "rounded-[clamp(14px,calc(2.7vw-6px),26px)]"}`} />
-    </div>
-  );
-}
-
-function SquareFrame({ src, title }) {
-  return (
-    <div className="aspect-square w-full overflow-hidden rounded-[clamp(10px,2vw,18px)]">
-      <ViewportVideo src={src} title={title} className="block h-full w-full object-cover" />
-    </div>
-  );
-}
-
-export default function ArticleBitpinMotion() {
+export default function MotionDesign() {
   return (
     <CaseStudyLayout
       projectHeader={false}
       id="bitpin-motion"
-      eyebrow="Article · Bitpin · 2024"
-      title="Motion at Bitpin: product and campaign loops"
-      deck="Motion pieces I designed and shipped at Bitpin — from splash and hero to campaigns and seasonal identity."
-      role="Motion Design · Bitpin"
-      cover={{
-        src: "/images/work/scenes/motion-loops-1536.webp",
-        srcSet: "/images/work/scenes/motion-loops-384.webp 384w, /images/work/scenes/motion-loops.webp 768w, /images/work/scenes/motion-loops-1536.webp 1536w",
-        alt: "A motion design workstation showing keyframes and a green splash animation on a phone",
-        width: 1536,
-        height: 864,
-      }}
-      meta={[
-        ["Role", "Motion design"],
-        ["Company", "Bitpin"],
-        ["Timeframe", "2023 – 2024 (placeholder)"],
-      ]}
+      eyebrow="Motion design · Edunigo & Bitpin"
+      title="Motion in the interface"
+      deck="A passport stamp, a stack of applications and four trading candles. Here’s how I used timing to give each one a different feel."
+      role="Motion designer"
+      cover={{ node: (
+        <Player clip={{ id: "journey", title: "Edunigo homepage illustration" }} layout="hero">
+          <div className="motion-slate"><span>Edunigo · Homepage</span><span>SVG + CSS</span></div>
+        </Player>
+      ) }}
     >
-      <Chapter title="Motion at Bitpin" nav="Overview">
+      <Chapter title="Putting a trip together" nav="Edunigo">
         <P>
-          Besides product flows, a big part of my work at Bitpin was motion:
-          short loops that carried the brand through the app, the website and
-          seasonal campaigns. Here are a few of them. Some titles and dates are
-          still placeholders.
+          On Edunigo’s homepage, I brought the globe in first, then the boarding pass and passport.
+          The seal lands like a stamp. Slow the animation down and you can see the barcode print
+          across the ticket while the seat number is still coming into view.
         </P>
+        <P>
+          Further down the page, each illustration had a smaller job. I made twelve Lottie loops
+          for the steps of applying, moving abroad and working with Edunigo. Pick a thumbnail to
+          see how each one moves.
+        </P>
+        <Illustrations />
       </Chapter>
-
-      <Chapter title="Website hero" nav="Website hero">
+      <Chapter title="A wave on hover" nav="Interaction">
         <P>
-          Two hero loops for the Bitpin website. Same place on the page, two
-          different ideas.
+          I wanted the destination links to respond to a passing pointer. Each flag stays
+          anchored at the left edge while a ripple travels across it in 680 milliseconds.
+          Hover or tap to try it.
         </P>
-        {HERO_PIECES.map((piece) => (
-          <div key={piece.id} className="flex flex-col gap-3">
-            <p className="case-study__body font-semibold text-zinc-900">{piece.title}</p>
-            <P>{piece.body}</P>
-            <figure className="my-2">
-              <DesktopFrame src={piece.src} title={piece.title} aspectRatio={piece.aspectRatio} />
-            </figure>
-          </div>
-        ))}
-      </Chapter>
-
-      <Chapter title="Motion in the app" nav="In the app">
-        <P>
-          A banner that invites people to download the app, and a small
-          animation that makes support and deposit screens feel alive while
-          people wait.
-        </P>
-        <div className="case-study__ui my-6 grid max-w-[420px] grid-cols-2 gap-8 sm:gap-12">
-          {MOBILE_PIECES.map((piece) => (
-            <figure key={piece.id} className="flex min-w-0 flex-col gap-2">
-              <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
-                {piece.title}
-              </figcaption>
-              <MobileFrame src={piece.src} title={piece.title} radius="softer" />
-            </figure>
-          ))}
+        <div className="motion-destinations case-study__ui" role="group" aria-label="Edunigo destination links">
+          <Destination code="gb" country="United Kingdom" />
+          <Destination code="ca" country="Canada" />
+          <Destination code="de" country="Germany" />
+          <Destination code="nl" country="Netherlands" />
         </div>
       </Chapter>
-
-      <Chapter title="Campaigns and holidays" nav="Campaigns">
+      <Chapter title="A spark in the logo" nav="Logo motion">
         <P>
-          Square loops for campaigns and holidays: a Bitcoin campaign, and an
-          animated logo for Nowruz, the Persian new year.
+          The spark in Edunigo’s logo is a cutout. I animated the edge of the disc so it stretches
+          as the spark leaves and gives a little on its return. That second impact sets off the
+          letters, starting in the middle of the name.
         </P>
-        <div className="case-study__ui my-6 grid max-w-[632px] grid-cols-2 gap-3 sm:gap-8">
-          {CAMPAIGN_PIECES.map((piece) => (
-            <figure key={piece.id} className="flex w-full max-w-[300px] flex-col gap-2">
-              <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
-                {piece.title}
-              </figcaption>
-              <SquareFrame src={piece.src} title={piece.title} />
-            </figure>
-          ))}
-        </div>
+        <Player clip={{ id: "edunigo-logo", title: "Edunigo startup logo" }} layout="logo">
+          <div className="motion-slate"><span>Edunigo · Startup</span><span>SVG + Web Animations</span></div>
+        </Player>
       </Chapter>
-
-      <Chapter title="Opening the app, and going offline" nav="Splash screens">
+      <Chapter title="From a price chart to a logo" nav="Splash screen">
         <P>
-          What people see when the app opens, and the screen they see when
-          there is no internet, with a button to try again. The videos here
-          start at slightly different times, so they don&apos;t all reach the
-          logo together.
+          For Bitpin’s app launch, I split a single bar into four trading candles. They move
+          independently for a moment, line up, then pull together as the screen fills with green.
         </P>
-        <div className="case-study__ui my-6 grid w-full max-w-[600px] grid-cols-3 gap-6 sm:gap-8">
-          {SPLASH_PIECES.map((piece) => (
-            <figure key={piece.id} className="flex min-w-0 flex-col gap-2">
-              <figcaption className="text-center text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
-                {piece.title}
-              </figcaption>
-              <MobileFrame src={piece.src} title={piece.title} startOffset={piece.startOffset} radius="softer" />
-            </figure>
-          ))}
-        </div>
         <P>
-          Together, these screens cover three small but important moments:
-          opening Bitpin, waiting for it to load, and getting disconnected. I
-          kept the transitions focused on the logo and the next useful action,
-          so even a brief pause or an error feels clear and intentional while
-          carrying the same visual identity.
+          I rebuilt the original five-second film in Lottie for this page. Drag the playhead
+          to the two-second mark to compare the reveals. With the timeline in focus, use the left and right arrow keys to step through the transition.
         </P>
+        <Player clip={{ id: "splash-study", title: "Bitpin splash comparison", path: "/motion/bitpin-splash.json", videoId: "splash-full" }} layout="pair" />
+      </Chapter>
+      <Chapter title="How much movement fits?" nav="Bitpin films">
+        <P>
+          Bitpin’s homepage needed room for someone to read the headline. I kept the light low
+          on the horizon and let the map flicker in the margins. For a Bitcoin campaign, the
+          coins and flashes could take the whole frame.
+        </P>
+        <FilmLibrary />
       </Chapter>
     </CaseStudyLayout>
   );

@@ -99,6 +99,14 @@ export default function WorkDetailPage() {
 
           )}
 
+          {item.cover && (
+            <img
+              {...item.cover}
+              sizes="(min-width: 748px) 700px, calc(100vw - 48px)"
+              className="mt-8 w-full rounded-2xl"
+              fetchPriority="high"
+            />
+          )}
         </header>
 
 

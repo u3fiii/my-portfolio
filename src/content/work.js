@@ -1,3 +1,5 @@
+import { uiCover, uiThumbnail } from "./uiCovers.js";
+
 /**
  * All work items: card data + full page content.
  * `id` is used in the URL: /work/{id}
@@ -286,7 +288,7 @@ export const WORK_ITEMS = [
     subtitle:
       "A trust badge that cut scam reports — and why we almost shipped the wrong version",
     tag: "case-study",
-    thumbnail: thumb("Verified Listings"),
+    thumbnail: uiThumbnail("verified").image,
     body: [
       {
         type: "paragraph",
@@ -319,9 +321,9 @@ export const WORK_ITEMS = [
       },
       {
         type: "image",
-        src: img("Verified listing badge on card", 960, 540),
+        src: uiThumbnail("verified").image,
         alt: "Listing card with a verified seller badge",
-        caption: "Badge placement on the listing card and contact sheet.",
+        caption: "A seller verification badge on a camera listing.",
       },
       { type: "heading", text: "What I Learned" },
       {
@@ -459,7 +461,8 @@ export const WORK_ITEMS = [
     title: "The Empty State Problem",
     subtitle: "Most zero-result screens apologize. Better ones give you somewhere to go.",
     tag: "article",
-    thumbnail: thumb("Empty States"),
+    thumbnail: uiThumbnail("empty").image,
+    cover: uiCover("empty", "A search for vintage bikes with no results and a button to clear filters"),
     body: [
       {
         type: "paragraph",
@@ -490,7 +493,8 @@ export const WORK_ITEMS = [
     title: "Design the Default",
     subtitle: "Pre-selection is a design decision with ethics attached",
     tag: "article",
-    thumbnail: thumb("Design the Default"),
+    thumbnail: uiThumbnail("default").image,
+    cover: uiCover("default", "Auto-renew is switched on by default while reminders are switched off"),
     body: [
       {
         type: "paragraph",

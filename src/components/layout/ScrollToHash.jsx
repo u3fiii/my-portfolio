@@ -14,6 +14,8 @@ export default function ScrollToHash() {
     if (!target) return;
 
     if (lenis) {
+      // The lazy home route can replace the skeleton before Lenis measures it.
+      lenis.resize();
       lenis.scrollTo(target);
       return;
     }

@@ -10,7 +10,7 @@ const CASE_STUDY_PATHS = {
   "price-signal": "/case-studies/price-signal",
   "bitpin-deposit": "/case-studies/bitpin-deposit",
   "pindo-secure-purchase": "/case-studies/pindo-secure-purchase",
-  "bitpin-motion": "/case-studies/bitpin-motion",
+  "bitpin-motion": "/case-studies/motion-design",
   "wallgold-bnpl": "/case-studies/wallgold-bnpl",
   wander: "/games/wander",
   mote: "/games/mote",
@@ -20,7 +20,7 @@ export const CASE_STUDY_TITLES = {
   "price-signal": "Price Signal",
   "bitpin-deposit": "Bitpin — Deposit Flow Redesign",
   "pindo-secure-purchase": "Pindo — Secure Purchase",
-  "bitpin-motion": "Bitpin — Motion",
+  "motion-design": "Motion in the Interface",
   "wallgold-bnpl": "WallGold — Gold-Backed BNPL",
 };
 

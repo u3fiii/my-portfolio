@@ -10,6 +10,7 @@ const routes = new Set([
   workDetailPath("asan-insurance"),
   "/case-studies/bitpin-deposit",
   "/case-studies/bitpin-motion",
+  workDetailPath("bitpin-motion"),
   "/case-studies/pindo-secure-purchase",
   "/case-studies/wallgold-bnpl",
   "/games/wander",

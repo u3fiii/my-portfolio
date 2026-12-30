@@ -1,3 +1,4 @@
+import { uiCover } from "../content/uiCovers.js";
 import CaseStudyLayout, { Chapter, P, PullQuote } from "../components/case-study/CaseStudyLayout.jsx";
 import LiveBnplScenes from "../components/wallgold-demo/LiveBnplScenes.jsx";
 import "./CaseStudyWallGoldBnpl.css";
@@ -10,12 +11,7 @@ export default function CaseStudyWallGoldBnpl() {
       title="Turning Gold into a Clearer Way to Pay"
       deck="Designing a four-installment purchase journey across WallGold, Goldpay, and a third-party merchant."
       role="Product & interaction design"
-      cover={{
-        src: "/images/editorial/wallgold-bnpl.jpg",
-        alt: "Four stone steps rise from a gold bar toward a paper shopping bag",
-        width: 1672,
-        height: 941,
-      }}
+      cover={uiCover("gold", "A gold-backed payment plan with the first of four installments highlighted")}
       meta={[
         ["Role", "Product & interaction design"],
         ["Surfaces", "App, checkout and POS"],
