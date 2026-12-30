@@ -8,12 +8,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: arvan-preview
-
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.ARVAN_PREVIEW_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.ARVAN_PREVIEW_SECRET_ACCESS_KEY }}
