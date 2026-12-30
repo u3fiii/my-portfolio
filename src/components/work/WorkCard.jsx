@@ -1,3 +1,6 @@
+import { LockSimple } from "@phosphor-icons/react";
+import IllustratedCover from "./IllustratedCover.jsx";
+import PriceSignalMotion from "./PriceSignalMotion.jsx";
 import { Link } from "react-router-dom";
 
 import { prefetchWork } from "../../routes/pageLoaders.js";
@@ -30,8 +33,7 @@ function IconPhoto({ className }) {
 }
 
 /**
- * Framed card: the cover sits inset in a light frame; an arrow badge slides
- * in on hover. `imageClassName` sizes the cover (defaults to 16:10).
+ * Unpublished work uses a still image and never mounts a hover timeline. `imageClassName` sizes the cover (defaults to 16:10).
  */
 export default function WorkCard({
   tag,
@@ -40,13 +42,14 @@ export default function WorkCard({
   href,
   external,
   image,
+  illustration,
   imageSrcSet,
   imageSizes,
   comingSoon = false,
   imageClassName = "aspect-[16/10]",
 }) {
   const cardClass = comingSoon
-    ? "flex h-full flex-col rounded-2xl border border-zinc-200 bg-[color:var(--color-background-primary)] p-1.5"
+    ? "flex h-full cursor-default flex-col rounded-2xl border border-zinc-200 bg-[color:var(--color-background-primary)] p-1.5"
     : "card-hover-ring group flex h-full flex-col rounded-2xl border border-zinc-200 dark:border-transparent bg-[color:var(--color-background-primary)] p-1.5 no-underline";
 
   const content = (
@@ -54,7 +57,23 @@ export default function WorkCard({
       <div
         className={`relative w-full shrink-0 overflow-hidden rounded-xl bg-[color:var(--color-background-secondary)] ${imageClassName}`}
       >
-        {image ? (
+        {comingSoon ? (
+          <>
+            <img src={image} srcSet={imageSrcSet} sizes={imageSizes} alt="" draggable={false}
+              loading="lazy" decoding="async" className="h-full w-full object-cover opacity-50 grayscale" />
+            <span className="absolute inset-0 grid place-items-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3 py-1.5 text-[12px] font-medium text-white shadow-sm"
+                style={{ fontFamily: FONT_UI }}>
+                <LockSimple size={14} weight="bold" aria-hidden /> Coming soon
+              </span>
+            </span>
+          </>
+        ) : illustration === "price" ? (
+          <PriceSignalMotion image={image} />
+        ) : illustration ? (
+          <IllustratedCover illustration={illustration} src={image} srcSet={imageSrcSet}
+            sizes={imageSizes} alt="" card />
+        ) : image ? (
           <img
             src={image}
             srcSet={imageSrcSet}
@@ -88,15 +107,10 @@ export default function WorkCard({
           }}
         >
           {tag}
-          {comingSoon && (
-            <span className="rounded-full bg-zinc-100 px-1.5 text-[9px] font-semibold tracking-[0.06em] text-zinc-600">
-              Coming soon
-            </span>
-          )}
         </p>
         <h3
           title={title}
-          className="mb-1 line-clamp-1 text-[15px] text-zinc-900 lg:text-[16.5px]"
+          className={`mb-1 line-clamp-1 text-[15px] lg:text-[16.5px] ${comingSoon ? "text-zinc-500" : "text-zinc-900"}`}
           style={{
             fontFamily: FONT_SERIF,
             fontWeight: 600,
@@ -121,7 +135,7 @@ export default function WorkCard({
 
   if (comingSoon) {
     return (
-      <article className={cardClass} aria-label={`${title} — coming soon`}>
+      <article aria-disabled="true" className={cardClass} aria-label={`${title} — coming soon`}>
         {content}
       </article>
     );

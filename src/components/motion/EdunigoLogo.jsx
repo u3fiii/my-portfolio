@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { useCallback, useEffect, useId, useRef } from 'react'
+import { useInView, useReducedMotion } from 'framer-motion'
 
 // Preserve the cutout in the original mark, extending its tail past the disc edge.
 // Each pose traces the same points from the lower tail through the two wings.
@@ -43,7 +44,7 @@ const rimPoses = [
   [1, disc],
 ]
 
-export function animateLogo(logo) {
+function animateLogo(logo) {
   if (!logo.animate) return []
 
   const timing = { duration: 1060, easing: 'linear', fill: 'both' }
@@ -80,12 +81,15 @@ export function animateLogo(logo) {
     const { x, width } = letter.getBBox()
     const distance = Math.abs(x + width / 2 - center)
     const delay = timing.duration * .55 + 95 * distance / (wordmarkWidth / 2)
+    const duration = delay + 320
     return letter.animate([
-      { transform: 'translateY(5px)', opacity: 0, easing: 'cubic-bezier(.18,.72,.23,1)' },
-      { transform: 'translateY(-1.2px)', opacity: 1, offset: .58, easing: 'ease-in-out' },
-      { transform: 'translateY(.3px)', opacity: 1, offset: .81, easing: 'ease-out' },
-      { transform: 'translateY(0)', opacity: 1 },
-    ], { duration: 320, delay, fill: 'backwards' })
+      { transform: 'none', opacity: 1, easing: 'ease-out' },
+      { transform: 'translateY(-1px)', opacity: 0, offset: 180 / duration },
+      { transform: 'translateY(5px)', opacity: 0, offset: delay / duration, easing: 'cubic-bezier(.18,.72,.23,1)' },
+      { transform: 'translateY(-1.2px)', opacity: 1, offset: (delay + 186) / duration, easing: 'ease-in-out' },
+      { transform: 'translateY(.3px)', opacity: 1, offset: (delay + 259) / duration, easing: 'ease-out' },
+      { transform: 'none', opacity: 1 },
+    ], { duration })
   })
   return [discMotion, outgoingShape, incomingShape, outgoingMotion, incomingMotion, ...letters]
 }
@@ -103,8 +107,28 @@ const letterPaths = [
 
 export function EdunigoLogo() {
   const maskId = useId()
+  const logo = useRef(null)
+  const animations = useRef([])
+  const inView = useInView(logo, { once: true, amount: .75 })
+  const reduce = useReducedMotion()
+  const replay = useCallback(() => {
+    if (animations.current.some(a => a.playState === 'running')) return
+    animations.current.forEach(a => a.cancel())
+    animations.current = animateLogo(logo.current)
+  }, [])
+
+  useEffect(() => {
+    if (inView && !reduce) replay()
+    return () => {
+      animations.current.forEach(a => a.cancel())
+      animations.current = []
+    }
+  }, [inView, reduce, replay])
+
   return (
-    <div className="motion-logo">
+    <button className="motion-logo" type="button" ref={logo}
+      aria-label="Replay Edunigo logo animation" title="Replay Edunigo logo animation"
+      onClick={replay}>
       <svg className="startup-logo" viewBox="0 0 28.34 28.34">
         <mask id={maskId} maskUnits="userSpaceOnUse" x="-5" y="-5" width="40" height="40">
           <rect x="-5" y="-5" width="40" height="40" fill="white" />
@@ -116,6 +140,6 @@ export function EdunigoLogo() {
       <svg className="startup-wordmark" viewBox="34 2 80 24">
         {letterPaths.map((d, index) => <path key={index} d={d} />)}
       </svg>
-    </div>
+    </button>
   )
 }

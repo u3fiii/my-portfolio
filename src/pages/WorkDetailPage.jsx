@@ -1,3 +1,4 @@
+import IllustratedCover from "../components/work/IllustratedCover.jsx";
 import { useEffect } from "react";
 
 import { Link, useParams } from "react-router-dom";
@@ -100,10 +101,10 @@ export default function WorkDetailPage() {
           )}
 
           {item.cover && (
-            <img
+            <IllustratedCover
               {...item.cover}
               sizes="(min-width: 748px) 700px, calc(100vw - 48px)"
-              className="mt-8 w-full rounded-2xl"
+              className="mt-8 aspect-video w-full rounded-2xl"
               fetchPriority="high"
             />
           )}

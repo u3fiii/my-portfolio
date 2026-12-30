@@ -1,3 +1,4 @@
+import IllustratedCover from "../work/IllustratedCover.jsx";
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { Info } from "@phosphor-icons/react";
@@ -56,7 +57,7 @@ function ChapterNav({ articleRef, coverRef }) {
     );
     sections.forEach((el) => observer.observe(el));
 
-    const cover = coverRef.current;
+    const cover = coverRef.current ?? article.querySelector("header");
     const coverObserver = new IntersectionObserver(([entry]) =>
       setVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
     );
@@ -141,6 +142,18 @@ export default function CaseStudyLayout({
   const [minutes, setMinutes] = useState(null);
 
   useEffect(() => {
+    const chapter = document.getElementById(window.location.hash.slice(1));
+    if (chapter?.hasAttribute("data-chapter") && articleRef.current?.contains(chapter)) {
+      const frame = requestAnimationFrame(() => {
+        if (lenis) {
+          lenis.resize();
+          lenis.scrollTo(chapter, { immediate: true, offset: -96 });
+        } else {
+          window.scrollBy(0, chapter.getBoundingClientRect().top - 96);
+        }
+      });
+      return () => cancelAnimationFrame(frame);
+    }
     if (lenis) lenis.scrollTo(0, { immediate: true });
     else window.scrollTo(0, 0);
   }, [lenis]);
@@ -247,22 +260,27 @@ export default function CaseStudyLayout({
 
           {!projectHeader && byline}
 
-          <figure
-            ref={coverRef}
-            className={`cs-cover case-study__ui detail-reveal detail-reveal--image mt-10 ${cover.node ? "" : "overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100"}`}
-          >
-            {cover.node ?? <img
-              src={cover.src}
-              srcSet={cover.srcSet}
-              sizes={cover.srcSet ? "(min-width: 888px) 840px, calc(100vw - 48px)" : undefined}
-              alt={cover.alt}
-              width={cover.width}
-              height={cover.height}
-              decoding="async"
-              fetchPriority="high"
-              className="ambient-cover-zoom block aspect-[2/1] w-full object-cover"
-            />}
-          </figure>
+          {cover && (
+            <figure
+              ref={coverRef}
+              className={`cs-cover case-study__ui detail-reveal detail-reveal--image mt-10 ${cover.node ? "" : "overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100"}`}
+            >
+              {cover.node ?? (cover.illustration ? (
+                <IllustratedCover {...cover} sizes="(min-width: 888px) 840px, calc(100vw - 48px)"
+                  className="aspect-[2/1] w-full" fetchPriority="high" />
+              ) : <img
+                src={cover.src}
+                srcSet={cover.srcSet}
+                sizes={cover.srcSet ? "(min-width: 888px) 840px, calc(100vw - 48px)" : undefined}
+                alt={cover.alt}
+                width={cover.width}
+                height={cover.height}
+                decoding="async"
+                fetchPriority="high"
+                className="ambient-cover-zoom block aspect-[2/1] w-full object-cover"
+              />)}
+            </figure>
+          )}
 
           {(projectFacts.length > 0 || hasProjectTeam(id)) && (
             <div className={projectHeader ? "cs-project-details" : "mt-8"}>{projectDetails}</div>
