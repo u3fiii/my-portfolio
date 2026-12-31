@@ -1,683 +1,882 @@
-/**
- * Sheypoor screens rebuilt in code (RTL, Vazirmatn) so the case study can
- * animate them. Car photos are cropped from the original feed screenshot.
- */
 import {
-  ArrowLeft,
-  ArrowRight,
-  CaretDown as Caret,
-  ChatCircle,
-  Faders,
-  Heart,
-  House,
-  MagnifyingGlass,
-  Plus,
-  User,
-  Bell,
-  Camera,
-  CaretDown,
-  ChatCircleDots,
-  MapPin,
-  Megaphone,
-  PlusSquare,
-  SlidersHorizontal,
-  Star,
-  UserCircle,
-  XCircle,
+  CalendarBlank, Gauge, Drop, GearSix, GasPump, Wallet, ShieldCheck, Flag, Copy, Check, ArrowRight, ArrowUp, BookmarkSimple, CameraPlus, X, CaretDown as Caret, CaretLeft, ChatCircleDots, House, Plus, User,
+  MagnifyingGlass, MapPin, Phone, XCircle, CheckCircle, Image as ImageIcon,
 } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { createPortal } from "react-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { RippleButton, RippleButtonRipples } from "@animate-ui/react/primitives/buttons/ripple";
 import { StatusBar } from "./PhoneFrame.jsx";
-import CarModel3D from "../case-study/CarModel3D.jsx";
-import { useEffect, useRef, useState } from "react";
-import { Screen, useDragScroll } from "./interaction.jsx";
+import peugeot from "../../assets/illustrations/price-signal-206.webp";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Screen } from "./interaction.jsx";
 import "./sheypoor.css";
 
-// Sheypoor brand blue.
-const BLUE = "#2481ED";
+const faNumber = new Intl.NumberFormat("fa-IR");
+const faYear = new Intl.NumberFormat("fa-IR", { useGrouping: false });
 
 /** Price tags: label + colours, per variant. */
 export const TAGS = {
-  fairBlue: { text: "Fair price", bg: "var(--sp-blue-tint)", fg: "var(--sp-blue-ink)" },
-  fair: { text: "Fair price", bg: "var(--sp-green-tint)", fg: "var(--sp-green-ink)" },
-  high: { text: "High price", bg: "var(--sp-amber-tint)", fg: "var(--sp-amber-ink)" },
-  veryHigh: { text: "Too high", bg: "var(--sp-red-tint)", fg: "var(--sp-red-ink)" },
-  great: { text: "Good deal", bg: "var(--sp-green-tint)", fg: "var(--sp-green-ink)" },
+  fairBlue: { text: "منصفانه", hint: "قیمت این آگهی در محدودهٔ قیمت خودروهای مشابه است.", bg: "var(--sp-blue-tint)", fg: "var(--sp-blue-ink)" },
+  fair: { text: "منصفانه", hint: "قیمت این آگهی در محدودهٔ قیمت خودروهای مشابه است.", bg: "var(--sp-green-tint)", fg: "var(--sp-green-ink)" },
+  high: { text: "بالاتر از بازار", hint: "قیمت این آگهی بالاتر از بیشتر خودروهای مشابه است.", bg: "var(--sp-amber-tint)", fg: "var(--sp-amber-ink)" },
+  veryHigh: { text: "خیلی بالا", hint: "این قیمت با قیمت خودروهای مشابه فاصلهٔ زیادی دارد.", bg: "var(--sp-red-tint)", fg: "var(--sp-red-ink)" },
+  great: { text: "زیر قیمت بازار", hint: "این خودرو از بیشتر خودروهای مشابه ارزان‌تر است.", bg: "var(--sp-green-tint)", fg: "var(--sp-green-ink)" },
 };
 
-const LISTINGS = [
-  { id: "pride", title: "Peugeot 207 · 2019", price: "150,000,000" },
-  { id: "tip5", title: "Peugeot 206 · 2014", price: "150,000,000" },
-  { id: "dena", title: "Dena Turbo · 2020", price: "180,000,000" },
-  { id: "tiba", title: "Tiba 2 · 2019", price: "150,000,000" },
-  { id: "pride2", title: "Pride 111 · 2011", price: "110,000,000" },
-  { id: "tip5b", title: "Peugeot 206 SD · 2017", price: "220,000,000" },
-  { id: "denab", title: "Dena Plus Turbo · 2021", price: "450,000,000" },
-  { id: "tibab", title: "Tiba Sedan · 2015", price: "130,000,000" },
-  { id: "samand", title: "Samand LX · 2016", price: "240,000,000" },
-  { id: "pars", title: "Peugeot Pars · 2018", price: "310,000,000" },
-  { id: "quick", title: "Quick R · 2022", price: "390,000,000" },
-  { id: "rira", title: "Rira · 2020", price: "260,000,000" },
-  { id: "saina", title: "Saina S · 2021", price: "280,000,000" },
-  { id: "kia", title: "Kia Pride · 2008", price: "95,000,000" },
-];
-
-/** Low-poly cars the listings pick from at random (all CC BY 4.0, scailman). */
-const CAR_MODELS = [
-  "/models/low-poly-car/model.glb",
-  "/models/lowpoly-sedan/model.glb",
-  "/models/generic-sedan/model.glb",
-];
-
-/** Body colours handed out to listings in order, so neighbours never match. */
-const PAINTS = [
-  "#F4F4F2", // ivory
-  "#A9B8C4", // powder blue
-  "#E8A598", // dusty salmon
-  "#E9D8A6", // butter
-  "#8FB8A6", // sage
-  "#C0392B", // tomato
-  "#7D9CC4", // cornflower
-  "#D9C2D6", // lilac
-];
-
-/** Mounts its child only while the element is on screen, so WebGL contexts stay few. */
-function useOnScreen() {
-  const ref = useRef(null);
-  const [onScreen, setOnScreen] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
-    io.observe(node);
-    return () => io.disconnect();
-  }, []);
-  return [ref, onScreen];
+function photosFor(count) {
+  const photos = Array.from({ length: count }, (_, id) => ({ id }));
+  return { photos, cover: 0, photo: photos[0] };
 }
 
-function Tag({ tag, show, delay = 0, full = false }) {
+const LISTINGS = [
+  ["پژو ۲۰۷", "۱۳۹۸", 150, 85000, "تهران", 0, "p207white", 3, "پاسداران", "۱ ساعت پیش"],
+  ["پژو ۲۰۶ تیپ ۵", "۱۳۹۳", 150, 112000, "تهران", 0, "p206black", 2, "صادقیه", "۲ روز پیش"],
+  ["دنا پلاس", "۱۳۹۹", 180, 64000, "تهران", 1, "dena", 3, "جنت‌آباد", "۲ روز پیش"],
+  ["تیبا", "۱۳۹۳", 150, 72000, "تهران", 1, "tiba", 1, "ونک", "۳ روز پیش"],
+  ["پراید ۱۱۱", "۱۳۹۰", 110, 142000, "کرج", 0, "prideblue", 2, "گوهردشت", "۴ روز پیش"],
+  ["پژو ۲۰۶ اتوماتیک", "۱۳۹۶", 220, 91000, "کرج", 0, "p206auto", 2, "عظیمیه", "۵ روز پیش"],
+  ["دنا پلاس توربو", "۱۳۹۹", 450, 48000, "تهران", 1, "denablack", 2, "تهرانپارس", "۶ روز پیش"],
+  ["تیبا ۲", "۱۳۹۴", 130, 123000, "تهران", 0, "tiba2", 1, "پونک", "یک هفته پیش"],
+  ["سمند ال‌ایکس", "۱۳۹۵", 240, 96000, "کرج", 1, "samand", 3, "مهرشهر", "یک هفته پیش"],
+  ["پژو پارس", "۱۳۹۷", 310, 84000, "تهران", 1, "pars", 1, "یوسف‌آباد", "۸ روز پیش"],
+  ["کوییک آر", "۱۳۹۹", 390, 32000, "تهران", 0, "quick", 1, "اکباتان", "۹ روز پیش"],
+  ["پژو ۲۰۷ اتوماتیک", "۱۳۹۹", 260, 12000, "کرج", 0, "p207", 3, "جهانشهر", "۱۰ روز پیش"],
+  ["پژو ۲۰۶ تیپ ۲", "۱۳۹۸", 195, 58000, "تهران", 0, "p206", 3, "سعادت‌آباد", "۱۲ روز پیش"],
+  ["پراید صبا", "۱۳۸۷", 95, 186000, "تهران", 1, "saba", 1, "نارمک", "دو هفته پیش"],
+].map(([title, year, millions, mileage, city, model, album, count, district, age], id) => ({
+  id, title, year, price: millions * 1e6, mileage, city, model, album, district, age, ...photosFor(count),
+}));
+
+// Fixed examples for the case study. No market data or pricing API.
+const vehicles = [
+  { title: "پراید ۱۱۱", model: 0, base: 150, album: "pride" },
+  { title: "پژو ۲۰۶ تیپ ۵", model: 0, base: 195, album: "p206" },
+  { title: "پژو ۲۰۷", model: 0, base: 220, album: "p207" },
+  { title: "دنا پلاس", model: 1, base: 260, album: "dena" },
+  { title: "سمند ال‌ایکس", model: 2, base: 185, album: "samand" },
+];
+const conditions = ["سالم و بدون خط‌وخش", "خط‌وخش جزئی", "رنگ‌شده", "تصادفی"];
+const years = Array.from({ length: 10 }, (_, i) => String(1399 - i));
+const photoLimit = 6;
+export function createListingDraft() {
+  return {
+    vehicle: 0, year: "1398", mileage: 40000, condition: 0, customPrice: null,
+    photos: photosFor(3).photos,
+    cover: 0,
+    description: "سرویس‌ها به‌موقع انجام شده. لطفاً برای بازدید از قبل هماهنگ کنید.",
+  };
+}
+
+export function demoEstimate(draft) {
+  const age = 1398 - Number(draft.year);
+  const usage = (draft.mileage - 40000) / 10000;
+  const adjustment = 1 - age * .035 - usage * .012 - [0, .03, .08, .18][draft.condition];
+  return Math.round(vehicles[draft.vehicle].base * Math.max(.35, adjustment)) * 1e6;
+}
+
+function priceTag(price, firstTest, suggestedPrice) {
+  if (!price) return null;
+  if (price >= suggestedPrice * 1.2) return TAGS.veryHigh;
+  if (price >= suggestedPrice * 1.08) return TAGS.high;
+  if (!firstTest) return TAGS.fair;
+  return price < suggestedPrice * .92 ? TAGS.great : TAGS.fairBlue;
+}
+
+// Keep the capsule mounted when the label changes. Only the text enters,
+// so a quick sweep across price bands never queues up old labels.
+function Tag({ tag, show, delay = 0 }) {
   const reduce = useReducedMotion();
-  if (!tag) return <div className="h-[26px]" aria-hidden />;
+  const pill = useRef(null);
+  const label = useRef(null);
+  useLayoutEffect(() => {
+    const node = pill.current;
+    const text = label.current;
+    if (!node || !text) return;
+    // Measure in phone pixels, including after font loading or a hidden tab opens.
+    const measure = () => {
+      if (text.offsetWidth) node.style.width = text.offsetWidth + "px";
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(text);
+    return () => observer.disconnect();
+  }, [tag]);
+
   return (
-    <motion.span
-      initial={reduce ? false : { opacity: 0, scale: 0.8, y: 4 }}
-      animate={show ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.8, y: 4 }}
-      transition={{ type: "spring", stiffness: 420, damping: 24, delay }}
-      className={`cs-tag inline-flex h-[26px] items-center justify-center rounded-full px-3 text-[12.5px] font-semibold ${full ? "w-full" : ""}`}
-      style={{ background: tag.bg, color: tag.fg }}
+    <motion.span ref={pill}
+      initial={reduce || show ? false : { opacity: 0 }}
+      animate={{ opacity: show ? 1 : 0 }}
+      transition={reduce ? { duration: 0 } : { duration: .18, delay }}
+      className="cs-tag sp-tag"
+      style={{ backgroundColor: tag.bg, color: tag.fg }}
     >
-      {tag.text}
+      <span ref={label} key={tag.text}>{tag.text}</span>
     </motion.span>
   );
 }
 
-const randomModel = () => CAR_MODELS[Math.floor(Math.random() * CAR_MODELS.length)];
+function LocalPhoto({ file }) {
+  const [src, setSrc] = useState();
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />;
+}
 
-function ListingCard({ listing, tag, showTag, delay, paint, mono, shine = 0, model: fixedModel, angle: fixedAngle }) {
-  const [model] = useState(() => fixedModel ?? randomModel());
-  const [angle] = useState(() => fixedAngle ?? Math.random() * Math.PI * 2);
-  const [ref, onScreen] = useOnScreen();
+function CarPhoto({ car, className }) {
+  const photo = car.photo;
   return (
-    <div className="relative flex items-start justify-between gap-3 overflow-hidden rounded-[20px] bg-[var(--sp-surface)] p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_14px_-6px_rgb(0_0_0/0.06)]">
-      {shine ? <span key={shine} aria-hidden className="cs-shine" /> : null}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <p className="truncate pt-0.5 text-[15px] font-semibold tracking-[-0.01em] text-[var(--sp-ink)]">{listing.title}</p>
-        <p className="mt-1 text-[12px] text-[var(--sp-secondary)]">85,000 km · Tehran</p>
-        <p className="mt-3 text-[16px] font-semibold tracking-[-0.01em] tabular-nums text-[var(--sp-ink)]">
-          {listing.price} <span className="text-[11.5px] font-normal text-[var(--sp-secondary)]">toman</span>
-        </p>
-        {tag ? (
-          <div className="mt-2.5">
-            <Tag tag={tag} show={showTag} delay={delay} />
-          </div>
-        ) : null}
+    <div className={className}>
+      {photo?.file ? <LocalPhoto file={photo.file} /> : photo ?
+        <img src={`/images/sheypoor/${car.album}-${photo.id}.jpg`}
+          className="h-full w-full object-cover" alt="" draggable={false} loading="lazy" /> :
+        <span className="sp-missing"><ImageIcon size={28} /></span>}
+    </div>
+  );
+}
+
+function Amount({ price }) {
+  return <strong className="sp-amount">{faNumber.format(price)} <small>تومان</small></strong>;
+}
+
+function ListingCard({ car, onOpen, showTags, index }) {
+  const Card = onOpen ? "button" : "div";
+  return (
+    <Card className="sp-listing" type={onOpen ? "button" : undefined} onClick={onOpen}
+      data-highlighted={car.highlighted} data-reaction={car.tag === TAGS.great ? "deal" : car.tag === TAGS.fairBlue ? "fair" : undefined}>
+      <CarPhoto car={car} className="sp-photo" />
+      <div className="sp-listing-info">
+        <p className="sp-title">{car.title}</p>
+        <p className="sp-meta">مدل {car.year} · {faNumber.format(car.mileage)} کیلومتر</p>
+        <Amount price={car.price} />
+        {car.tag && <Tag tag={car.tag} show={showTags} delay={car.highlighted ? 0 : Math.min(index, 3) * .09} />}
+        <p className="sp-listing-location">{car.city}{car.district && `، ${car.district}`} · {car.age ?? "لحظاتی پیش"}</p>
       </div>
-      <div ref={ref} className="h-[96px] w-[118px] shrink-0 overflow-hidden rounded-[14px] bg-[var(--sp-raised)]">
-        {onScreen ? <CarModel3D modelUrl={model} paint={paint} mono={mono} startAngle={angle} className="h-full w-full" /> : null}
+    </Card>
+  );
+}
+
+const cities = ["تهران", "کرج", "همهٔ شهرها"];
+const categories = [
+  { label: "همه", matches: () => true },
+  { label: "هاچ‌بک", matches: car => car.model === 0 },
+  { label: "صندوق‌دار", matches: car => car.model !== 0 },
+  { label: "تا ۲۰۰ میلیون", matches: car => car.price <= 200_000_000 },
+  { label: "مدل ۹۷ به بعد", matches: car => car.year >= "۱۳۹۷" },
+];
+
+function normalize(text) {
+  return text.replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
+    .replace(/[\s\u200c]/g, "").replaceAll("ي", "ی").replaceAll("ك", "ک");
+}
+
+function CityPicker({ city, onChange }) {
+  return (
+    <label className="sp-city">
+      <MapPin size={17} />{city}<Caret size={12} weight="bold" />
+      <select aria-label="انتخاب شهر" value={city} onChange={event => onChange?.(event.target.value)}>
+        {cities.map(name => <option key={name}>{name}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function FilterChips({ filter, onSelect }) {
+  const reduce = useReducedMotion();
+  return (
+    <div className="sp-chips" role="group" aria-label="فیلتر آگهی‌ها">
+      {categories.map(category => (
+        <RippleButton key={category.label} type="button" aria-pressed={category === filter}
+          className="sp-chip" onClick={() => onSelect?.(category)}>
+          {category.label}
+          {!reduce && <RippleButtonRipples color="currentColor" />}
+        </RippleButton>
+      ))}
+    </div>
+  );
+}
+
+function Back({ onClick, label }) {
+  return (
+    <button className="sp-icon" type="button" onClick={onClick} aria-label={label}>
+      <ArrowRight size={23} />
+    </button>
+  );
+}
+
+function ListingHeader({ search, query = "", city = cities[0], filter = categories[0], onBack, onCity, onQuery, onFilter }) {
+  return <>
+    <div className="sp-top">
+      <Back onClick={onBack} label="بازگشت به خانهٔ شیپور" />
+      <div className="sp-search">
+        <MagnifyingGlass size={19} />
+        <input ref={search} placeholder="جست‌وجو در خودرو" aria-label="جست‌وجو در خودرو" value={query}
+          readOnly={!onQuery} onChange={event => onQuery?.(event.target.value)} />
+        {query && <button type="button" aria-label="پاک کردن جست‌وجو" onClick={() => {
+          onQuery(""); search.current.focus();
+        }}><XCircle size={18} /></button>}
+        <CityPicker city={city} onChange={onCity} />
+      </div>
+    </div>
+    <FilterChips filter={filter} onSelect={onFilter} />
+  </>;
+}
+
+// This figure is controlled only by the article's slider. It has no app navigation state.
+export function SheypoorPricePreview({ price, tag }) {
+  const sample = {
+    ...vehicles[0], ...photosFor(3), year: "۱۳۹۸", mileage: 40000, city: "تهران",
+    district: "پونک", age: "۳ ساعت پیش", highlighted: true, price, tag,
+  };
+  return (
+    <div inert dir="rtl" lang="fa" className="sheypoor-artwork sp-price-preview flex h-full flex-col bg-[var(--sp-surface)]">
+      <StatusBar time="۹:۴۱" color="var(--sp-ink)" />
+      <div className="sp-view">
+        <ListingHeader />
+        <div className="sp-scroll sp-results" data-spotlight>
+          <ListingCard car={LISTINGS[0]} />
+          <ListingCard car={sample} showTags />
+          <ListingCard car={LISTINGS[1]} />
+          <ListingCard car={LISTINGS[2]} />
+        </div>
+      </div>
+      <BottomNav active="ads" />
+    </div>
+  );
+}
+
+function ListingGallery({ car }) {
+  const track = useRef(null);
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const photos = car.photos;
+  if (!photos || photos.length < 2) return <CarPhoto car={car} className="sp-gallery" />;
+
+  const ordered = [car.photo, ...photos.filter(photo => photo.id !== car.cover)];
+  return (
+    <div className="sp-gallery sp-gallery-viewer" role="group" aria-label="عکس‌های آگهی">
+      <div className="sp-gallery-track" ref={track}
+        onScroll={event => {
+          const el = event.currentTarget;
+          if (el.clientWidth) setIndex(Math.round(Math.abs(el.scrollLeft) / el.clientWidth));
+        }}>
+        {ordered.map(photo => <CarPhoto key={photo.id} className="sp-gallery-view" car={{ ...car, photo }} />)}
+      </div>
+      <div className="sp-gallery-dots">
+        {ordered.map((photo, i) => <button type="button" key={photo.id}
+          aria-label={`عکس ${faNumber.format(i+1)}`} aria-pressed={i === index}
+          onClick={() => track.current.scrollTo({ left: -i * track.current.clientWidth, behavior: reduce ? "instant" : "smooth" })} />)}
       </div>
     </div>
   );
 }
 
-function BottomNav() {
-  const items = [
-    { icon: House, label: "Home", active: true },
-    { icon: Heart, label: "Saved" },
-    { icon: Plus, label: "Post", accent: true },
-    { icon: ChatCircle, label: "Chats" },
-    { icon: User, label: "Profile" },
+const paintNames = {
+  p206black: "مشکی", p207: "مشکی", denablack: "مشکی", prideblue: "سرمه‌ای",
+  tiba: "قرمز", quick: "خاکستری", samand: "خاکستری", saba: "نقره‌ای", p206auto: "نقره‌ای",
+};
+const questions = ["هنوز موجوده؟", "امکان بازدید هست؟", "شاسی سالمه؟", "تخفیف هم می‌دید؟"];
+
+function ListingDetail({ car, onBack, saved, toggleSave, preview = false, onPublish, messages, onSend, startChat = false }) {
+  const [contact, setContact] = useState(false);
+  const [chat, setChat] = useState(startChat);
+  const [text, setText] = useState("");
+  const [scrolled, setScrolled] = useState(false);
+  const [copyState, setCopyState] = useState("");
+  const [reported, setReported] = useState(false);
+  const chatLog = useRef(null);
+  const detail = useRef(null);
+  const savedScroll = useRef(0);
+
+  useLayoutEffect(() => {
+    if (chat) chatLog.current.scrollTop = chatLog.current.scrollHeight;
+    else detail.current.scrollTop = savedScroll.current;
+  }, [chat, messages]);
+
+  useEffect(() => {
+    if (!copyState) return;
+    const id = setTimeout(() => setCopyState(""), 1800);
+    return () => clearTimeout(id);
+  }, [copyState]);
+
+  function openChat(question = "") {
+    savedScroll.current = detail.current.scrollTop;
+    setContact(false);
+    setText(question);
+    setChat(true);
+  }
+
+  async function copyInfo() {
+    try {
+      await navigator.clipboard.writeText(`${car.title} مدل ${car.year} · ${car.city} · ${faNumber.format(car.price)} تومان (آگهی نمونه)`);
+      setCopyState("کپی شد");
+    } catch {
+      setCopyState("کپی ممکن نیست");
+    }
+  }
+
+  if (chat) return <>
+    <div className="sp-top">
+      <Back onClick={() => startChat ? onBack() : setChat(false)} label={startChat ? "بازگشت به پیام‌ها" : "بازگشت به آگهی"} />
+      <strong>{car.title} · چت با فروشنده</strong>
+    </div>
+    <div className="sp-scroll sp-chat" ref={chatLog}>
+      <div className="sp-chat-ad"><CarPhoto car={car} className="sp-photo" /><Amount price={car.price} /></div>
+      <small>گفت‌وگوی آزمایشی است و پیامی برای فروشنده ارسال نمی‌شود.</small>
+      {messages?.map((message, i) => <p key={i} data-mine="true">{message}</p>)}
+    </div>
+    <form className="sp-composer" onSubmit={event => {
+      event.preventDefault();
+      if (text.trim()) { onSend(text.trim()); setText(""); }
+    }}>
+      <input placeholder="پیام شما" aria-label="پیام شما" value={text} onChange={event => setText(event.target.value)} />
+      <button type="submit" disabled={!text.trim()} aria-label="ارسال"><ArrowUp size={19} /></button>
+    </form>
+  </>;
+
+  const specs = [
+    [CalendarBlank, "سال تولید", car.year],
+    [Gauge, "کارکرد", faNumber.format(car.mileage) + " کیلومتر"],
+    [Drop, "رنگ", paintNames[car.album] ?? "سفید"],
+    [GearSix, "گیربکس", car.title.includes("اتوماتیک") ? "اتوماتیک" : "دنده‌ای"],
+    [Wallet, "نوع فروش", "نقدی"],
+    [GasPump, "سوخت", "بنزین"],
   ];
   return (
-    <div className="flex shrink-0 items-center justify-around border-t border-[var(--sp-border)] bg-[var(--sp-surface)] px-3 pb-7 pt-3">
-      {items.map(({ icon: Icon, label, accent, active }) =>
-        accent ? (
-          <span key={label} aria-label={label} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2481ED] shadow-[0_6px_14px_-4px_rgb(36_129_237/0.55)]">
-            <Icon size={20} weight="bold" color="#fff" />
-          </span>
-        ) : (
-          <span key={label} className={`flex w-12 flex-col items-center gap-1 text-[10.5px] font-medium ${active ? "text-[var(--sp-blue-ink)]" : "text-[var(--sp-secondary)]"}`}>
-            <Icon size={23} weight={active ? "fill" : "regular"} />
-            {label}
-          </span>
-        ),
-      )}
+    <>
+      <div className="sp-scroll sp-detail" ref={detail} data-scrolled={scrolled}
+        onScroll={event => setScrolled(event.currentTarget.scrollTop > 180)}>
+        <div className="sp-detail-tools">
+          <Back onClick={onBack} label="بازگشت" />
+          {preview ? <strong>پیش‌نمایش آگهی</strong> : <div>
+            <button type="button" className="sp-icon" onClick={copyInfo} aria-label="کپی مشخصات آگهی">
+              {copyState === "کپی شد" ? <Check size={19}/> : <Copy size={19} />}
+            </button>
+            <button type="button" className="sp-icon" aria-pressed={saved} aria-label="ذخیرهٔ آگهی" onClick={toggleSave}>
+              <BookmarkSimple weight={saved ? "fill" : "regular"} size={21} />
+            </button>
+          </div>}
+          {copyState && <span className="sp-copy-state" role="status">{copyState}</span>}
+        </div>
+        <div className="sp-detail-media">
+          <ListingGallery key={car.cover} car={car} />
+        </div>
+        <h3>{car.title} مدل {car.year}</h3>
+        <p className="sp-meta">{car.city}{car.district && `، ${car.district}`} · {car.age ?? "لحظاتی پیش"}</p>
+        <div className="sp-detail-price">
+          <div><Amount price={car.price} />{car.tag && <Tag tag={car.tag} show />}</div>
+          {car.tag && <p className="sp-explain">{car.tag.hint}</p>}
+        </div>
+        <dl className="sp-specs">
+          {specs.map(([Icon, name, value]) => <div key={name}>
+            <dt><Icon size={20} />{name}</dt><dd>{value}</dd>
+          </div>)}
+        </dl>
+        <dl className="sp-spec-rows">
+          <div><dt>نوع شاسی</dt><dd>{car.model === 0 ? "هاچ‌بک" : "سدان"}</dd></div>
+          <div><dt>وضعیت بدنه</dt><dd>{conditions[car.condition ?? 0]}</dd></div>
+          <div><dt>شاسی جلو و عقب</dt><dd>سالم و پلمپ</dd></div>
+        </dl>
+        {car.description?.trim() !== "" && <>
+          <h4>توضیحات فروشنده</h4>
+          <p className="sp-description">{car.description ?? "موتور و گیربکس سالمه. سرویس‌ها رو به‌موقع انجام دادم. برای بازدید لطفاً از قبل هماهنگ کنید."}</p>
+        </>}
+        {!preview && <>
+          <h4>از فروشنده بپرسید</h4>
+          <div className="sp-questions">{questions.map(question => <button key={question} type="button"
+            onClick={() => openChat(question)}>{question}</button>)}</div>
+          <details className="sp-safety">
+            <summary><ShieldCheck size={19} />راهنمای خرید امن<Caret size={16} /></summary>
+            <p className="sp-description">قبل از پرداخت، خودرو را از نزدیک ببینید و مدارک مالکیت را بررسی کنید.</p>
+          </details>
+          <button className="sp-report" type="button" disabled={reported} onClick={() => setReported(true)}>
+            <Flag size={17} />{reported ? "گزارش فقط در این دمو ثبت شد" : "گزارش آگهی"}
+          </button>
+        </>}
+      </div>
+      {preview ? <div className="sp-actions sp-preview-actions">
+        <button type="button" onClick={onBack}>ویرایش آگهی</button>
+        <button type="button" onClick={onPublish}>ثبت آگهی</button>
+      </div> : <div className="sp-actions">
+        {contact && <div className="sp-contact" role="status">
+          <span>شمارهٔ نمونهٔ فروشنده</span><b dir="ltr">۰۹۱۲ ••• ••••</b>
+        </div>}
+        <div className="sp-detail-actions">
+          <button type="button" aria-expanded={contact} onClick={() => setContact(!contact)}>
+            <Phone size={19} />{contact ? "بستن" : "اطلاعات تماس"}
+          </button>
+          <button type="button" onClick={() => openChat()}><ChatCircleDots size={20} />چت</button>
+        </div>
+      </div>}
+    </>
+  );
+}
+
+function Home({ featured, onBrowse, onOpen, city, changeCity, homeRef }) {
+  return (
+    <>
+      <div className="sp-top sp-home-top">
+        <strong>شیپور</strong>
+        <CityPicker city={city} onChange={changeCity} />
+      </div>
+      <div ref={homeRef} className="sp-scroll sp-home">
+        <button type="button" className="sp-search" onClick={() => onBrowse(true)}>
+          <MagnifyingGlass size={20} />جست‌وجو در آگهی‌ها
+        </button>
+        <button type="button" className="sp-feature" onClick={() => onBrowse(false)}>
+          <div>
+            <span>خرید و فروش</span>
+            <strong>خودرو</strong>
+            <span>همهٔ آگهی‌ها <CaretLeft size={14} weight="bold" /></span>
+          </div>
+          <img className="sp-feature-car" src={peugeot} alt="" draggable={false} />
+        </button>
+        <div className="sp-section">
+          <h3>تازه‌ترین آگهی‌ها</h3>
+          <button type="button" onClick={() => onBrowse(false)}>مشاهدهٔ همه <CaretLeft size={13} /></button>
+        </div>
+        {featured.map((car, index) => <ListingCard key={car.id} car={car} index={index} showTags onOpen={() => onOpen(car)} />)}
+      </div>
+    </>
+  );
+}
+
+const destinations = [
+  ["ads", "آگهی‌ها", House],
+  ["saved", "ذخیره‌ها", BookmarkSimple],
+  ["post", "ثبت آگهی", Plus],
+  ["messages", "پیام‌ها", ChatCircleDots],
+  ["account", "حساب من", User],
+];
+
+function BottomNav({ active, navigate }) {
+  return (
+    <nav className="sp-nav" aria-label="صفحه‌های شیپور">
+      {destinations.map(([id, label, Icon]) => (
+        <button key={id} type="button" className={id === "post" ? "sp-primary-tab" : undefined}
+          aria-current={active === id ? "page" : undefined} onClick={() => navigate?.(id)}>
+          <span><Icon size={id === "post" ? 27 : 24} weight={id === "post" ? "bold" : active === id ? "fill" : "regular"} /></span>
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Saved({ cars, onOpen, onBrowse }) {
+  return (
+    <div className="sp-scroll sp-tab">
+      <h3>ذخیره‌ها</h3>
+      {cars.map((car, index) => <ListingCard key={car.id} car={car} index={index} showTags onOpen={() => onOpen(car)} />)}
+      {!cars.length && <div className="sp-empty">
+        <BookmarkSimple size={34} />
+        <p>هنوز آگهی ذخیره نکرده‌اید.</p>
+        <button type="button" onClick={onBrowse}>دیدن آگهی‌ها</button>
+      </div>}
     </div>
   );
 }
 
-/**
- * The listing feed. `tags`: one tag (from TAGS) per listing, or nulls; tags
- * pop in with a short stagger whenever `showTags` turns true.
- */
-export function SheypoorFeed({ tags = [], showTags = true, mono = false, autoplay = false }) {
-  const list = useDragScroll("y");
-  const cardRefs = useRef([]);
-  const hits = useRef({});
-  const paused = useRef(false);
-  const resumeTimer = useRef(null);
-  const [shines, setShines] = useState({});
+function PhotoStrip({ car, draft, update }) {
+  const input = useRef(null);
+  const rail = useRef(null);
+  const [error, setError] = useState("");
+  const { photos, cover } = draft;
 
-  const [focus, setFocus] = useState(null);
-  // Fixed per card so the pop-out copy shows the same car at the same angle.
-  const [picks] = useState(() => LISTINGS.map(() => ({ model: randomModel(), angle: Math.random() * Math.PI * 2 })));
-  // The focused card "breaks out" of the phone: a copy drawn over the frame,
-  // outside the screen's clipping, at the card's exact on-screen spot.
-  const [pop, setPop] = useState(null);
-  useEffect(() => {
-    if (focus === null) return; // keep the last copy mounted so it can animate back in
-    const node = cardRefs.current[focus];
-    const host = node?.closest('[role="img"]');
-    if (!host) return;
-    const h = host.getBoundingClientRect();
-    const n = node.getBoundingClientRect();
-    setPop({ i: focus, host, left: n.left - h.left, top: n.top - h.top, scale: n.width / node.offsetWidth, w: node.offsetWidth });
-  }, [focus]);
+  function add(event) {
+    const files = Array.from(event.target.files);
+    event.target.value = "";
+    if (!files.length) return;
+    const valid = files.filter(file => /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= 10 * 1024 * 1024);
+    const added = valid.slice(0, photoLimit - photos.length).map(file => ({
+      id: crypto.randomUUID(), file,
+    }));
+    setError(valid.length < files.length ? "عکس JPG، PNG یا WebP تا ۱۰ مگابایت انتخاب کنید."
+      : added.length < valid.length ? "حداکثر ۶ عکس می‌توانید اضافه کنید." : "");
+    if (added.length) {
+      update({ photos: [...added, ...photos], cover: added[0].id });
+      rail.current.scrollLeft = 0;
+    }
+  }
 
-  // The "director": flicks the list to each tagged listing like a thumb would
-  // (fast start, soft landing with a hint of overshoot), holds on it while it
-  // lifts and catches the light, then moves on; loops back to the top.
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const el = list.ref.current;
-    if (!autoplay || reduce || !showTags || !el) return;
-    const targets = LISTINGS.map((_, i) => i).filter((i) => tags.length && tags[i % tags.length]);
-    if (!targets.length) return;
+  function remove(id) {
+    const remaining = photos.filter(photo => photo.id !== id);
+    update({ photos: remaining, cover: cover === id ? remaining[0]?.id : cover });
+    setError("");
+  }
 
-    let cancelled = false;
-    let frame = 0;
-    let timer = 0;
-    let k = 0;
-    // easeOutBack, gentle: quick flick that settles a touch past, then back.
-    const ease = (t) => {
-      const c1 = 0.9;
-      const c3 = c1 + 1;
-      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-    };
-    const centerOf = (i) => {
-      const node = cardRefs.current[i];
-      const max = el.scrollHeight - el.clientHeight;
-      return Math.max(0, Math.min(max, node.offsetTop - (el.clientHeight - node.offsetHeight) / 2));
-    };
-    const tween = (to, ms, done) => {
-      const from = el.scrollTop;
-      const start = performance.now();
-      const run = (now) => {
-        if (cancelled) return;
-        if (paused.current) {
-          timer = window.setTimeout(() => tween(to, ms, done), 400);
-          return;
-        }
-        const t = Math.min(1, (now - start) / ms);
-        el.scrollTop = from + (to - from) * ease(t);
-        if (t < 1) frame = requestAnimationFrame(run);
-        else done();
-      };
-      frame = requestAnimationFrame(run);
-    };
-    const next = () => {
-      if (cancelled) return;
-      if (k >= targets.length) {
-        k = 0;
-        tween(0, 1000, () => {
-          timer = window.setTimeout(next, 700);
-        });
-        return;
-      }
-      const i = targets[k++];
-      const to = centerOf(i);
-      const distance = Math.abs(to - el.scrollTop);
-      tween(to, Math.min(1300, 520 + distance * 0.8), () => {
-        setFocus(i);
-        setShines((s) => ({ ...s, [i]: (s[i] || 0) + 1 }));
-        timer = window.setTimeout(() => {
-          setFocus(null);
-          // Wait for the pop-out copy to settle back into the list before moving on.
-          timer = window.setTimeout(next, 950);
-        }, 1600);
-      });
-    };
-    timer = window.setTimeout(next, 900);
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
-      setFocus(null);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplay, showTags, tags.length]);
-
-  const pause = () => {
-    paused.current = true;
-    window.clearTimeout(resumeTimer.current);
-  };
-  const resume = () => {
-    window.clearTimeout(resumeTimer.current);
-    resumeTimer.current = window.setTimeout(() => (paused.current = false), 1500);
-  };
-  const listHandlers = {
-    ...list.handlers,
-    onPointerDown: (e) => {
-      pause();
-      list.handlers.onPointerDown(e);
-    },
-    onPointerUp: (e) => {
-      resume();
-      list.handlers.onPointerUp(e);
-    },
-    onPointerCancel: (e) => {
-      resume();
-      list.handlers.onPointerCancel(e);
-    },
-    onPointerLeave: (e) => {
-      resume();
-      list.handlers.onPointerLeave(e);
-    },
-  };
-  const chips = useDragScroll("x");
-  const hideBar = "[&::-webkit-scrollbar]:hidden";
   return (
-    <Screen className="sheypoor-artwork flex h-full flex-col bg-[var(--sp-surface)]" style={{ direction: "ltr" }}>
-      <StatusBar color="var(--sp-ink)" />
-      <div className="flex items-end justify-between px-5 pb-3 pt-3">
-        <span>
-          <span className="flex items-center gap-1 text-[12px] font-medium text-[var(--sp-secondary)]">
-            <MapPin size={13} weight="fill" /> Tehran <Caret size={11} weight="bold" />
-          </span>
-          <span className="mt-0.5 block text-[26px] font-semibold tracking-[-0.02em] text-[var(--sp-ink)]">Cars</span>
-        </span>
-        <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sp-raised)]">
-          <MagnifyingGlass size={19} weight="bold" color="var(--sp-ink)" />
-        </span>
+    <div className="sp-media">
+      <div className="sp-media-heading">
+        <strong>عکس‌های خودرو</strong>
+        <span>{faNumber.format(photos.length)} از {faNumber.format(photoLimit)}</span>
       </div>
-      <div
-        ref={chips.ref}
-        {...chips.handlers}
-        className={`flex cursor-grab gap-1.5 overflow-x-auto px-5 pb-3 text-[13px] font-medium ${hideBar}`}
-        style={{ scrollbarWidth: "none" }}
-      >
-        {[
-          { icon: Faders, text: "Filters" },
-          { text: "All", active: true },
-          { text: "Sedan" },
-          { text: "Hatchback" },
-          { text: "Under 200M" },
-          { text: "2018+" },
-        ].map(({ icon: Icon, text, active }) => (
-          <span
-            key={text}
-            className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 ${
-              active ? "bg-[#216BC4] text-[#fff]" : Icon ? "border border-[var(--sp-border)] text-[var(--sp-ink)]" : "bg-[var(--sp-raised)] text-[var(--sp-secondary)]"
-            }`}
-          >
-            {Icon ? <Icon size={15} weight="bold" /> : null}
-            {text}
-          </span>
-        ))}
-      </div>
-      <div
-        ref={list.ref}
-        {...listHandlers}
-        className={`relative flex min-h-0 flex-1 cursor-grab flex-col gap-2.5 overflow-y-auto bg-[var(--sp-page)] px-3.5 pt-2 pb-6 ${hideBar}`}
-        style={{ scrollbarWidth: "none", perspective: "900px" }}
-      >
-        {LISTINGS.map((listing, i) => (
-          <div
-            key={listing.id}
-            ref={(n) => (cardRefs.current[i] = n)}
-            style={{ visibility: focus === i && pop?.i === i ? "hidden" : undefined }}
-            className={`cs-card shrink-0 ${focus === i ? "cs-card-focus" : ""} ${
-              focus !== null && focus !== i ? "cs-card-dim" : ""
-            }`}
-          >
-          <ListingCard
-            key={listing.id}
-            listing={listing}
-            tag={tags.length && tags[i % tags.length] ? TAGS[tags[i % tags.length]] : null}
-            showTag={showTags}
-            delay={i * 0.12}
-            paint={PAINTS[i % PAINTS.length]}
-            mono={mono}
-            shine={shines[i] || 0}
-            model={picks[i].model}
-            angle={picks[i].angle}
-          />
+      <div className="sp-photos" ref={rail} role="group" aria-label="انتخاب عکس اصلی">
+        <input ref={input} hidden type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={add} />
+        {photos.length < photoLimit && <button className="sp-add-photo" type="button" onClick={() => input.current.click()}>
+          <CameraPlus size={25} />افزودن عکس
+        </button>}
+        {photos.map((photo, i) => (
+          <div className="sp-photo-item" key={photo.id}>
+            <button type="button" aria-pressed={cover === photo.id} aria-label={`انتخاب عکس ${faNumber.format(i+1)} به‌عنوان عکس اصلی`}
+              onClick={() => update({ cover: photo.id })}>
+              <CarPhoto car={{ ...car, photo }} className="sp-thumb" />
+              {cover === photo.id && <span>عکس اصلی</span>}
+            </button>
+            <button type="button" aria-label={`حذف عکس ${faNumber.format(i+1)}`} onClick={() => remove(photo.id)}>
+              <X size={13} weight="bold" />
+            </button>
           </div>
         ))}
       </div>
-      <BottomNav />
-      {pop
-        ? createPortal(
-            <AnimatePresence>
-              {focus === pop.i ? (
-                <motion.div
-                  key={pop.i}
-                  aria-hidden
-                  className="pointer-events-none absolute z-20"
-                  style={{ left: pop.left, top: pop.top, width: pop.w, transformOrigin: "top left", fontFamily: "inherit", perspective: 900 }}
-                  initial={{ scale: pop.scale }}
-                  animate={{ scale: pop.scale }}
-                  exit={{ scale: pop.scale }}
-                >
-                  <motion.div
-                    className="cs-pop sheypoor-artwork case-study-artwork rounded-[22px]"
-                    style={{ fontFamily: '"DM Sans", ui-sans-serif, system-ui, sans-serif', transformOrigin: "50% 50%" }}
-                    initial={{ scale: 1, y: 0, rotateX: 0, boxShadow: "0 0px 0px -20px rgb(0 0 0 / 0)" }}
-                    animate={{
-                      scale: 1.28,
-                      y: -6,
-                      rotateX: [0, 10, -3, 0],
-                      rotateZ: [0, -1.5, 0.6, 0],
-                      boxShadow: "0 40px 60px -20px rgb(0 0 0 / 0.35)",
-                    }}
-                    exit={{
-                      scale: 1,
-                      y: 0,
-                      rotateX: 0,
-                      rotateZ: 0,
-                      boxShadow: "0 0px 0px -20px rgb(0 0 0 / 0)",
-                      // Fade the shadow out early so it's gone by the time the card lands.
-                      transition: {
-                        type: "spring",
-                        stiffness: 260,
-                        damping: 22,
-                        boxShadow: { duration: 0.35, ease: "easeOut" },
-                      },
-                    }}
-                    transition={{ type: "spring", stiffness: 260, damping: 16, rotateX: { duration: 0.9 }, rotateZ: { duration: 0.9 } }}
-                  >
-                    <ListingCard
-                      listing={LISTINGS[pop.i]}
-                      tag={TAGS[tags[pop.i % tags.length]]}
-                      showTag
-                      delay={0}
-                      paint={PAINTS[pop.i % PAINTS.length]}
-                      mono={mono}
-                      shine={1}
-                      model={picks[pop.i].model}
-                      angle={picks[pop.i].angle}
-                    />
-                  </motion.div>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>,
-            pop.host,
-          )
-        : null}
-    </Screen>
-  );
-}
-
-/** A filled field with its label inside (iOS-style), so each input reads as one large, calm block. */
-function Field({ label, value, placeholder, end = "caret", shown = true, tone, after }) {
-  const reduce = useReducedMotion();
-  const filled = shown && value;
-  return (
-    <div
-      className="mb-2 flex h-[60px] items-center justify-between gap-3 rounded-[18px] bg-[var(--sp-raised)] px-4 transition-[box-shadow,background-color] duration-500"
-      style={tone ? { boxShadow: `inset 0 0 0 1.5px ${tone}`, background: "var(--sp-surface)" } : undefined}
-    >
-      <span className="flex min-w-0 flex-1 flex-col justify-center">
-        <span className="text-[11.5px] font-medium leading-none text-[var(--sp-secondary)]">{label}</span>
-        <span className="relative mt-1.5 h-[20px]">
-          <AnimatePresence initial={false}>
-            <motion.span
-              key={filled ? "value" : "placeholder"}
-              className={`absolute inset-0 truncate text-[16px] leading-[20px] ${
-                filled ? "font-semibold tracking-[-0.01em] text-[var(--sp-ink)]" : "text-[var(--sp-secondary)]"
-              }`}
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, transition: { duration: 0.12 } }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {filled ? value : placeholder ?? "\u00A0"}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      </span>
-      {after}
-      {end === "clear" ? <XCircle size={19} weight="fill" color="var(--sp-secondary)" /> : null}
-      {end === "caret" ? <Caret size={14} weight="bold" color="var(--sp-secondary)" /> : null}
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 }
 
-/** Counts a "150,000,000"-style number up from zero while `run` is true. */
-function CountUpPrice({ value, run }) {
-  const target = Number(value.replace(/,/g, ""));
-  const [shown, setShown] = useState(run ? 0 : target);
-  useEffect(() => {
-    if (!run) return setShown(target);
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now) => {
-      const t = Math.min(1, (now - start) / 900);
-      setShown(Math.round((target * (1 - Math.pow(1 - t, 3))) / 1e6) * 1e6);
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [run, target]);
-  return shown.toLocaleString("en-US");
-}
-
-const NOTES = {
-  suggestion: {
-    title: "Suggested price",
-    body: "Based on similar cars, this price gets a fair-price tag in the feed.",
-    tag: "fairBlue",
-  },
-  warning: {
-    title: "Price looks high",
-    body: "At this price, buyers will see a too-high tag on your listing.",
-    tag: "veryHigh",
-  },
-};
-
-function PriceNote({ kind, show }) {
-  const reduce = useReducedMotion();
-  const note = NOTES[kind];
-  const tag = TAGS[note.tag];
+function SelectCell({ label, value, options, onChange }) {
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 10, scale: 0.97 }}
-      animate={show ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 10, scale: 0.97 }}
-      transition={{ type: "spring", stiffness: 320, damping: 24 }}
-      className="rounded-[18px] px-4 py-3"
-      style={{ background: tag.bg }}
-    >
-      <p className="text-[14px] font-semibold" style={{ color: tag.fg }}>
-        {note.title}
-      </p>
-      <p className="mt-1 text-[12.5px] leading-[1.6]" style={{ color: tag.fg, opacity: 0.8 }}>
-        {note.body}
-      </p>
-    </motion.div>
+    <label className="sp-select-cell">
+      <span>{label}</span>
+      <select value={value} onChange={event => onChange(event.target.value)}>
+        {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select>
+      <CaretLeft size={17} />
+    </label>
   );
 }
 
-// Where the thumb drifts (percent of the track) and when (share of one 4.2s loop).
-const WANDER = [
-  [0, 44],
-  [0.25, 22],
-  [0.45, 63],
-  [0.7, 36],
-  [0.85, 52],
-  [1, 44],
-];
-const sliderPrice = (pct) => Math.round((80 + (pct / 100) * 220) / 5) * 5 * 1e6;
+function PostAd({ draft, setDraft, preview, onPreview, firstTest, onBack, comparison }) {
+  const [empty, setEmpty] = useState(false);
+  const [emptyMileage, setEmptyMileage] = useState(false);
+  const price = empty ? 0 : preview.price;
+  const suggestedPrice = preview.estimate;
+  const tag = !emptyMileage && price ? preview.tag : null;
+  const update = changes => setDraft({ ...draft, ...changes });
 
-/** The abandoned slider: the thumb drifts back and forth, never settling — the confusion we saw. */
-function PriceSlider({ play }) {
-  const thumbRef = useRef(null);
-  const [price, setPrice] = useState(() => sliderPrice(WANDER[0][1]));
-  useEffect(() => {
-    if (!play) return;
-    let frame = 0;
-    const start = performance.now();
-    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-    const tick = (now) => {
-      const t = ((now - start) / 4200) % 1;
-      const k = WANDER.findIndex(([at]) => at >= t);
-      const [t0, p0] = WANDER[Math.max(0, k - 1)];
-      const [t1, p1] = WANDER[k];
-      const pct = t1 === t0 ? p1 : p0 + (p1 - p0) * ease((t - t0) / (t1 - t0));
-      if (thumbRef.current) thumbRef.current.style.left = `${pct}%`;
-      const next = sliderPrice(pct);
-      setPrice((prev) => (prev === next ? prev : next));
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [play]);
-  return (
-    <div className="mb-2 rounded-[18px] bg-[var(--sp-raised)] px-4 pb-3.5 pt-3">
-      <span className="text-[11.5px] font-medium leading-none text-[var(--sp-secondary)]">Price (toman)</span>
-      <p className="mt-1.5 text-[16px] font-semibold leading-[20px] tracking-[-0.01em] tabular-nums text-[var(--sp-ink)]">
-        {price.toLocaleString("en-US")}
-      </p>
-      <div className="relative mt-4 h-[6px] rounded-full bg-[linear-gradient(to_right,#8FCB9B,#7DB3E8_35%,#EBC77A_65%,#EB8F9F)]">
-        <span
-          ref={thumbRef}
-          className="absolute left-[44%] top-1/2 h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] bg-[#fff] shadow-[0_2px_8px_rgb(0_0_0/0.18)]"
-          style={{ borderColor: BLUE }}
-        />
-      </div>
-      <div className="mt-2.5 flex justify-between text-[10.5px] font-medium text-[var(--sp-secondary)]">
-        <span>Fair</span>
-        <span>High</span>
-        <span>Too high</span>
-      </div>
-    </div>
-  );
-}
-
-/**
- * The "post a free ad" form. `variant`:
- * "slider" — the abandoned slider concept (price near the top);
- * "suggestion" — price last, pre-filled, with Sheypoor's suggestion;
- * "warning" — price last, too high, flagged before submitting.
- * `play`: run the story in a loop — details fill in one by one, then the price
- * arrives already set, with its tag (or, for the slider, the thumb wanders).
- */
-export function SheypoorForm({ variant = "suggestion", showNote = true, play = false }) {
-  const reduce = useReducedMotion();
-  const slider = variant === "slider";
-  const animate = play && !slider && !reduce;
-  // 0: empty · 1–4: details filled · 5: price · 6: note
-  const [step, setStep] = useState(animate ? 0 : 6);
-  useEffect(() => {
-    if (!animate) return setStep(6);
-    let timer = 0;
-    let n = 0;
-    const advance = () => {
-      n = n >= 6 ? 0 : n + 1;
-      setStep(n);
-      const wait = n === 0 ? 700 : n === 5 ? 1100 : n === 6 ? 3600 : 420;
-      timer = window.setTimeout(advance, wait);
-    };
-    setStep(0);
-    timer = window.setTimeout(advance, 600);
-    return () => window.clearTimeout(timer);
-  }, [animate]);
-  const [carRef, carOnScreen] = useOnScreen();
-  const price = variant === "warning" ? "250,000,000" : "150,000,000";
-  const priceTone = step >= 6 && showNote ? TAGS[NOTES[variant]?.tag]?.fg : undefined;
+  function choose(value) {
+    setEmpty(value === 0);
+    if (value !== 0) update({ customPrice: value });
+  }
 
   return (
-    <Screen className="sheypoor-artwork flex h-full flex-col bg-[var(--sp-surface)]" style={{ direction: "ltr" }}>
-      <StatusBar color="var(--sp-ink)" />
-      <div className="flex items-center justify-between px-5 pb-2 pt-1">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sp-raised)]">
-          <ArrowLeft size={18} weight="bold" color="var(--sp-ink)" />
-        </span>
-        <span className="text-[13px] font-medium" style={{ color: "var(--sp-blue-ink)" }}>
-          Clear
-        </span>
+    <>
+      <div className="sp-top sp-post-header">
+        <Back label="بازگشت به آگهی‌ها" onClick={onBack} />
+        <h3>ثبت آگهی خودرو</h3>
+        <span><MapPin size={16} />{preview.city}</span>
       </div>
-      <div className="px-5 pb-4">
-        <p className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[var(--sp-ink)]">New listing</p>
-        <p className="mt-1 text-[13px] text-[var(--sp-secondary)]">Tell buyers about your car.</p>
-      </div>
-      <div className="flex gap-2 px-5 pb-4">
-        <div ref={carRef} className="h-[84px] w-[112px] shrink-0 overflow-hidden rounded-[18px] bg-[var(--sp-raised)]">
-          {carOnScreen ? (
-            <CarModel3D modelUrl={CAR_MODELS[0]} paint={PAINTS[6]} startAngle={-0.5} className="h-full w-full" />
-          ) : null}
+      <div className="sp-scroll sp-post" data-first={firstTest} data-comparison={comparison}>
+        <PhotoStrip draft={draft} car={preview} update={update} />
+        <div className="sp-post-order">
+          <div className="sp-car-details">
+            <SelectCell label="برند و مدل" value={draft.vehicle} options={vehicles.map((v, i) => [i, v.title])}
+              onChange={value => update({ vehicle: Number(value) })} />
+            <div className="sp-pair">
+              <SelectCell label="سال تولید" value={draft.year} options={years.map(year => [year, faYear.format(year)])}
+                onChange={year => update({ year })} />
+              <label className="sp-mileage">
+                <span>کارکرد (کیلومتر)</span>
+                <input inputMode="numeric" placeholder="کیلومتر" value={emptyMileage ? "" : faNumber.format(draft.mileage)}
+                  onChange={event => {
+                    const value = normalize(event.target.value).replace(/[^0-9]/g, "").slice(0, 6);
+                    setEmptyMileage(!value);
+                    if (value) update({ mileage: Number(value) });
+                  }} />
+              </label>
+            </div>
+            <SelectCell label="وضعیت بدنه" value={draft.condition} options={conditions.map((name, i) => [i, name])}
+              onChange={value => update({ condition: Number(value) })} />
+          </div>
+          <label className="sp-asking">
+            <span>قیمت آگهی</span>
+            <input aria-label="قیمت (تومان)" inputMode="numeric"
+              value={price && !(emptyMileage && !firstTest && draft.customPrice === null) ? faNumber.format(price) : ""}
+              placeholder="قیمت را وارد کنید" onChange={event => {
+                const digits = normalize(event.target.value).replace(/[^0-9]/g, "").slice(0, 12);
+                choose(Number(digits));
+              }} />
+            <small>تومان</small>
+          </label>
         </div>
-        <span className="flex h-[84px] w-[84px] shrink-0 flex-col items-center justify-center gap-1 rounded-[18px] border-[1.5px] border-dashed border-[var(--sp-border)] text-[11px] font-medium text-[var(--sp-secondary)]">
-          <Camera size={22} color={BLUE} weight="fill" />
-          Add
-        </span>
+        <div className="sp-feedback-slot" aria-hidden={firstTest}>
+          {!firstTest && <div className="sp-price-info">
+            <div className="sp-suggestion">
+              {emptyMileage ? <span>برای برآورد قیمت، کارکرد را وارد کنید.</span> :
+                <button type="button" onClick={() => choose(null)}>
+                  پیشنهاد شیپور · {faNumber.format(suggestedPrice / 1e6)} میلیون تومان
+                </button>}
+              <div role="status">{tag && <Tag tag={tag} show />}</div>
+            </div>
+            {!comparison && !emptyMileage && <div className="sp-price-steps" role="group" aria-label="تغییر قیمت">
+              {[1, 17 / 15, 19 / 15].map(ratio => {
+                const millions = Math.round(suggestedPrice * ratio / 1e6);
+                return <button type="button" key={ratio} aria-pressed={price === millions * 1e6}
+                  onClick={() => choose(ratio === 1 ? null : millions * 1e6)}>{faNumber.format(millions)} میلیون</button>;
+              })}
+            </div>}
+            {!emptyMileage && (comparison || tag !== TAGS.fair) && <p className="sp-guidance">
+              {tag === TAGS.fair ? "بر اساس مدل، سال، کارکرد و وضعیت بدنه"
+                : tag ? <>برچسب آگهی برای خریدار «{tag.text}» است.</>
+                : "برای دیدن برچسب، قیمت را وارد کنید."}
+            </p>}
+          </div>}
+        </div>
+        <label className="sp-draft-field">توضیحات
+          <textarea rows={2} value={draft.description} onChange={event => update({ description: event.target.value })} />
+        </label>
       </div>
-      <div className="flex-1 overflow-hidden px-5">
-        {slider ? (
-          <>
-            <Field label="Category" value="Pride" end="clear" />
-            <PriceSlider play={play && !reduce} />
-            <Field label="Mileage" placeholder="Enter mileage" />
-            <Field label="Cash or installments" placeholder="Choose a plan" />
-            <Field label="Year" placeholder="4-digit year" />
-          </>
+      <div className="sp-actions sp-post-action">
+        <button className="sp-cta" type="button" disabled={!price || emptyMileage} onClick={onPreview}>{firstTest ? "ثبت آگهی" : "پیش‌نمایش آگهی"}</button>
+      </div>
+    </>
+  );
+}
+
+function MyListing({ car, onEdit, onOpen, onBack }) {
+  return (
+    <>
+      <div className="sp-top"><Back label="بازگشت به حساب من" onClick={onBack} /><strong>آگهی‌های من</strong></div>
+      <div className="sp-scroll sp-manage">
+        <ListingGallery key={car.cover} car={car} />
+        <p className="sp-live"><CheckCircle size={18} weight="fill" /> منتشر شده</p>
+        <h3>{car.title} مدل {car.year}</h3>
+        <p className="sp-meta">{car.city}{car.district && `، ${car.district}`} · {car.age ?? "لحظاتی پیش"}</p>
+        <Amount price={car.price} />
+        <p className="sp-description">{car.description}</p>
+        <button type="button" className="sp-cta" onClick={onOpen}>مشاهدهٔ آگهی</button>
+        <button type="button" className="sp-edit" onClick={onEdit}>ویرایش آگهی</button>
+      </div>
+    </>
+  );
+}
+
+const conversations = [
+  { name: "سارا", time: "۱۰:۲۵", messages: ["سلام، خودرو هنوز موجوده؟", "سلام، بله. برای بازدید چه ساعتی می‌تونید بیاید؟"] },
+  { name: "امیر", time: "دیروز", messages: ["امکان کارشناسی هست؟", "بله، مشکلی نیست."] },
+];
+
+function Messages({ cars, threads, setThreads, chats, onOpen }) {
+  const [thread, setThread] = useState(null);
+  const [text, setText] = useState("");
+  const chat = useRef(null);
+  useLayoutEffect(() => {
+    if (chat.current) chat.current.scrollTop = chat.current.scrollHeight;
+  }, [thread, threads]);
+  if (thread === null) return (
+    <div className="sp-scroll sp-tab">
+      <h3>پیام‌ها</h3>
+      {cars.filter(car => chats[car.id]).map(car => (
+        <button key={car.id} type="button" className="sp-thread" onClick={() => onOpen(car)}>
+          <CarPhoto car={car} className="sp-photo" />
+          <span><strong>{car.title}</strong><span className="sp-meta">{chats[car.id].at(-1)}</span></span>
+          <small>الان</small>
+        </button>
+      ))}
+      {conversations.map(({ name, time }, index) => (
+        <button key={name} type="button" className="sp-thread" onClick={() => setThread(index)}>
+          <CarPhoto car={cars[index]} className="sp-photo" />
+          <span>
+            <strong>{name} · {cars[index].title}</strong>
+            <span className="sp-meta">{threads[index].at(-1)}</span>
+          </span>
+          <small>{threads[index].length > 2 ? "الان" : time}</small>
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      <div className="sp-top">
+        <Back label="بازگشت به پیام‌ها" onClick={() => { setText(""); setThread(null); }} />
+        <strong>{conversations[thread].name} · {cars[thread].title}</strong>
+      </div>
+      <div className="sp-scroll sp-chat" ref={chat}>
+        {threads[thread].map((message, i) => <p key={i} data-mine={i !== 1}>{message}</p>)}
+      </div>
+      <form className="sp-composer" onSubmit={event => {
+        event.preventDefault();
+        if (!text.trim()) return;
+        setThreads(threads.map((messages, i) => i === thread ? [...messages, text.trim()] : messages));
+        setText("");
+      }}>
+        <input placeholder="پیام شما" aria-label="پیام شما" value={text} onChange={event => setText(event.target.value)} />
+        <button type="submit" disabled={!text.trim()} aria-label="ارسال"><ArrowUp weight="bold" size={20} /></button>
+      </form>
+    </>
+  );
+}
+
+function Account({ navigate, savedCount, city, changeCity, preview, posted }) {
+  return (
+    <div className="sp-scroll sp-tab">
+      <h3>حساب من</h3>
+      <div className="sp-profile">
+        <User size={28} weight="fill" />
+        <div><strong>کاربر شیپور</strong><p dir="ltr" className="sp-meta">۰۹۱۲ ••• ••••</p></div>
+      </div>
+      <div className="sp-account-row"><span>شهر من</span><CityPicker city={city} onChange={changeCity} /></div>
+      <button className="sp-account-row" type="button" onClick={() => navigate("saved")}>
+        <BookmarkSimple size={21} /><span>ذخیره‌ها</span>{faNumber.format(savedCount)}<CaretLeft size={16} />
+      </button>
+      <button className="sp-account-row" type="button" onClick={() => navigate("messages")}>
+        <ChatCircleDots size={21} /><span>پیام‌ها</span><CaretLeft size={16} />
+      </button>
+      {posted && <button className="sp-account-row" type="button" onClick={() => navigate("manage")}>
+        <House size={21} /><span>آگهی‌های من</span><CaretLeft size={16} />
+      </button>}
+      <h4>پیش‌نویس من</h4>
+      <button type="button" className="sp-draft-car" onClick={() => navigate("post")}>
+        <CarPhoto car={preview} className="sp-photo" />
+        <div><strong>{preview.title} مدل {preview.year}</strong><p className="sp-meta">ادامهٔ ثبت آگهی</p></div>
+        <CaretLeft size={16} className="mr-auto" />
+      </button>
+    </div>
+  );
+}
+
+export function SheypoorFeed({
+  tags = [], showTags = true, initialPage = "list", firstTest = false,
+  listing, onChangeListing, comparison,
+}) {
+  const [localPage, setLocalPage] = useState(initialPage);
+  const page = comparison?.page ?? localPage;
+  const setPage = comparison?.setPage ?? setLocalPage;
+  const [city, setCity] = useState(cities[0]);
+  const [selected, setSelected] = useState(0);
+  const [filter, setFilter] = useState(categories[0]);
+  const [query, setQuery] = useState("");
+  const [saved, setSaved] = useState([]);
+  const [origin, setOrigin] = useState("list");
+  const [chats, setChats] = useState({});
+  const [threads, setThreads] = useState(() => conversations.map(item => item.messages));
+  const [localDraft, setLocalDraft] = useState(() => createListingDraft());
+  const [published, setPublished] = useState(false);
+  const draft = listing ?? localDraft;
+  const setDraft = onChangeListing ?? setLocalDraft;
+  const adsPage = useRef(initialPage === "home" ? "home" : "list");
+  const search = useRef(null);
+  const list = useRef(null);
+  const scrollTop = useRef(0);
+  const home = useRef(null);
+  const homeScroll = useRef(0);
+  const focusSearch = useRef(false);
+  const reduce = useReducedMotion();
+  const estimate = demoEstimate(draft);
+  const price = draft.customPrice ?? (firstTest ? 250_000_000 : estimate);
+  const preview = {
+    ...draft, ...vehicles[draft.vehicle], id: "seller", index: 0,
+    price, estimate, year: faYear.format(draft.year),
+    photo: draft.photos.find(photo => photo.id === draft.cover),
+    city: listing || city === cities[2] ? cities[0] : city,
+    tag: priceTag(price, firstTest, estimate),
+  };
+  const posted = Boolean((listing && !comparison) || published);
+  const cars = LISTINGS.map((car, index) => ({
+    ...car, index: index + Number(posted),
+    tag: tags.length ? TAGS[tags[index % tags.length]] : null,
+  }));
+  if (posted) cars.unshift(preview);
+  const current = cars[selected];
+  const local = cars.filter(car => city === cities[2] || car.city === city);
+  const matches = local.filter(car => filter.matches(car) && normalize(car.title + car.year).includes(normalize(query)));
+
+  useLayoutEffect(() => {
+    if (home.current) home.current.scrollTop = homeScroll.current;
+    if (page !== "list") return;
+    if (list.current) list.current.scrollTop = scrollTop.current;
+    if (focusSearch.current) search.current?.focus({ preventScroll: true });
+    focusSearch.current = false;
+  }, [page]);
+
+  function navigate(next) {
+    if (home.current) homeScroll.current = home.current.scrollTop;
+    if (list.current) scrollTop.current = list.current.scrollTop;
+    if (next === "list" || next === "home") adsPage.current = next;
+    setPage(next === "ads" ? adsPage.current : next);
+  }
+
+  function publish() {
+    setPublished(true);
+    navigate("manage");
+  }
+
+  function open(car) {
+    setOrigin(page);
+    setSelected(car.index);
+    navigate("detail");
+  }
+
+  function resetScroll() {
+    scrollTop.current = 0;
+    if (list.current) list.current.scrollTop = 0;
+  }
+
+  function changeCity(next) {
+    resetScroll();
+    setCity(next);
+  }
+
+  function browse(focus) {
+    resetScroll();
+    homeScroll.current = 0;
+    adsPage.current = "list";
+    setQuery("");
+    setFilter(categories[0]);
+    focusSearch.current = focus;
+    setPage("list");
+  }
+
+  return (
+    <Screen className="sheypoor-artwork flex h-full flex-col bg-[var(--sp-surface)]" ripple={false}>
+      <StatusBar time="۹:۴۱" color="var(--sp-ink)" />
+      <motion.div key={page} className="sp-view" initial={reduce || page === initialPage ? false : { opacity: .5, x: -9 }}
+        animate={{ opacity: 1, x: 0 }} transition={{ duration: .22, ease: [.22, 1, .36, 1] }}>
+        {page === "saved" ? (
+          <Saved cars={cars.filter(car => saved.includes(car.id))} onOpen={open} onBrowse={() => browse(false)} />
+        ) : page === "messages" ? (
+          <Messages cars={cars} chats={chats} onOpen={open} threads={threads} setThreads={setThreads} />
+        ) : page === "post" ? (
+          <PostAd draft={draft} setDraft={setDraft} preview={preview} firstTest={firstTest}
+            comparison={Boolean(comparison)} onBack={() => navigate("ads")}
+            onPreview={firstTest ? publish : () => navigate("preview")} />
+        ) : page === "manage" ? (
+          <MyListing car={preview} onBack={() => navigate("account")} onEdit={() => navigate("post")} onOpen={() => open(preview)} />
+        ) : page === "preview" ? (
+          <ListingDetail car={preview} preview onPublish={publish} onBack={() => navigate("post")} />
+        ) : page === "account" ? (
+          <Account posted={posted} navigate={navigate} savedCount={saved.length} city={city} changeCity={changeCity} preview={preview} />
+        ) : page === "detail" ? (
+          <ListingDetail car={current} startChat={origin === "messages"} messages={chats[current.id]}
+            onSend={message => setChats(previous => ({ ...previous, [current.id]: [...(previous[current.id] || []), message] }))}
+            saved={saved.includes(current.id)}
+            toggleSave={() => setSaved(items => items.includes(current.id) ? items.filter(t => t !== current.id) : [...items, current.id])}
+            onBack={() => navigate(origin)} />
+        ) : page === "home" ? (
+          <Home featured={local} homeRef={home}
+            onBrowse={browse} onOpen={open} city={city} changeCity={changeCity} />
         ) : (
           <>
-            <Field label="Category" value="Pride 111" placeholder="Choose a model" end="clear" shown={step >= 1} />
-            <Field label="Mileage" value="40,000 km" placeholder="Enter mileage" shown={step >= 2} />
-            <Field label="Year" value="2019" placeholder="4-digit year" shown={step >= 3} />
-            <Field label="Body condition" value="Clean, no scratches" placeholder="Choose one" shown={step >= 4} />
-            <Field
-              label="Price (toman)"
-              value={step >= 5 ? <CountUpPrice value={price} run={animate} /> : null}
-              placeholder="Filled in for you"
-              end={null}
-              shown={step >= 5}
-              tone={priceTone}
-              after={
-                priceTone ? (
-                  <motion.span
-                    initial={reduce ? false : { opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                    className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
-                    style={{ background: TAGS[NOTES[variant].tag].bg, color: priceTone }}
-                  >
-                    {TAGS[NOTES[variant].tag].text}
-                  </motion.span>
-                ) : null
-              }
-            />
-            <PriceNote kind={variant} show={showNote && step >= 6} />
+            <ListingHeader search={search} query={query} city={city} filter={filter}
+              onBack={() => navigate("home")} onCity={changeCity}
+              onQuery={next => { resetScroll(); setQuery(next); }}
+              onFilter={next => { resetScroll(); setFilter(next); }} />
+            <div className="sp-scroll sp-results" ref={list}>
+              {matches.map((car, index) => (
+                <ListingCard key={car.id} car={car} index={index} showTags={showTags} onOpen={() => open(car)} />
+              ))}
+              {!matches.length && <div className="sp-empty">
+                <p>آگهی با این مشخصات پیدا نشد.</p>
+                <button type="button" onClick={() => browse(false)}>پاک کردن فیلترها و جست‌وجو</button>
+              </div>}
+            </div>
           </>
         )}
-      </div>
-      <div className="shrink-0 bg-[var(--sp-surface)] px-5 pb-7 pt-3">
-        <div
-          className="flex h-[52px] items-center justify-center rounded-full text-[15px] font-semibold text-[#fff] shadow-[0_8px_18px_-8px_rgb(36_129_237/0.7)]"
-          style={{ background: "#216BC4" }}
-        >
-          Post ad
-        </div>
-      </div>
+      </motion.div>
+      {page !== "detail" && page !== "preview" && page !== "manage" && page !== "post" && (
+        <BottomNav active={page === "home" || page === "list" ? "ads" : page} navigate={navigate} />
+      )}
     </Screen>
   );
 }

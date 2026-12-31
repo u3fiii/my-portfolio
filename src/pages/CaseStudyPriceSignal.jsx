@@ -6,141 +6,84 @@ import SheypoorFinalFormScreen from "../components/case-study/SheypoorFinalFormS
 import SheypoorFeedComparison from "../components/case-study/SheypoorFeedComparison.jsx";
 import SheypoorFormComparison from "../components/case-study/SheypoorFormComparison.jsx";
 import PriceSignalCover from "../components/case-study/PriceSignalCover.jsx";
-import {
-  FormReorder,
-  PriceSignalPlayground,
-  ShareShift,
-  StatCards,
-} from "../components/case-study/viz.jsx";
+import { FirstTestResults, PricingOutcome } from "../components/case-study/SheypoorResults.jsx";
 
 export default function CaseStudyPriceSignal() {
   return (
     <CaseStudyLayout
       id="price-signal"
       eyebrow="Case Study · Sheypoor · 2020"
-      title="Designing Price Signal: helping buyers and sellers find fair ground"
-      deck="Moving price feedback before publishing helped more sellers list at a fair price."
+      title="Price Signal: when should sellers see a price label?"
+      deck="At Sheypoor, we gave buyers a way to judge an asking price. Sellers needed to see the same label while they could still change it."
       role="Product Designer · Sheypoor"
       cover={{ node: <PriceSignalCover /> }}
       meta={[
         ["Role", "Product Designer"],
-        ["Team", "PM, Eng, Support, Sales"],
-        ["Timeline", "~2 months, idea to results"],
+        ["Focus", "Used car pricing"],
+        ["Timeline", "About two months"],
       ]}
     >
-      <Chapter title="Could buyers trust the asking price?" nav="The problem">
+      <Chapter title="Is this car worth the asking price?" nav="Buyer experience">
         <P>
-          We interviewed 20 buyers who had browsed listings without contacting a seller.
-          They told us high prices made them give up. Sheypoor already had a model
-          that estimated a fair price, but buyers never saw that estimate.
-        </P>
-      </Chapter>
-
-      <Chapter title="A two-day test" nav="First test">
-        <P>
-          We showed 20% of users a badge under each approved listing’s price,
-          based on how it compared with similar cars.
-        </P>
-        <PriceSignalPlayground
-          captionStyle={{ marginTop: 4, fontSize: 11 }}
-          caption={
-            <>
-              3D model: “Low Poly Small car” by{" "}
-              <a href="https://sketchfab.com/scailman" target="_blank" rel="noopener noreferrer" className="underline">
-                scailman
-              </a>
-              , CC BY 4.0.
-            </>
-          }
-          states={[
-            { label: "Good deal", variant: "green", from: -100, hint: "Priced below market" },
-            { label: "Fair price", variant: "blue", from: -8, hint: "In line with market" },
-            { label: "High price", variant: "yellow", from: 8, hint: "Priced above market" },
-            { label: "Too high", variant: "red", from: 20, hint: "Far above market" },
-          ]}
-        />
-        <P>
-          The badge had to be readable in a scrolling feed. A short label and
-          color let buyers compare prices without opening every listing.
+          We interviewed 20 buyers who browsed cars without contacting a seller.
+          They told us high prices put them off. Sheypoor already estimated what
+          similar cars were worth, so we turned that estimate into four labels.
         </P>
         <SheypoorFeedComparison />
-        <P>
-          Seller complaints ended the test after two days. Even in that short
-          window, fair-priced listings drew more contact clicks, and some
-          sellers lowered their prices after speaking with support.
-        </P>
-        <StatCards
-          kicker="Two-day test · 20% of users"
-          title="What we learned in two days"
-          items={[
-            { value: "23%", label: "of listings were fairly priced — our starting point" },
-            { value: "6%", label: "of sellers who complained lowered their price after a support call" },
-            { value: "+10%", label: "more contact clicks on fair-price listings" },
-          ]}
-        />
       </Chapter>
 
-      <Chapter title="The feedback came too late" nav="The real issue">
+      <Chapter title="The label came too late for sellers" nav="First test">
         <P>
-          Sellers only saw the badge after publishing. I moved the price field
-          below the car details so Sheypoor could suggest a price while sellers
-          were still filling out the form.
+          A seller could post a car for 250 million toman without seeing a
+          warning. Once we approved the listing, buyers saw “Too high” next
+          to that same price. Sellers complained, and we stopped the test after two days.
         </P>
-        <FormReorder />
+        <SheypoorFinalFormScreen firstTest />
+        <FirstTestResults />
         <P>
-          People in a prototype test didn’t understand the price slider, so
-          we dropped it. We also dropped the “Good deal” badge because few listings qualified.
+          Some sellers lowered their prices once they knew how buyers saw
+          the listing. What if we showed them the label before they posted?
+        </P>
+      </Chapter>
+
+      <Chapter title="Getting the estimate into the form" nav="Form design">
+        <P>
+          We needed four details to estimate a price. The form asked for the price
+          before sellers had entered any of them.
         </P>
         <SheypoorFormComparison />
+        <P>
+          Sellers struggled with a slider in the prototype, so I put the estimate
+          directly in the price field. We also dropped “Good deal” because so few
+          cars qualified.
+        </P>
       </Chapter>
 
-      <Chapter title="A fair price by default" nav="Smart default">
+      <Chapter title="One price, two perspectives" nav="Try the redesign">
         <P>
-          We prefilled the price with Sheypoor’s estimate. Sellers could change
-          it and see the badge buyers would see before publishing.
-        </P>
-        <PriceSignalPlayground
-          states={[
-            { label: "Fair price", variant: "green", from: -100, hint: "In line with market" },
-            { label: "High price", variant: "yellow", from: 8, hint: "Priced above market" },
-            { label: "Too high", variant: "red", from: 20, hint: "Far above market" },
-          ]}
-        />
-        <P>
-          The estimate gave sellers a starting point. If they entered a
-          higher price, the badge preview showed how their listing would
-          appear in the feed.
+          Sellers could keep our suggestion or set their own price. Try raising
+          the price, then check the preview and the buyer’s feed. All three
+          screens show the same example listing. The demo uses sample estimates.
         </P>
         <SheypoorFinalFormScreen />
       </Chapter>
 
-      <Chapter title="Fair prices almost doubled" nav="Results">
+      <Chapter title="More listings in the fair range" nav="Results">
         <P>
-          Two weeks after launch, 41% of listings were fairly priced, up from
-          23% in the initial test.
+          Two weeks after launch, 41% of tagged listings carried the fair price
+          label, up from 23% in the first test.
         </P>
-        <ShareShift
-          kicker="Fair-priced listings"
-          title="Earlier feedback nearly doubled fair pricing."
-          rows={[
-            { label: "First test", note: "2 days · 20% of users", value: 23 },
-            { label: "After the redesign", note: "2 weeks after launch", value: 41, highlight: true },
-          ]}
-          delta="+18 pts · nearly 2×"
-          footer={[
-            { value: "6%", label: "of complaining sellers lowered their price" },
-            { value: "+10%", label: "more contact clicks on fair-price listings" },
-            { value: "~2 months", label: "from idea to launch" },
-          ]}
-        />
+        <PricingOutcome />
+        <P>
+          Next time, I’d score the same listings under both sets of labels.
+          That would help us tell how much of the change came from dropping
+          the “Good deal” category.
+        </P>
       </Chapter>
 
-      <Chapter title="What I learned" nav="Learnings">
-        <P>
-          Put feedback where people can still act on it. If I ran the test again,
-          I’d score existing listings offline first to establish a stronger baseline.
-        </P>
-      </Chapter>
+      <footer className="case-study__ui text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        Car photos from <a className="underline underline-offset-2" href="https://www.sheypoor.com/s/tehran/car" target="_blank" rel="noopener noreferrer">Sheypoor listings</a>. Prices and specifications are illustrative.
+      </footer>
     </CaseStudyLayout>
   );
 }
